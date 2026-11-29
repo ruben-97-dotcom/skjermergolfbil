@@ -130,3 +130,19 @@ describe("hullets koordinater (langs/side)", () => {
     expect(p.lng).toBeLessThan(onLine.lng);
   });
 });
+
+import { minutesOnCurrentHole, roundOnSchedule } from "./roundTracker";
+import { evaluatePace } from "./pace";
+
+describe("tee-demo: runde i rute på et hull", () => {
+  const n = parseCourse(nordvegen);
+  const NOW = Date.UTC(2026, 5, 1, 12, 0);
+  it("står på hull 8, to minutter inn, med hull 1–7 fullført på måltid", () => {
+    const r = roundOnSchedule(n, 8, NOW);
+    expect(r.currentHole).toBe(8);
+    expect(Object.keys(r.completions)).toHaveLength(7);
+    expect(minutesOnCurrentHole(r, n, NOW)).toBeCloseTo(2, 5);
+    const pace = evaluatePace({ holes: n.holes, now: NOW, leftFirstTeeAt: r.leftFirstTeeAt, bookingTeeTime: null, currentHole: 8, completions: r.completions, groupAheadDistanceMeters: 300 });
+    expect(pace).toMatchObject({ state: "onTime", deltaMinutes: 0 });
+  });
+});

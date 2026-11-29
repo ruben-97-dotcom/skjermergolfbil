@@ -29,9 +29,11 @@ export function CameraTile({ hole, online, large = false, onClick }: { hole: Hol
           {t.hole.live}
         </span>
       )}
-      <p className={`absolute inset-x-0 bottom-0 bg-[linear-gradient(0deg,rgba(8,26,18,0.85),rgba(8,26,18,0))] px-3 pb-2 pt-6 font-semibold text-white ${large ? "text-2xl" : "text-base"}`}>
+      {!large && (
+        <p className={`absolute inset-x-0 bottom-0 bg-[linear-gradient(0deg,rgba(8,26,18,0.85),rgba(8,26,18,0))] px-3 pb-2 pt-6 font-semibold text-white ${large ? "text-2xl" : "text-base"}`}>
         {fmt(t.hole.cameraTitle, { n: hole.number })}
       </p>
+      )}
     </button>
   );
 }

@@ -11,7 +11,7 @@ export function Keypad({ onDigit, onBackspace, onClear, disabled }: {
   disabled?: boolean;
 }) {
   const t = useT();
-  const key = "display h-[clamp(72px,10.5vh,96px)] rounded-[20px] text-[38px] font-semibold transition active:scale-[0.97] disabled:opacity-40";
+  const key = "display h-[88px] rounded-[20px] text-[38px] font-semibold transition active:scale-[0.97] disabled:opacity-40";
   const digit = `${key} bg-mist text-ink active:bg-mist-2`;
   const aux = `${key} text-ink-2 active:bg-mist`;
   return (

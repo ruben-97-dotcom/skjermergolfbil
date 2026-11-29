@@ -62,7 +62,7 @@ export function MessageOverlay() {
   }
 
   return (
-    <div className="absolute inset-0 z-50 grid place-items-center bg-ink/55 p-8 backdrop-blur-sm" role="alertdialog" aria-modal>
+    <div className="pointer-events-auto absolute inset-0 z-50 grid place-items-center bg-ink/55 p-8 backdrop-blur-sm" role="alertdialog" aria-modal>
       <div className={`w-full max-w-[860px] overflow-hidden rounded-[30px] bg-surface shadow-[var(--shadow-float)] animate-rise ${flash ? "ring-8 ring-stop/50" : ""}`}>
         <div className={`flex items-center gap-4 px-8 py-5 ${st.band}`}>
           <st.Icon size={52} className={flash ? "animate-flash" : ""} />
@@ -74,7 +74,7 @@ export function MessageOverlay() {
           </div>
         </div>
         <div className="p-8">
-          <p className="display text-[clamp(30px,3vw,42px)] font-semibold leading-tight text-ink">{top.text}</p>
+          <p className="display text-[40px] font-semibold leading-tight text-ink">{top.text}</p>
           <button
             type="button"
             onClick={() => rt.acknowledgeMessage(top.id)}

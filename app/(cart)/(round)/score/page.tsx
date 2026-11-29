@@ -22,7 +22,7 @@ export default function ScorePage() {
   const cell = "h-12 text-center tabular text-xl font-bold";
 
   return (
-    <main className="grid min-h-0 flex-1 grid-cols-[minmax(340px,1fr)_minmax(0,1.55fr)] gap-4 p-5">
+    <main className="grid min-h-0 flex-1 grid-cols-[430px_minmax(0,1fr)] gap-4 p-5">
       {/* Føring for valgt hull: store +/- knapper */}
       <section className="flex min-h-0 flex-col gap-3 rounded-[24px] bg-surface p-5">
         <p className="text-[40px] font-extrabold leading-none tracking-[-0.02em] text-ink">{fmt(t.score.current, { n: hole.number, p: hole.par })}</p>

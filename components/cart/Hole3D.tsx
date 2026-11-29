@@ -9,14 +9,14 @@
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { assetUrl, embeddedDocument } from "@/lib/config/env";
 import { toHoleFrame, type HolePoint } from "@/lib/domain/holeFrame";
-import type { SafetyAssessment } from "@/lib/domain/safety";
+import { SAFETY_DEFAULTS, type SafetyAssessment } from "@/lib/domain/safety";
 import type { CourseEntity, Hole, LatLng } from "@/lib/domain/types";
 import { useT } from "@/lib/i18n/useT";
 
-const REACH_M = 250;
+const REACH_M = SAFETY_DEFAULTS.maxReachMeters;
 const r1 = (n: number) => Math.round(n * 10) / 10;
 
-/** En gruppe vises som én markør per spiller, spredt rundt posisjonen slik kameraet ser dem. */
+/** Grupper uten enkeltposisjoner vises som én markør per spiller, spredt rundt gruppens posisjon. */
 const SPREAD: HolePoint[] = [
   { langs: 0, side: 0 },
   { langs: 7, side: 12 },
@@ -50,6 +50,14 @@ export function Hole3D({
     const onHole = entities.filter((e) => e.holeNumber === hole.number);
     const players: HolePoint[] = [];
     for (const g of onHole.filter((e) => e.kind === "group")) {
+      if (g.members?.length) {
+        // Hver spiller der kameraet ser dem.
+        for (const m of g.members) {
+          const f = frame(m);
+          players.push({ langs: r1(f.langs), side: r1(f.side) });
+        }
+        continue;
+      }
       const base = frame(g.position);
       for (let i = 0; i < Math.max(1, Math.min(g.playerCount ?? 1, SPREAD.length)); i++) {
         players.push({ langs: r1(base.langs + SPREAD[i]!.langs), side: r1(base.side + SPREAD[i]!.side) });

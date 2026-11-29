@@ -4,6 +4,8 @@ export const env = {
   locationSource: (process.env.NEXT_PUBLIC_LOCATION_SOURCE === "gps" ? "gps" : "simulated") as "gps" | "simulated",
   simSpeed: Number(process.env.NEXT_PUBLIC_SIM_SPEED ?? 5) || 5,
   courseId: process.env.NEXT_PUBLIC_COURSE_ID ?? "nordvegen",
+  /** Demo: bilen står på tee på dette hullet og kjører ikke rundt banen (tomt = simulert kjøring over hele banen). */
+  demoHole: Number(process.env.NEXT_PUBLIC_DEMO_HOLE ?? "") || null,
   mapboxToken: process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "",
   /** Prefiks for filer i /public (f.eks. CDN, eller "." i den statiske demosiden). */
   assetBase: process.env.NEXT_PUBLIC_ASSET_BASE ?? "",

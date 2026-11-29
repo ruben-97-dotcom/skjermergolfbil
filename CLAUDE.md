@@ -62,16 +62,27 @@ Start = forlater tee 1 (geofence), ellers tee-tid fra bookingen. Kontrollpunkt =
 Ukjent avstand til gruppen foran regnes som ikke-kø (bevisst valg, så tempo fungerer uten kameradata; kan revurderes).
 
 ## Design («Tesla» i SafeGolf-farger)
-- Kartet fyller hele skjermen. Statuslinje (logo, kamera, bil, batteri, klokke), glasspanel til venstre
-  og dokk nederst flyter oppå (`glass`-utility i `app/globals.css`). Hver fane vises i panelet; kartet står.
-- Merkevare fra SafeGolf-nettsiden (repo staalestokkeland1997-web/golfview): skoggrønn `forest` #0E3B2C,
-  `brand` #17955A, `brand-bright` #3CCB7F, Sora (`display`) + Inter Tight (tekst) i `public/fonts/`,
-  logo i `public/brand/`. Lyse flater, mørk tekst; farge betyr status: `go` klart, `caution` vær
-  oppmerksom, `wait` (oransje) «Vent med å slå», `stop` lyn/tid ute.
-- Statuskortet følger SafeGolf-appen: «Vent med å slå · N spillere innenfor 250 m · Bakerste X m ·
-  Eller slå så ballen stopper før X m». «Se kameraet»-kort oppe til høyre som i appen.
+- Kartet (3D-modellen) fyller hele skjermen. Statuslinjen, **infopanelet til høyre** og dokken flyter oppå som
+  glass (`glass`-utility i `app/globals.css`). Hullet rammes inn i den frie delen til venstre. Hver fane vises i
+  panelet; kartet står i ro.
+- **Designlerret 1280 × 800:** alt UI ligger i `<Scaled>` (`components/cart/Scaled.tsx`, `lib/hooks/useCanvas.ts`)
+  og skaleres til skjermen. Bruk designpiksler inni – ikke vw/vh. Kartet (`Stage`) ligger utenfor og får mål i
+  skjermpiksler. Med `passThrough` må barn som skal ta imot trykk ha `pointer-events-auto`.
+- Hullpanelet er så høyt som innholdet: hull, statuskort, hvem som er på hullet, front/midt/bak, tempo og tid.
+- Merkevare fra SafeGolf-nettsiden (repo staalestokkeland1997-web/golfview): `forest` #0E3B2C, `brand` #17955A,
+  `brand-bright` #3CCB7F, Sora (`display`) + Inter Tight i `public/fonts/`, logo i `public/brand/`.
+  Lyse flater, mørk tekst; farge betyr status: `go` klart, `caution` vær oppmerksom, `wait` (oransje)
+  «Vent med å slå», `stop` lyn/tid ute.
+- Statuskortet følger SafeGolf-appen: «Vent med å slå · 4 spillere innenfor 250 m · Bakerste X m ·
+  Eller slå så ballen stopper før X m». «Se kameraet»-kort i hjørnet av kartet som i appen.
 - Kjøremodus (> 5 km/t, ut under 3 km/t): bredere panel med front/midt/bak i store tall + status, ingen dokk.
-- Avstandstall ≥ 64 px i kjøremodus (i hullpanelet er front/bak ~52–64 px), brødtekst ≥ 20 px, knapper ≥ 68 px.
+
+## Tee-demo (standard i demoen)
+`NEXT_PUBLIC_DEMO_HOLE=8`: bilen står på hvit tee på hull 8 og kjører ikke rundt banen. Folk simuleres ute på
+hullet som i SafeGolf-appens demo (`lib/services/mock/teeDemo.ts`): firerball i landingsområdet som rører litt på
+seg. Demopanelet bytter scene (Folk i fairway / På green / Fritt / Veksle automatisk), greenkeeper/turgåer, og kan
+flytte bilen til klubbhuset for å vise innlevering og låsing. Runden holdes i rute (`roundOnSchedule`), og «Neste
+hull» er skjult. La variabelen stå tom for simulert kjøring over hele banen (`SimulatedLocationProvider`).
 
 ## 3D-modellen av hullet
 - Samme modell som SafeGolf-appen (repo ruben-97-dotcom/fairview, `public/hull8/`): en selvstendig three.js-side

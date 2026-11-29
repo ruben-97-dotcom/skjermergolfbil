@@ -6,6 +6,7 @@ import { Battery } from "@/components/cart/Battery";
 import { Clock } from "@/components/cart/Clock";
 import { IconLock, IconUnlock } from "@/components/cart/icons";
 import { Logo } from "@/components/cart/Logo";
+import { Scaled } from "@/components/cart/Scaled";
 import { env } from "@/lib/config/env";
 import { useT } from "@/lib/i18n/useT";
 import { useCartRuntime, useRuntime } from "@/lib/state/RuntimeProvider";
@@ -20,7 +21,8 @@ export default function StaffPage() {
 
   const big = "flex h-32 items-center justify-center gap-4 rounded-3xl text-[36px] font-extrabold active:scale-[0.98]";
   return (
-    <main className="flex h-full flex-col gap-8 bg-mist px-[clamp(24px,5vw,96px)] py-10 text-ink">
+    <Scaled className="bg-mist">
+    <main className="flex h-full flex-col gap-8 px-16 py-10 text-ink">
       <header className="flex items-center justify-between">
         <Logo height={34} />
         <Clock className="text-4xl" />
@@ -47,5 +49,6 @@ export default function StaffPage() {
         </button>
       </div>
     </main>
+    </Scaled>
   );
 }

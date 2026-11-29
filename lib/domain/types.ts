@@ -171,6 +171,8 @@ export interface CourseEntity {
   position: LatLng;
   holeNumber: number | null;
   playerCount?: number;
+  /** For grupper: hver spiller slik kameraet ser dem. `position` er da den bakerste (nærmest tee). */
+  members?: LatLng[];
   /** Står i blindsonen på hullet. */
   inBlindSpot: boolean;
 }

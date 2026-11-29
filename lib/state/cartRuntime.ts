@@ -11,12 +11,12 @@ import { nextDrivingMode } from "@/lib/domain/drivingMode";
 import { distanceMeters as distance, isInside, kmh } from "@/lib/domain/geo";
 import { nextStationarySince, shouldAutoLock, type LockContext } from "@/lib/domain/lockPolicy";
 import { evaluatePace } from "@/lib/domain/pace";
-import { initialRound, jumpToHole, updateRound, type RoundState } from "@/lib/domain/roundTracker";
+import { initialRound, jumpToHole, minutesOnCurrentHole, roundOnSchedule, updateRound, type RoundState } from "@/lib/domain/roundTracker";
 import { assessSafety, type SafetyAssessment } from "@/lib/domain/safety";
 import type { ClubMessage, Course, CourseStatus, LocationFix, PaceStatus, RentalSession } from "@/lib/domain/types";
 import { fmt, getDictionary } from "@/lib/i18n";
 import { GuardedCartController, UnsafeLockError } from "@/lib/services/guardedCartController";
-import type { CodeValidation, Services } from "@/lib/services/types";
+import type { CodeValidation, DemoPlace, DemoScenario, Services } from "@/lib/services/types";
 
 export type Phase = "locked" | "welcome" | "round" | "staff";
 
@@ -51,7 +51,9 @@ export interface RuntimeState {
   lockedNotice: boolean;
   gpsError: string | null;
   sim: { playing: boolean; speed: number } | null;
-  demo: { extraPaceMinutes: number; queued: boolean; hazards: { walker: boolean; greenkeeper: boolean } };
+  demo: { extraPaceMinutes: number; queued: boolean; hazards: { walker: boolean; greenkeeper: boolean }; scenario: DemoScenario; place: DemoPlace };
+  /** Tee-demo: hullet bilen står på (null ellers). */
+  fixedHole: number | null;
 }
 
 type Listener = () => void;
@@ -90,7 +92,8 @@ export class CartRuntime {
       lockedNotice: false,
       gpsError: null,
       sim: services.simulation ? { playing: false, speed: services.simulation.getSpeed() } : null,
-      demo: { extraPaceMinutes: 0, queued: false, hazards: { walker: false, greenkeeper: false } },
+      demo: { extraPaceMinutes: 0, queued: false, hazards: { walker: false, greenkeeper: false }, scenario: "fairway", place: "tee" },
+      fixedHole: services.demo?.fixedHole ?? null,
     };
     // ALL låsing går gjennom vakten – se lib/domain/lockPolicy.ts.
     this.cart = new GuardedCartController(services.cart, () => this.lockContext());
@@ -184,7 +187,8 @@ export class CartRuntime {
       return false;
     }
     let round = initialRound();
-    if (this.state.fix) round = updateRound(round, this.state.course, this.state.fix.position, this.state.fix.timestamp);
+    if (this.state.fixedHole) round = roundOnSchedule(this.state.course, this.state.fixedHole, this.services.clock.now());
+    else if (this.state.fix) round = updateRound(round, this.state.course, this.state.fix.position, this.state.fix.timestamp);
     this.set({ phase: "round", cartLocked: false, round, session: { ...session, startedAt: this.services.clock.now() } });
     this.services.simulation?.play();
     this.syncSim();
@@ -202,6 +206,7 @@ export class CartRuntime {
 
   /** Manuelt hullbytte (knappen «Neste hull»). */
   setHole(n: number) {
+    if (this.state.fixedHole) return;
     const max = this.state.course.holes.length;
     const hole = Math.min(Math.max(n, 1), max);
     this.set({ round: jumpToHole(this.state.round, hole) });
@@ -277,6 +282,14 @@ export class CartRuntime {
       this.services.demo?.setHazard(kind, on);
       this.set({ demo: { ...this.state.demo, hazards: { ...this.state.demo.hazards, [kind]: on } } });
     },
+    setScenario: (scenario: DemoScenario) => {
+      this.services.demo?.setScenario(scenario);
+      this.set({ demo: { ...this.state.demo, scenario } });
+    },
+    setPlace: (place: DemoPlace) => {
+      this.services.demo?.setPlace(place);
+      this.set({ demo: { ...this.state.demo, place } });
+    },
     rentalEndsIn: (minutes: number) => {
       const s = this.state.session;
       if (!s) return;
@@ -303,7 +316,7 @@ export class CartRuntime {
       stationarySince: nextStationarySince(s.stationarySince, speedKmh, fix.timestamp),
       driving: nextDrivingMode(s.driving, speedKmh),
     };
-    if (s.phase === "round") patch.round = updateRound(s.round, s.course, fix.position, fix.timestamp);
+    if (s.phase === "round" && !s.fixedHole) patch.round = updateRound(s.round, s.course, fix.position, fix.timestamp);
     this.set(patch);
     this.recompute();
   }
@@ -329,9 +342,25 @@ export class CartRuntime {
 
   private tick() {
     this.set({ now: this.services.clock.now() });
+    this.keepDemoOnSchedule();
     this.recompute();
     this.checkRental();
     void this.checkAutoLock();
+  }
+
+  /**
+   * Tee-demo: bilen står på samme hull hele tiden. For at tempoet ikke skal «sakke akterut» mens
+   * demoen står på, holdes runden i rute (tid på hullet stopper ett minutt før måltiden).
+   */
+  private keepDemoOnSchedule() {
+    const s = this.state;
+    if (!s.fixedHole || s.phase !== "round") return;
+    const now = this.services.clock.now();
+    const limit = getHole(s.course, s.fixedHole).targetMinutes - 1;
+    if (s.round.currentHole !== s.fixedHole || minutesOnCurrentHole(s.round, s.course, now) > limit) {
+      const fresh = s.round.currentHole !== s.fixedHole;
+      this.set({ round: roundOnSchedule(s.course, s.fixedHole, now, fresh ? 2 : limit) });
+    }
   }
 
   /** Beregner avledet tilstand: SafeGolf-status og pace. */
@@ -434,7 +463,7 @@ export class CartRuntime {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       const saved = JSON.parse(raw) as Partial<RuntimeState>;
-      this.state = { ...this.state, ...saved, cartLocked: saved.phase !== "round" };
+      this.state = { ...this.state, ...saved, cartLocked: saved.phase !== "round", fixedHole: this.state.fixedHole, demo: this.state.demo };
     } catch {
       /* ignorer korrupt lagring */
     }

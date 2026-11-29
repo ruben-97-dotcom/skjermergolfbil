@@ -32,10 +32,16 @@ npm run dev
 | `9999` | Masterkode → ansattmodus |
 | alt annet | Feil kode (etter 5 feil: sperret i 60 s) |
 
+Demoen viser **hull 8 på Nordvegen fra tee** (`NEXT_PUBLIC_DEMO_HOLE=8`): bilen står på hvit tee, og en firerball er
+simulert i fairway, som i SafeGolf-appens demo.
+
 **Demopanelet** åpnes ved å holde fingeren på SafeGolf-logoen i 1,5 sekunder, eller på `/demo-panel`.
-Der kan du starte/pause kjøringen (1×, 5×, 20×), hoppe til et hull, sende meldinger (info, tempo, lyn),
-simulere «7 min bak» og «står i kø», sette ut turgåer/greenkeeper, endre batterinivået og la leietiden gå ut.
-I demoen går klokken like fort som kjøringen. Ved 20× går altså også leietiden og tempoet 20 ganger fortere.
+Der velger du hvem som er ute på hullet (folk i fairway, på green, fritt eller automatisk veksling), setter ut
+greenkeeper/turgåer, sender meldinger (info, tempo, lyn), simulerer «7 min bak», endrer batterinivået, lar leietiden
+gå ut og flytter bilen til klubbhuset for å vise låsing.
+
+La `NEXT_PUBLIC_DEMO_HOLE` stå tom for å kjøre bilen simulert rundt hele banen (1×, 5×, 20×, hopp mellom hull).
+Da går klokken like fort som kjøringen.
 
 ### Miljøvariabler (`.env.local`)
 
@@ -43,7 +49,8 @@ I demoen går klokken like fort som kjøringen. Ved 20× går altså også leiet
 | --- | --- | --- |
 | `NEXT_PUBLIC_DEMO_MODE` | `true` | Mock-tjenester, simulert klokke og demopanel. **`false` i produksjon** |
 | `NEXT_PUBLIC_LOCATION_SOURCE` | `simulated` | `simulated` (kjører rute over banen) eller `gps` (ekte posisjon) |
-| `NEXT_PUBLIC_SIM_SPEED` | `5` | Starthastighet for simuleringen |
+| `NEXT_PUBLIC_DEMO_HOLE` | `8` | Tee-demo: bilen står på tee på dette hullet. Tom = simulert kjøring over hele banen |
+| `NEXT_PUBLIC_SIM_SPEED` | `5` | Starthastighet for simulert kjøring |
 | `NEXT_PUBLIC_COURSE_ID` | `nordvegen` | Bane i `config/courses/` (`nordvegen` eller `demo`) |
 | `NEXT_PUBLIC_MAPBOX_TOKEN` | – | Satellittkart. Uten token tegnes hullet skjematisk |
 

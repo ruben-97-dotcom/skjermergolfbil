@@ -7,6 +7,7 @@ import { Clock } from "@/components/cart/Clock";
 import { CourseHero } from "@/components/cart/CourseHero";
 import { IconArrowRight, IconCart, IconClock, IconGroup } from "@/components/cart/icons";
 import { Logo } from "@/components/cart/Logo";
+import { Scaled } from "@/components/cart/Scaled";
 import { fmt, formatTime, joinNames } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
 import { useCartRuntime, useRuntime } from "@/lib/state/RuntimeProvider";
@@ -25,19 +26,20 @@ export default function WelcomePage() {
   return (
     <main className="relative h-full overflow-hidden">
       <CourseHero />
-      <section className="absolute inset-y-0 left-0 flex w-[56%] flex-col justify-between px-[clamp(28px,4vw,64px)] py-[clamp(24px,4vh,44px)] text-white">
+      <Scaled>
+      <section className="absolute inset-y-0 left-0 flex w-[56%] flex-col justify-between px-14 py-10 text-white">
         <div className="flex items-center gap-5">
           <Logo tone="light" height={34} />
           <Clock className="display text-3xl font-semibold" />
         </div>
         <div className="animate-rise">
           <p className="text-2xl font-medium text-white/85">{courseName}</p>
-          <h1 className="display mt-2 text-[clamp(60px,6.6vw,100px)] font-semibold leading-[1.02]">{fmt(t.welcome.greeting, { names })}</h1>
+          <h1 className="display mt-2 text-[88px] font-semibold leading-[1.02]">{fmt(t.welcome.greeting, { names })}</h1>
         </div>
         <span />
       </section>
 
-      <section className="glass absolute bottom-6 right-6 top-6 flex w-[min(470px,40vw)] flex-col gap-1 rounded-[32px] p-7">
+      <section className="glass absolute bottom-6 right-6 top-6 flex w-[460px] flex-col gap-1 rounded-[32px] p-7">
         <Row icon={<IconCart size={30} />} label={fmt(t.welcome.cart, { n: session.cart.number })} />
         <Row icon={<IconClock size={30} />} label={fmt(t.welcome.validUntil, { time: formatTime(session.validTo) })} />
         <Row icon={<IconGroup size={30} />} label={names} />
@@ -62,6 +64,7 @@ export default function WelcomePage() {
           {!busy && <IconArrowRight size={36} />}
         </button>
       </section>
+      </Scaled>
     </main>
   );
 }

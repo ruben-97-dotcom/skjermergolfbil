@@ -8,7 +8,8 @@
 import { distanceMeters } from "./geo";
 import type { CourseEntity, Hole, LatLng, SafetyLevel } from "./types";
 
-export const SAFETY_DEFAULTS = { maxReachMeters: 280 } as const;
+/** Rekkevidden SafeGolf regner med fra tee («innenfor 250 m»), samme som i appen. */
+export const SAFETY_DEFAULTS = { maxReachMeters: 250 } as const;
 
 export interface SafetyAssessment {
   level: SafetyLevel;

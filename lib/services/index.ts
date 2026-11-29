@@ -3,6 +3,7 @@
  *
  *   NEXT_PUBLIC_DEMO_MODE=true        → mock-tjenester + demopanel
  *   NEXT_PUBLIC_LOCATION_SOURCE=gps   → ekte GPS (også i demo)
+ *   NEXT_PUBLIC_DEMO_HOLE=8           → tee-demo: bilen står på tee på hull 8 med folk i fairway
  *
  * TODO(fase 2): bytt Mock* med Supabase*-klassene når DEMO_MODE=false.
  */
@@ -22,6 +23,7 @@ import { MockMessageService } from "./mock/mockMessages";
 import { SimClock } from "./mock/simClock";
 import { SimulatedLocationProvider } from "./mock/simulatedLocation";
 import { StaticCourseRepository } from "./mock/staticCourses";
+import { FixedLocationProvider, TeeDemoCourseStatus } from "./mock/teeDemo";
 import type { Services } from "./types";
 
 export type { Services } from "./types";
@@ -54,28 +56,66 @@ function createServices(): Services {
   }
 
   const clock = new SimClock();
-  const sim = env.locationSource === "simulated" ? new SimulatedLocationProvider(course, clock, env.simSpeed) : null;
   const cart = new MockCartController();
   const messages = new MockMessageService(clock);
-  const courseStatus = new MockCourseStatusService(course, clock, sim);
-
-  return {
-    mode: "demo",
+  const shared = {
+    mode: "demo" as const,
     clock,
     booking: new MockBookingService(clock),
     cart,
-    location: sim ?? new BrowserGeolocationProvider(),
-    simulation: sim,
     messages,
-    courseStatus,
     scores: new LocalScoreService(),
     scoreSubmission: new GolfBoxScoreAdapter(),
     courses,
-    demo: {
-      sendMessage: (type, text) => messages.send(type, text ?? DEMO_TEXT[type]),
-      setBattery: (level) => {
-        cart.battery = level;
+  };
+  const baseDemo = {
+    sendMessage: (type: "info" | "pace" | "weather", text?: string) => messages.send(type, text ?? DEMO_TEXT[type]),
+    setBattery: (level: number) => {
+      cart.battery = level;
+    },
+  };
+
+  // Tee-demo: bilen står på tee på ett hull, og folk simuleres ute på hullet.
+  if (env.demoHole && env.locationSource === "simulated") {
+    const location = new FixedLocationProvider(course, env.demoHole, clock);
+    const courseStatus = new TeeDemoCourseStatus(course, env.demoHole, clock);
+    return {
+      ...shared,
+      location,
+      simulation: null,
+      courseStatus,
+      demo: {
+        ...baseDemo,
+        fixedHole: env.demoHole,
+        setScenario: (sc) => {
+          courseStatus.scenario = sc;
+          courseStatus.emit();
+        },
+        setPlace: (pl) => location.setPlace(pl),
+        setQueued: () => {},
+        isQueued: () => false,
+        setHazard: (kind, on) => {
+          courseStatus.hazards[kind] = on;
+          courseStatus.emit();
+        },
+        hazards: () => ({ ...courseStatus.hazards }),
       },
+    };
+  }
+
+  // Simulert kjøring over hele banen (eller ekte GPS i demomodus).
+  const sim = env.locationSource === "simulated" ? new SimulatedLocationProvider(course, clock, env.simSpeed) : null;
+  const courseStatus = new MockCourseStatusService(course, clock, sim);
+  return {
+    ...shared,
+    location: sim ?? new BrowserGeolocationProvider(),
+    simulation: sim,
+    courseStatus,
+    demo: {
+      ...baseDemo,
+      fixedHole: null,
+      setScenario: () => {},
+      setPlace: () => {},
       setQueued: (q) => {
         courseStatus.queued = q;
         courseStatus.emit();

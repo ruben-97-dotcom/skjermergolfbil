@@ -8,31 +8,44 @@ import { DrivingView } from "@/components/cart/DrivingView";
 import { MediaOverlay } from "@/components/cart/MediaOverlay";
 import { MessageOverlay } from "@/components/cart/MessageOverlay";
 import { RentalNotice } from "@/components/cart/RentalNotice";
+import { Scaled } from "@/components/cart/Scaled";
 import { Stage } from "@/components/cart/Stage";
 import { TopStatus } from "@/components/cart/TopStatus";
 import { useHoleData } from "@/components/cart/useHoleData";
-import { useViewportWidth } from "@/lib/hooks/useViewportWidth";
+import { useCanvas } from "@/lib/hooks/useCanvas";
+import { useT } from "@/lib/i18n/useT";
 import { useCartRuntime, useRuntime } from "@/lib/state/RuntimeProvider";
 
+/** Mål i designpiksler (lerret 1280 × 800). */
+const TOP = 72; // under statuslinjen
+const BOTTOM = 100; // over dokken
+const EDGE = 16;
+
 /**
- * Rammen for runden, i «Tesla»-uttrykk: kartet fyller skjermen, statuslinjen og dokken flyter
- * oppå, og hver fane (hull, score, tempo, meldinger) vises i et glasspanel til venstre.
+ * Rammen for runden: kartet (3D-modellen) fyller skjermen. Statuslinjen, infopanelet til høyre
+ * og dokken flyter oppå som glass. Hver fane (hull, score, tempo, meldinger) vises i panelet.
  */
 export default function RoundLayout({ children }: { children: ReactNode }) {
+  const t = useT();
   const rt = useCartRuntime();
   const path = usePathname();
-  const vw = useViewportWidth();
+  const canvas = useCanvas();
   const { course, hole, fix } = useHoleData();
   const driving = useRuntime((s) => s.driving);
   const safety = useRuntime((s) => s.safety);
   const entities = useRuntime((s) => s.courseStatus?.entities);
   const cameraOnline = useRuntime((s) => s.courseStatus?.cameraOnline ?? false);
+  const fixedHole = useRuntime((s) => s.fixedHole);
   const [open3d, setOpen3d] = useState(false);
   const [camera, setCamera] = useState(false);
 
-  const onHolePage = path === "/hole" || driving;
-  const panelW = driving ? Math.round(Math.min(760, vw * 0.56)) : onHolePage ? Math.round(Math.min(580, Math.max(400, vw * 0.37))) : Math.round(Math.min(1180, vw - 230));
+  const onHolePage = path === "/hole";
+  const HOLE_PANEL = 480;
+  const panelW = driving ? 620 : onHolePage ? HOLE_PANEL : Math.round(Math.min(1060, canvas.width - 240));
+  // Kartet rammes alltid inn etter hullpanelet, så det står i ro når en bredere fane åpnes.
+  const mapCover = driving ? 620 : HOLE_PANEL;
   const hasCamera = !!hole.cameraId;
+  const full3d = open3d && !driving && !!hole.model3d;
 
   return (
     <div className="relative h-full overflow-hidden">
@@ -42,36 +55,44 @@ export default function RoundLayout({ children }: { children: ReactNode }) {
         heading={fix?.headingDeg ?? null}
         entities={entities ?? []}
         safety={safety}
-        shift={panelW / 2 + 8}
-        open3d={open3d && !driving}
+        coverRight={(mapCover + EDGE) * canvas.scale}
+        insets={{ top: TOP * canvas.scale, bottom: BOTTOM * canvas.scale }}
+        open3d={full3d}
         setOpen3d={setOpen3d}
       />
-      {!(open3d && !driving) && (
-        <>
-          <TopStatus />
-          <aside
-            className="glass absolute left-4 top-[76px] z-10 flex flex-col overflow-hidden rounded-[30px] transition-[width] duration-300"
-            style={{ width: panelW, bottom: driving ? 16 : 116 }}
-          >
-            {driving ? <DrivingView /> : children}
-          </aside>
-          {hasCamera && onHolePage && !driving && <CameraWidget hole={hole} online={cameraOnline} onOpen={() => setCamera(true)} />}
-          {!driving && (
-            <Dock
-              onCamera={() => setCamera(true)}
-              on3d={() => setOpen3d(true)}
-              onNext={() => rt.setHole(hole.number + 1)}
-              hasCamera={hasCamera}
-              has3d={!!hole.model3d || !!hole.media?.flyoverVideo}
-              canNext={hole.number < course.holes.length}
-            />
-          )}
-        </>
-      )}
-      {open3d && !hole.model3d && hole.media?.flyoverVideo && <MediaOverlay kind="flyover" hole={hole} cameraOnline={cameraOnline} onClose={() => setOpen3d(false)} />}
-      {camera && <MediaOverlay kind="camera" hole={hole} cameraOnline={cameraOnline} onClose={() => setCamera(false)} />}
-      <RentalNotice />
-      <MessageOverlay />
+
+      <Scaled passThrough>
+        {full3d ? (
+          <button type="button" onClick={() => setOpen3d(false)} className="glass pointer-events-auto absolute right-4 top-3 h-12 rounded-full px-6 text-lg font-semibold text-ink">
+            {t.model3d.close}
+          </button>
+        ) : (
+          <>
+            <TopStatus />
+            {hasCamera && onHolePage && !driving && <CameraWidget hole={hole} online={cameraOnline} onOpen={() => setCamera(true)} top={TOP} />}
+            <aside
+              className={`glass pointer-events-auto absolute flex flex-col overflow-hidden rounded-[28px] transition-[width] duration-300 ${onHolePage && !driving ? "" : "h-full"}`}
+              style={{ right: EDGE, top: TOP, width: panelW, maxHeight: canvas.height - TOP - (driving ? EDGE : BOTTOM) }}
+            >
+              {driving ? <DrivingView /> : children}
+            </aside>
+            {!driving && (
+              <Dock
+                onCamera={() => setCamera(true)}
+                on3d={() => setOpen3d(true)}
+                onNext={fixedHole ? null : () => rt.setHole(hole.number + 1)}
+                hasCamera={hasCamera}
+                has3d={!!hole.model3d || !!hole.media?.flyoverVideo}
+                canNext={hole.number < course.holes.length}
+              />
+            )}
+          </>
+        )}
+        {open3d && !hole.model3d && hole.media?.flyoverVideo && <MediaOverlay kind="flyover" hole={hole} cameraOnline={cameraOnline} onClose={() => setOpen3d(false)} />}
+        {camera && <MediaOverlay kind="camera" hole={hole} cameraOnline={cameraOnline} onClose={() => setCamera(false)} />}
+        <RentalNotice />
+        <MessageOverlay />
+      </Scaled>
     </div>
   );
 }

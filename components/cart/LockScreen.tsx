@@ -11,6 +11,7 @@ import { CourseHero } from "./CourseHero";
 import { IconCheck, IconLock } from "./icons";
 import { Keypad } from "./Keypad";
 import { Logo } from "./Logo";
+import { Scaled } from "./Scaled";
 
 const CODE_LENGTH = 4;
 
@@ -42,14 +43,15 @@ export function LockScreen() {
   return (
     <main className="relative h-full overflow-hidden">
       <CourseHero />
-      <section className="absolute inset-y-0 left-0 flex w-[55%] flex-col justify-between px-[clamp(28px,4vw,64px)] py-[clamp(24px,4vh,44px)] text-white">
+      <Scaled>
+      <section className="absolute inset-y-0 left-0 flex w-[55%] flex-col justify-between px-14 py-10 text-white">
         <div className="flex items-center gap-5">
           <Logo tone="light" height={34} />
           <Battery tone="light" />
         </div>
         <div className="animate-rise">
           <p className="text-2xl font-medium text-white/85">{courseName}</p>
-          <Clock className="display block text-[clamp(110px,13vw,190px)] font-semibold leading-[0.95]" />
+          <Clock className="display block text-[168px] font-semibold leading-[0.95]" />
           {lockedNotice && (
             <p className="mt-5 inline-flex items-center gap-3 rounded-full bg-white/90 px-5 py-2 text-xl font-semibold text-go">
               <IconCheck size={26} /> {t.rental.locked}
@@ -59,14 +61,14 @@ export function LockScreen() {
         <p className="text-lg font-medium text-white/80">{t.lock.help}</p>
       </section>
 
-      <section className="glass absolute bottom-6 right-6 top-6 flex w-[min(470px,40vw)] flex-col justify-center gap-4 rounded-[32px] px-7">
+      <section className="glass absolute bottom-6 right-6 top-6 flex w-[460px] flex-col justify-center gap-4 rounded-[32px] px-7">
         <p className="flex items-center gap-3 text-[28px] font-semibold leading-tight text-ink">
           <IconLock size={32} className="shrink-0 text-brand" />
           {t.lock.title}
         </p>
         <div className="flex gap-3" aria-live="polite">
           {Array.from({ length: CODE_LENGTH }, (_, i) => (
-            <span key={i} className={`grid h-[clamp(58px,8.5vh,74px)] flex-1 place-items-center rounded-[18px] text-4xl transition-colors ${i < code.length ? "bg-forest text-white" : "bg-mist"}`}>
+            <span key={i} className={`grid h-[70px] flex-1 place-items-center rounded-[18px] text-4xl transition-colors ${i < code.length ? "bg-forest text-white" : "bg-mist"}`}>
               {i < code.length ? "●" : ""}
             </span>
           ))}
@@ -93,6 +95,7 @@ export function LockScreen() {
           onClear={() => setCode("")}
         />
       </section>
+      </Scaled>
     </main>
   );
 }

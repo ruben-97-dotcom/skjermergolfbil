@@ -56,3 +56,24 @@ export function updateRound(s: RoundState, course: Course, pos: LatLng, at: Epoc
 export function jumpToHole(s: RoundState, hole: number): RoundState {
   return { ...s, currentHole: hole };
 }
+
+/**
+ * En runde som ligger akkurat i rute og står på tee på `hole`, `minutesOnHole` minutter inn i hullet.
+ * Brukes av tee-demoen (bilen står stille på ett hull), så tempo og tid på runden gir mening.
+ */
+export function roundOnSchedule(course: Course, hole: number, now: EpochMs, minutesOnHole = 2): RoundState {
+  const MIN = 60_000;
+  let cum = 0;
+  const before = course.holes.filter((h) => h.number < hole).map((h) => (cum += h.targetMinutes));
+  const startedAt = now - (cum + minutesOnHole) * MIN;
+  const completions: Record<number, EpochMs> = {};
+  before.forEach((c, i) => (completions[i + 1] = startedAt + c * MIN));
+  return { currentHole: hole, firstTee: "left", leftFirstTeeAt: startedAt, completions, finishedAt: null };
+}
+
+/** Minutter brukt på hullet runden står på. */
+export function minutesOnCurrentHole(s: RoundState, course: Course, now: EpochMs): number {
+  const prev = s.completions[s.currentHole - 1] ?? s.leftFirstTeeAt ?? now;
+  void course;
+  return (now - prev) / 60_000;
+}

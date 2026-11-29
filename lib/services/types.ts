@@ -102,7 +102,16 @@ export interface Services {
   demo: DemoControls | null;
 }
 
+export type DemoScenario = "fairway" | "green" | "clear" | "auto";
+export type DemoPlace = "tee" | "clubhouse";
+
 export interface DemoControls {
+  /** Tee-demo: bilen står på tee på dette hullet (null = simulert kjøring over hele banen). */
+  fixedHole: number | null;
+  /** Tee-demo: hvem som er ute på hullet. */
+  setScenario(s: DemoScenario): void;
+  /** Tee-demo: flytt bilen til klubbhuset (for å vise innlevering og låsing) eller tilbake til tee. */
+  setPlace(p: DemoPlace): void;
   sendMessage(type: ClubMessage["type"], text?: string): void;
   setBattery(level: number): void;
   setQueued(queued: boolean): void;
