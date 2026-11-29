@@ -184,6 +184,8 @@ export const nb = {
     endSession: "Avslutt økt (til låst skjerm)",
     back: "Tilbake til skjermen",
     status: "Status",
+    frameAlt: "SafeGolf-skjermen i golfbilen",
+    rotateHint: "Snu telefonen for større skjerm",
   },
   errors: { gps: "GPS-feil: {msg}" },
 } as const;

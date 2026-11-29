@@ -7,6 +7,8 @@ export const env = {
   /** Demo: bilen står på tee på dette hullet og kjører ikke rundt banen (tomt = simulert kjøring over hele banen). */
   demoHole: Number(process.env.NEXT_PUBLIC_DEMO_HOLE ?? "") || null,
   mapboxToken: process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "",
+  /** Demo: vis appen på en nettbrettskjerm i en golfbil, i fast 16:10-format (brukes på demosiden). */
+  demoFrame: process.env.NEXT_PUBLIC_DEMO_FRAME === "true",
   /** Prefiks for filer i /public (f.eks. CDN, eller "." i den statiske demosiden). */
   assetBase: process.env.NEXT_PUBLIC_ASSET_BASE ?? "",
 } as const;

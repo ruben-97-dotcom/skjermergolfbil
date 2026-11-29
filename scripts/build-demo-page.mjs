@@ -81,6 +81,7 @@ const result = await build({
     "process.env.NEXT_PUBLIC_SIM_SPEED": '"5"',
     "process.env.NEXT_PUBLIC_COURSE_ID": '"nordvegen"',
     "process.env.NEXT_PUBLIC_DEMO_HOLE": '"8"',
+    "process.env.NEXT_PUBLIC_DEMO_FRAME": '"true"',
     "process.env.NEXT_PUBLIC_MAPBOX_TOKEN": '""',
     "process.env.NEXT_PUBLIC_ASSET_BASE": '"."',
   },

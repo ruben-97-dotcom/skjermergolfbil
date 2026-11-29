@@ -66,7 +66,7 @@ Ukjent avstand til gruppen foran regnes som ikke-kø (bevisst valg, så tempo fu
   glass (`glass`-utility i `app/globals.css`). Hullet rammes inn i den frie delen til venstre. Hver fane vises i
   panelet; kartet står i ro.
 - **Designlerret 1280 × 800:** alt UI ligger i `<Scaled>` (`components/cart/Scaled.tsx`, `lib/hooks/useCanvas.ts`)
-  og skaleres til skjermen. Bruk designpiksler inni – ikke vw/vh. Kartet (`Stage`) ligger utenfor og får mål i
+  og skaleres til skjermflaten (`ScreenRoot`). Ikke bruk `position: fixed` eller vindusmål i skjermene. Bruk designpiksler inni – ikke vw/vh. Kartet (`Stage`) ligger utenfor og får mål i
   skjermpiksler. Med `passThrough` må barn som skal ta imot trykk ha `pointer-events-auto`.
 - Hullpanelet er så høyt som innholdet: hull, statuskort, kameraruten med listen over hvem som er på hullet
   ved siden av, front/midt/bak, tempo og tid. Kameraet åpnes i full størrelse via `useRoundUi().openCamera()`.
@@ -100,6 +100,10 @@ hull» er skjult. La variabelen stå tom for simulert kjøring over hele banen (
 
 ## Statisk demoside
 `npm run build:demo-page` → `out-demo/index.html` (én fil, ~6 MB, alt innebygd) for deling uten server.
+Demosiden bygges med `NEXT_PUBLIC_DEMO_FRAME=true`: appen vises på en nettbrettskjerm montert i en golfbil
+(`components/demo/DeviceFrame.tsx`), alltid i 16:10 liggende, og skaleres som en helhet på telefon og PC.
+På det ekte nettbrettet er rammen av, og appen fyller hele vinduet. `ScreenRoot` måler flaten appen tegner på,
+og `useCanvas()` skalerer etter den (ikke etter vinduet).
 Bruker de samme komponentene; `standalone/` erstatter `next/navigation`, `next/link` og `next/dynamic` med en
 ruter i minnet. 3D-modellen legges i en srcdoc-ramme, og byggeskriptet lapper modellens opprinnelsessjekk der.
 

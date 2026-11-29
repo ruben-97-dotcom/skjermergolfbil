@@ -50,6 +50,7 @@ Da går klokken like fort som kjøringen.
 | `NEXT_PUBLIC_DEMO_MODE` | `true` | Mock-tjenester, simulert klokke og demopanel. **`false` i produksjon** |
 | `NEXT_PUBLIC_LOCATION_SOURCE` | `simulated` | `simulated` (kjører rute over banen) eller `gps` (ekte posisjon) |
 | `NEXT_PUBLIC_DEMO_HOLE` | `8` | Tee-demo: bilen står på tee på dette hullet. Tom = simulert kjøring over hele banen |
+| `NEXT_PUBLIC_DEMO_FRAME` | – | `true` = vis appen på en nettbrettskjerm i en golfbil, i fast 16:10-format (demosiden) |
 | `NEXT_PUBLIC_SIM_SPEED` | `5` | Starthastighet for simulert kjøring |
 | `NEXT_PUBLIC_COURSE_ID` | `nordvegen` | Bane i `config/courses/` (`nordvegen` eller `demo`) |
 | `NEXT_PUBLIC_MAPBOX_TOKEN` | – | Satellittkart. Uten token tegnes hullet skjematisk |
@@ -100,6 +101,8 @@ npm run build:demo-page
 ```
 
 Lager `out-demo/index.html`: hele demoen i én fil (app, fonter, bilder, dronefilm og 3D-modellen av hull 8).
+Demosiden viser appen på en nettbrettskjerm i en golfbil, alltid i liggende 16:10-format, uansett om den åpnes
+på telefon, nettbrett eller PC (`NEXT_PUBLIC_DEMO_FRAME=true`). På det ekte nettbrettet er rammen av.
 Den kan publiseres som en side eller åpnes fra en hvilken som helst webserver.
 
 ## Skript
