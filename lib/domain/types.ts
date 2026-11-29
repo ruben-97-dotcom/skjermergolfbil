@@ -1,0 +1,160 @@
+/**
+ * Domenetyper for SafeGolf golfbilskjerm.
+ * Disse er felles for mock- og ekte implementasjoner, og skal speile
+ * tabellene i Supabase når de kommer (se docs/ROADMAP.md).
+ * Tider er epoch-millisekunder (number) for enkel serialisering.
+ */
+
+export type EpochMs = number;
+
+export interface LatLng {
+  lat: number;
+  lng: number;
+}
+
+export interface Geofence {
+  center: LatLng;
+  radiusMeters: number;
+}
+
+export interface Club {
+  id: string;
+  name: string;
+  timezone: string; // IANA, f.eks. "Europe/Oslo"
+  locale: "nb" | "sv" | "en";
+}
+
+export interface Hole {
+  number: number; // 1–18
+  par: 3 | 4 | 5 | 6;
+  hcpIndex: number; // 1–18
+  lengthMeters: number;
+  /** Måltid for hullet i minutter (inkl. kjøring til neste tee). */
+  targetMinutes: number;
+  tee: LatLng;
+  green: { front: LatLng; middle: LatLng; back: LatLng };
+  /** Hullet har blindsone som overvåkes av SafeGolf-kamera. */
+  blindSpot: boolean;
+  cameraId: string | null;
+}
+
+export interface Course {
+  id: string;
+  clubId: string;
+  name: string;
+  center: LatLng;
+  clubhouse: Geofence;
+  /** Radius rundt tee 1 som definerer når runden starter (bilen forlater den). */
+  firstTeeRadiusMeters: number;
+  holes: Hole[];
+}
+
+export interface Cart {
+  id: string;
+  number: number;
+  clubId: string;
+}
+
+export interface Player {
+  id: string;
+  firstName: string;
+  lastName: string;
+  hcp?: number;
+}
+
+export interface Booking {
+  id: string;
+  code: string;
+  clubId: string;
+  cartNumber: number;
+  players: Player[];
+  teeTime: EpochMs;
+  validFrom: EpochMs;
+  validTo: EpochMs;
+}
+
+export interface RentalSession {
+  id: string;
+  bookingId: string | null; // null for ansattøkt
+  kind: "guest" | "staff";
+  cart: Cart;
+  players: Player[];
+  teeTime: EpochMs;
+  validFrom: EpochMs;
+  validTo: EpochMs;
+  startedAt: EpochMs | null; // når «Start runden» ble trykket
+}
+
+export interface Score {
+  sessionId: string;
+  playerId: string;
+  holeNumber: number;
+  strokes: number;
+}
+
+export type ClubMessageType = "info" | "pace" | "weather";
+export type ClubMessagePriority = "low" | "normal" | "high" | "critical";
+
+export interface ClubMessage {
+  id: string;
+  type: ClubMessageType; // weather = vær/lyn
+  priority: ClubMessagePriority;
+  text: string;
+  createdAt: EpochMs;
+  source: "club" | "system";
+}
+
+/** Én posisjonsmåling fra GPS eller simulering. */
+export interface LocationFix {
+  position: LatLng;
+  /** m/s, null hvis ukjent. */
+  speedMps: number | null;
+  headingDeg: number | null;
+  accuracyMeters: number | null;
+  timestamp: EpochMs;
+}
+
+export interface PaceCheckpoint {
+  holeNumber: number;
+  /** Kumulativt måltid ved slutten av hullet, minutter fra start. */
+  targetCumulativeMinutes: number;
+  targetAt: EpochMs;
+  actualAt: EpochMs | null;
+  /** Positivt = bak skjema. */
+  deltaMinutes: number | null;
+}
+
+export type PaceState = "notStarted" | "onTime" | "slightlyBehind" | "behind" | "queued";
+
+export interface PaceStatus {
+  state: PaceState;
+  /** Avvik i hele minutter, positivt = bak. */
+  deltaMinutes: number;
+  startedAt: EpochMs | null;
+  startSource: "firstTee" | "booking" | null;
+  /** True når spillerne skal få beskjed om å øke tempoet. */
+  shouldNotify: boolean;
+}
+
+/** Noe/noen på banen foran bilen, rapportert av SafeGolf (kameraer/sporing). */
+export type CourseEntityKind = "group" | "walker" | "greenkeeper";
+
+export interface CourseEntity {
+  id: string;
+  kind: CourseEntityKind;
+  position: LatLng;
+  holeNumber: number | null;
+  playerCount?: number;
+  /** Står i blindsonen på hullet. */
+  inBlindSpot: boolean;
+}
+
+export interface CourseStatus {
+  /** Gruppen rett foran (for tempo/kø-logikk). */
+  groupAhead: CourseEntity | null;
+  entities: CourseEntity[];
+  cameraOnline: boolean;
+  updatedAt: EpochMs;
+}
+
+export type SafetyLevel = "clear" | "caution" | "danger";

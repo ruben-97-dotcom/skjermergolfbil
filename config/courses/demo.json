@@ -1,0 +1,505 @@
+{
+  "id": "demo",
+  "clubId": "demo-club",
+  "name": "SafeGolf Demobane",
+  "center": {
+    "lat": 59.9617,
+    "lng": 10.6416
+  },
+  "clubhouse": {
+    "center": {
+      "lat": 59.9617,
+      "lng": 10.6416
+    },
+    "radiusMeters": 45
+  },
+  "firstTeeRadiusMeters": 30,
+  "holes": [
+    {
+      "number": 1,
+      "par": 4,
+      "hcpIndex": 7,
+      "lengthMeters": 340,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.962059,
+        "lng": 10.642677
+      },
+      "green": {
+        "front": {
+          "lat": 59.964811,
+          "lng": 10.644678
+        },
+        "middle": {
+          "lat": 59.964929,
+          "lng": 10.644764
+        },
+        "back": {
+          "lat": 59.965048,
+          "lng": 10.644849
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 2,
+      "par": 5,
+      "hcpIndex": 3,
+      "lengthMeters": 470,
+      "targetMinutes": 16,
+      "tee": {
+        "lat": 59.965132,
+        "lng": 10.645463
+      },
+      "green": {
+        "front": {
+          "lat": 59.96718,
+          "lng": 10.65255
+        },
+        "middle": {
+          "lat": 59.967243,
+          "lng": 10.652767
+        },
+        "back": {
+          "lat": 59.967305,
+          "lng": 10.652985
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 3,
+      "par": 3,
+      "hcpIndex": 15,
+      "lengthMeters": 150,
+      "targetMinutes": 10,
+      "tee": {
+        "lat": 59.967172,
+        "lng": 10.653563
+      },
+      "green": {
+        "front": {
+          "lat": 59.96696,
+          "lng": 10.655966
+        },
+        "middle": {
+          "lat": 59.966938,
+          "lng": 10.656213
+        },
+        "back": {
+          "lat": 59.966917,
+          "lng": 10.656461
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 4,
+      "par": 4,
+      "hcpIndex": 1,
+      "lengthMeters": 380,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.966629,
+        "lng": 10.656733
+      },
+      "green": {
+        "front": {
+          "lat": 59.96411,
+          "lng": 10.660954
+        },
+        "middle": {
+          "lat": 59.964014,
+          "lng": 10.661116
+        },
+        "back": {
+          "lat": 59.963917,
+          "lng": 10.661277
+        }
+      },
+      "blindSpot": true,
+      "cameraId": "cam-hole-4"
+    },
+    {
+      "number": 5,
+      "par": 4,
+      "hcpIndex": 11,
+      "lengthMeters": 320,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.963609,
+        "lng": 10.661116
+      },
+      "green": {
+        "front": {
+          "lat": 59.960861,
+          "lng": 10.661116
+        },
+        "middle": {
+          "lat": 59.960735,
+          "lng": 10.661116
+        },
+        "back": {
+          "lat": 59.960609,
+          "lng": 10.661116
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 6,
+      "par": 3,
+      "hcpIndex": 17,
+      "lengthMeters": 140,
+      "targetMinutes": 10,
+      "tee": {
+        "lat": 59.960425,
+        "lng": 10.660597
+      },
+      "green": {
+        "front": {
+          "lat": 59.959558,
+          "lng": 10.659143
+        },
+        "middle": {
+          "lat": 59.959462,
+          "lng": 10.658982
+        },
+        "back": {
+          "lat": 59.959365,
+          "lng": 10.65882
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 7,
+      "par": 5,
+      "hcpIndex": 5,
+      "lengthMeters": 480,
+      "targetMinutes": 16,
+      "tee": {
+        "lat": 59.959392,
+        "lng": 10.658187
+      },
+      "green": {
+        "front": {
+          "lat": 59.958665,
+          "lng": 10.649951
+        },
+        "middle": {
+          "lat": 59.958643,
+          "lng": 10.649704
+        },
+        "back": {
+          "lat": 59.958621,
+          "lng": 10.649456
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 8,
+      "par": 4,
+      "hcpIndex": 9,
+      "lengthMeters": 271,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.958845,
+        "lng": 10.649004
+      },
+      "green": {
+        "front": {
+          "lat": 59.959999,
+          "lng": 10.64501
+        },
+        "middle": {
+          "lat": 59.960062,
+          "lng": 10.644793
+        },
+        "back": {
+          "lat": 59.960125,
+          "lng": 10.644575
+        }
+      },
+      "blindSpot": true,
+      "cameraId": "cam-hole-8"
+    },
+    {
+      "number": 9,
+      "par": 4,
+      "hcpIndex": 13,
+      "lengthMeters": 330,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.960442,
+        "lng": 10.644516
+      },
+      "green": {
+        "front": {
+          "lat": 59.96311,
+          "lng": 10.642577
+        },
+        "middle": {
+          "lat": 59.963228,
+          "lng": 10.642491
+        },
+        "back": {
+          "lat": 59.963346,
+          "lng": 10.642405
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 10,
+      "par": 4,
+      "hcpIndex": 8,
+      "lengthMeters": 350,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.962059,
+        "lng": 10.640523
+      },
+      "green": {
+        "front": {
+          "lat": 59.964896,
+          "lng": 10.638461
+        },
+        "middle": {
+          "lat": 59.965014,
+          "lng": 10.638375
+        },
+        "back": {
+          "lat": 59.965132,
+          "lng": 10.638289
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 11,
+      "par": 3,
+      "hcpIndex": 16,
+      "lengthMeters": 160,
+      "targetMinutes": 10,
+      "tee": {
+        "lat": 59.965216,
+        "lng": 10.637676
+      },
+      "green": {
+        "front": {
+          "lat": 59.965872,
+          "lng": 10.635407
+        },
+        "middle": {
+          "lat": 59.965935,
+          "lng": 10.635189
+        },
+        "back": {
+          "lat": 59.965997,
+          "lng": 10.634972
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 12,
+      "par": 5,
+      "hcpIndex": 2,
+      "lengthMeters": 490,
+      "targetMinutes": 16,
+      "tee": {
+        "lat": 59.965864,
+        "lng": 10.634394
+      },
+      "green": {
+        "front": {
+          "lat": 59.965122,
+          "lng": 10.625982
+        },
+        "middle": {
+          "lat": 59.9651,
+          "lng": 10.625734
+        },
+        "back": {
+          "lat": 59.965078,
+          "lng": 10.625487
+        }
+      },
+      "blindSpot": true,
+      "cameraId": "cam-hole-12"
+    },
+    {
+      "number": 13,
+      "par": 4,
+      "hcpIndex": 10,
+      "lengthMeters": 340,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.96479,
+        "lng": 10.625215
+      },
+      "green": {
+        "front": {
+          "lat": 59.962547,
+          "lng": 10.621455
+        },
+        "middle": {
+          "lat": 59.962451,
+          "lng": 10.621293
+        },
+        "back": {
+          "lat": 59.962354,
+          "lng": 10.621132
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 14,
+      "par": 4,
+      "hcpIndex": 6,
+      "lengthMeters": 370,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.962046,
+        "lng": 10.621293
+      },
+      "green": {
+        "front": {
+          "lat": 59.958848,
+          "lng": 10.621293
+        },
+        "middle": {
+          "lat": 59.958723,
+          "lng": 10.621293
+        },
+        "back": {
+          "lat": 59.958597,
+          "lng": 10.621293
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 15,
+      "par": 3,
+      "hcpIndex": 18,
+      "lengthMeters": 135,
+      "targetMinutes": 10,
+      "tee": {
+        "lat": 59.958413,
+        "lng": 10.621812
+      },
+      "green": {
+        "front": {
+          "lat": 59.95758,
+          "lng": 10.623208
+        },
+        "middle": {
+          "lat": 59.957484,
+          "lng": 10.623369
+        },
+        "back": {
+          "lat": 59.957388,
+          "lng": 10.623531
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 16,
+      "par": 4,
+      "hcpIndex": 4,
+      "lengthMeters": 390,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.957414,
+        "lng": 10.624165
+      },
+      "green": {
+        "front": {
+          "lat": 59.956827,
+          "lng": 10.63081
+        },
+        "middle": {
+          "lat": 59.956805,
+          "lng": 10.631057
+        },
+        "back": {
+          "lat": 59.956784,
+          "lng": 10.631305
+        }
+      },
+      "blindSpot": true,
+      "cameraId": "cam-hole-16"
+    },
+    {
+      "number": 17,
+      "par": 5,
+      "hcpIndex": 12,
+      "lengthMeters": 460,
+      "targetMinutes": 16,
+      "tee": {
+        "lat": 59.957008,
+        "lng": 10.631757
+      },
+      "green": {
+        "front": {
+          "lat": 59.959011,
+          "lng": 10.638688
+        },
+        "middle": {
+          "lat": 59.959074,
+          "lng": 10.638905
+        },
+        "back": {
+          "lat": 59.959137,
+          "lng": 10.639123
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 18,
+      "par": 4,
+      "hcpIndex": 14,
+      "lengthMeters": 310,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.959454,
+        "lng": 10.639182
+      },
+      "green": {
+        "front": {
+          "lat": 59.961952,
+          "lng": 10.640998
+        },
+        "middle": {
+          "lat": 59.96207,
+          "lng": 10.641084
+        },
+        "back": {
+          "lat": 59.962189,
+          "lng": 10.64117
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    }
+  ]
+}

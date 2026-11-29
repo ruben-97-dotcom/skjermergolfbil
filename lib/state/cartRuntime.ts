@@ -1,0 +1,443 @@
+/**
+ * CartRuntime – tilstanden til golfbilskjermen. Ren TypeScript (ingen React),
+ * bygget oppå tjenestegrensesnittene i lib/services/types.ts.
+ *
+ * Flyt: locked → (kode) → welcome → (Start runden → unlock) → round → (tid ute +
+ * står stille i klubbhuset / X min) → lock → locked. Masterkode → staff.
+ */
+import { initialAttempts, isLockedOut, registerFailure, type AttemptState } from "@/lib/domain/codeAttempts";
+import { getHole } from "@/lib/domain/course";
+import { nextDrivingMode } from "@/lib/domain/drivingMode";
+import { distanceMeters as distance, isInside, kmh } from "@/lib/domain/geo";
+import { nextStationarySince, shouldAutoLock, type LockContext } from "@/lib/domain/lockPolicy";
+import { evaluatePace } from "@/lib/domain/pace";
+import { initialRound, jumpToHole, updateRound, type RoundState } from "@/lib/domain/roundTracker";
+import { assessSafety, type SafetyAssessment } from "@/lib/domain/safety";
+import type { ClubMessage, Course, CourseStatus, LocationFix, PaceStatus, RentalSession } from "@/lib/domain/types";
+import { fmt, getDictionary } from "@/lib/i18n";
+import { GuardedCartController, UnsafeLockError } from "@/lib/services/guardedCartController";
+import type { CodeValidation, Services } from "@/lib/services/types";
+
+export type Phase = "locked" | "welcome" | "round" | "staff";
+
+const MIN = 60_000;
+const RENTAL_WARNING_MINUTES = 15;
+const PACE_NOTICE_COOLDOWN = 15 * MIN;
+const STORAGE_KEY = "safegolf:runtime:v1";
+
+export interface RuntimeState {
+  phase: Phase;
+  session: RentalSession | null;
+  course: Course;
+  now: number;
+  fix: LocationFix | null;
+  speedKmh: number | null;
+  stationarySince: number | null;
+  driving: boolean;
+  round: RoundState;
+  courseStatus: CourseStatus | null;
+  safety: SafetyAssessment;
+  pace: PaceStatus;
+  messages: ClubMessage[];
+  acknowledged: Record<string, true>;
+  battery: number | null;
+  attempts: AttemptState;
+  cartLocked: boolean;
+  rentalNotice: "warning" | "expired" | null;
+  rentalWarned: boolean;
+  rentalExpiredShown: boolean;
+  lastPaceNoticeAt: number | null;
+  /** Vises kort på låst skjerm etter automatisk låsing. */
+  lockedNotice: boolean;
+  gpsError: string | null;
+  sim: { playing: boolean; speed: number } | null;
+  demo: { extraPaceMinutes: number; queued: boolean; hazards: { walker: boolean; greenkeeper: boolean } };
+}
+
+type Listener = () => void;
+
+export class CartRuntime {
+  private state: RuntimeState;
+  private listeners = new Set<Listener>();
+  private timers: ReturnType<typeof setInterval>[] = [];
+  private unsubs: (() => void)[] = [];
+  readonly cart: GuardedCartController;
+
+  constructor(readonly services: Services, course: Course) {
+    const now = services.clock.now();
+    this.state = {
+      phase: "locked",
+      session: null,
+      course,
+      now,
+      fix: null,
+      speedKmh: null,
+      stationarySince: null,
+      driving: false,
+      round: initialRound(),
+      courseStatus: null,
+      safety: { level: "clear", onHole: [], nearestMeters: null },
+      pace: { state: "notStarted", deltaMinutes: 0, startedAt: null, startSource: null, shouldNotify: false },
+      messages: [],
+      acknowledged: {},
+      battery: null,
+      attempts: initialAttempts,
+      cartLocked: true,
+      rentalNotice: null,
+      rentalWarned: false,
+      rentalExpiredShown: false,
+      lastPaceNoticeAt: null,
+      lockedNotice: false,
+      gpsError: null,
+      sim: services.simulation ? { playing: false, speed: services.simulation.getSpeed() } : null,
+      demo: { extraPaceMinutes: 0, queued: false, hazards: { walker: false, greenkeeper: false } },
+    };
+    // ALL låsing går gjennom vakten – se lib/domain/lockPolicy.ts.
+    this.cart = new GuardedCartController(services.cart, () => this.lockContext());
+    this.restore();
+  }
+
+  // ---------- livssyklus ----------
+
+  start() {
+    const s = this.services;
+    s.location.start();
+    this.unsubs.push(
+      s.location.subscribe((fix) => this.onFix(fix)),
+      s.messages.subscribe((m) => this.onMessage(m)),
+      s.courseStatus.subscribe((cs) => this.onCourseStatus(cs)),
+    );
+    if (s.location.onError) this.unsubs.push(s.location.onError((msg) => this.set({ gpsError: msg })));
+    this.timers.push(setInterval(() => this.tick(), 1000));
+    this.timers.push(setInterval(() => this.refreshBattery(), 10_000));
+    void this.refreshBattery();
+    if (this.state.phase === "round" && s.simulation) {
+      // Etter omstart: fortsett simuleringen fra hullet vi var på.
+      s.simulation.jumpToHole(this.state.round.currentHole);
+      s.simulation.play();
+    }
+    this.syncSim();
+  }
+
+  stop() {
+    this.timers.forEach(clearInterval);
+    this.unsubs.forEach((u) => u());
+    this.timers = [];
+    this.unsubs = [];
+    this.services.location.stop();
+  }
+
+  // ---------- store-API ----------
+
+  getState = () => this.state;
+
+  subscribe = (l: Listener) => {
+    this.listeners.add(l);
+    return () => {
+      this.listeners.delete(l);
+    };
+  };
+
+  private set(patch: Partial<RuntimeState>) {
+    this.state = { ...this.state, ...patch };
+    this.listeners.forEach((l) => l());
+    this.persist();
+  }
+
+  // ---------- handlinger fra UI ----------
+
+  async submitCode(code: string): Promise<CodeValidation | { ok: false; reason: "lockedOut" }> {
+    const now = this.services.clock.now();
+    if (isLockedOut(this.state.attempts, now)) return { ok: false, reason: "lockedOut" };
+    let result: CodeValidation;
+    try {
+      result = await this.services.booking.validateCode(code);
+    } catch {
+      result = { ok: false, reason: "network" };
+    }
+    if (!result.ok) {
+      if (result.reason !== "network") this.set({ attempts: registerFailure(this.state.attempts, now) });
+      return result;
+    }
+    this.set({
+      attempts: initialAttempts,
+      session: result.session,
+      phase: result.session.kind === "staff" ? "staff" : "welcome",
+      lockedNotice: false,
+      rentalWarned: false,
+      rentalExpiredShown: false,
+      rentalNotice: null,
+      messages: [],
+      acknowledged: {},
+      round: initialRound(),
+      demo: { ...this.state.demo, extraPaceMinutes: 0 },
+    });
+    return result;
+  }
+
+  async startRound(): Promise<boolean> {
+    const session = this.state.session;
+    if (!session) return false;
+    try {
+      await this.cart.unlock();
+    } catch {
+      return false;
+    }
+    let round = initialRound();
+    if (this.state.fix) round = updateRound(round, this.state.course, this.state.fix.position, this.state.fix.timestamp);
+    this.set({ phase: "round", cartLocked: false, round, session: { ...session, startedAt: this.services.clock.now() } });
+    this.services.simulation?.play();
+    this.syncSim();
+    return true;
+  }
+
+  acknowledgeMessage(id: string) {
+    this.set({ acknowledged: { ...this.state.acknowledged, [id]: true } });
+    void this.services.messages.acknowledge(id);
+  }
+
+  dismissRentalNotice() {
+    this.set({ rentalNotice: null });
+  }
+
+  /** Manuelt hullbytte (knappen «Neste hull»). */
+  setHole(n: number) {
+    const max = this.state.course.holes.length;
+    const hole = Math.min(Math.max(n, 1), max);
+    this.set({ round: jumpToHole(this.state.round, hole) });
+    this.recompute();
+  }
+
+  async staffUnlock() {
+    await this.cart.unlock();
+    this.set({ cartLocked: false });
+  }
+
+  /** Returnerer false hvis låsing ble avvist (bilen kjører). */
+  async staffLock(): Promise<boolean> {
+    try {
+      await this.cart.lock();
+      this.set({ cartLocked: true });
+      return true;
+    } catch (e) {
+      if (e instanceof UnsafeLockError) return false;
+      throw e;
+    }
+  }
+
+  async endSession() {
+    const id = this.state.session?.id;
+    this.services.simulation?.pause();
+    this.set({ phase: "locked", session: null, rentalNotice: null, driving: false, round: initialRound() });
+    this.syncSim();
+    if (id) await this.services.booking.endSession(id).catch(() => {});
+  }
+
+  // ---------- demo ----------
+
+  demo = {
+    play: () => {
+      this.services.simulation?.play();
+      this.syncSim();
+    },
+    pause: () => {
+      this.services.simulation?.pause();
+      this.syncSim();
+    },
+    setSpeed: (m: number) => {
+      this.services.simulation?.setSpeed(m);
+      this.syncSim();
+    },
+    jumpToHole: (n: number) => {
+      this.services.simulation?.jumpToHole(n);
+      const round = { ...jumpToHole(this.state.round, n) };
+      // Har vi hoppet forbi tee 1, regn runden som startet nå.
+      if (n > 1 && round.firstTee !== "left") Object.assign(round, { firstTee: "left", leftFirstTeeAt: this.services.clock.now() });
+      this.set({ round });
+      this.recompute();
+    },
+    jumpToClubhouse: () => {
+      this.services.simulation?.jumpToClubhouse();
+      this.recompute();
+    },
+    sendMessage: (type: ClubMessage["type"]) => this.services.demo?.sendMessage(type),
+    setBattery: (level: number) => {
+      this.services.demo?.setBattery(level);
+      void this.refreshBattery();
+    },
+    setExtraPace: (min: number) => {
+      this.set({ demo: { ...this.state.demo, extraPaceMinutes: min } });
+      this.recompute();
+    },
+    setQueued: (q: boolean) => {
+      this.services.demo?.setQueued(q);
+      this.set({ demo: { ...this.state.demo, queued: q } });
+    },
+    setHazard: (kind: "walker" | "greenkeeper", on: boolean) => {
+      this.services.demo?.setHazard(kind, on);
+      this.set({ demo: { ...this.state.demo, hazards: { ...this.state.demo.hazards, [kind]: on } } });
+    },
+    rentalEndsIn: (minutes: number) => {
+      const s = this.state.session;
+      if (!s) return;
+      const now = this.services.clock.now();
+      this.set({
+        session: { ...s, validTo: now + minutes * MIN },
+        rentalWarned: false,
+        rentalExpiredShown: false,
+        rentalNotice: null,
+      });
+      this.tick();
+    },
+  };
+
+  // ---------- interne hendelser ----------
+
+  private onFix(fix: LocationFix) {
+    const s = this.state;
+    const speedKmh = kmh(fix.speedMps);
+    const patch: Partial<RuntimeState> = {
+      fix,
+      speedKmh,
+      gpsError: null,
+      stationarySince: nextStationarySince(s.stationarySince, speedKmh, fix.timestamp),
+      driving: nextDrivingMode(s.driving, speedKmh),
+    };
+    if (s.phase === "round") patch.round = updateRound(s.round, s.course, fix.position, fix.timestamp);
+    this.set(patch);
+    this.recompute();
+  }
+
+  private onMessage(m: ClubMessage) {
+    this.set({ messages: [...this.state.messages, m] });
+  }
+
+  private onCourseStatus(cs: CourseStatus) {
+    this.set({ courseStatus: cs });
+    this.recompute();
+  }
+
+  private async refreshBattery() {
+    const battery = await this.services.cart.getBattery().catch(() => null);
+    if (battery !== this.state.battery) this.set({ battery });
+  }
+
+  private syncSim() {
+    const sim = this.services.simulation;
+    if (sim) this.set({ sim: { playing: sim.isPlaying(), speed: sim.getSpeed() } });
+  }
+
+  private tick() {
+    this.set({ now: this.services.clock.now() });
+    this.recompute();
+    this.checkRental();
+    void this.checkAutoLock();
+  }
+
+  /** Beregner avledet tilstand: SafeGolf-status og pace. */
+  private recompute() {
+    const s = this.state;
+    const hole = getHole(s.course, s.round.currentHole);
+    const entities = s.courseStatus?.entities ?? [];
+    const safety = assessSafety(hole, s.fix?.position ?? null, entities);
+    const groupAhead = s.courseStatus?.groupAhead ?? null;
+    const groupAheadDistanceMeters =
+      groupAhead && s.fix ? Math.round(distance(s.fix.position, groupAhead.position)) : null;
+
+    const pace =
+      s.phase === "round" && s.session
+        ? evaluatePace({
+            holes: s.course.holes,
+            now: this.services.clock.now(),
+            leftFirstTeeAt: s.round.leftFirstTeeAt,
+            bookingTeeTime: s.session.teeTime,
+            currentHole: s.round.currentHole,
+            completions: s.round.completions,
+            groupAheadDistanceMeters,
+            extraDeltaMinutes: s.demo.extraPaceMinutes,
+          })
+        : s.pace;
+
+    const patch: Partial<RuntimeState> = { safety, pace };
+
+    // Tempo-melding når status går over til «bak» (aldri ved kø), maks hvert 15. min.
+    const now = this.services.clock.now();
+    if (pace.shouldNotify && !s.pace.shouldNotify && (s.lastPaceNoticeAt == null || now - s.lastPaceNoticeAt > PACE_NOTICE_COOLDOWN)) {
+      const t = getDictionary();
+      patch.lastPaceNoticeAt = now;
+      patch.messages = [
+        ...s.messages,
+        { id: `pace-${now}`, type: "pace", priority: "high", text: fmt(t.pace.behindMessage, { n: pace.deltaMinutes }), createdAt: now, source: "system" },
+      ];
+    }
+    this.set(patch);
+  }
+
+  private checkRental() {
+    const s = this.state;
+    if (s.phase !== "round" || !s.session) return;
+    const now = this.services.clock.now();
+    const left = s.session.validTo - now;
+    if (left <= 0 && !s.rentalExpiredShown) this.set({ rentalNotice: "expired", rentalExpiredShown: true, rentalWarned: true });
+    else if (left > 0 && left <= RENTAL_WARNING_MINUTES * MIN && !s.rentalWarned) this.set({ rentalNotice: "warning", rentalWarned: true });
+  }
+
+  private lockContext(): LockContext {
+    const s = this.state;
+    const now = this.services.clock.now();
+    const expired = !!s.session && now >= s.session.validTo;
+    return {
+      now,
+      speedKmh: s.speedKmh,
+      lastFixAt: s.fix?.timestamp ?? null,
+      stationarySince: s.stationarySince,
+      insideClubhouse: s.fix ? isInside(s.fix.position, s.course.clubhouse) : false,
+      rentalOver: expired || s.round.finishedAt != null,
+      rentalEndedAt: expired ? s.session!.validTo : s.round.finishedAt,
+    };
+  }
+
+  private locking = false;
+
+  /** Automatisk låsing – se SIKKERHETSREGELEN i lib/domain/lockPolicy.ts. */
+  private async checkAutoLock() {
+    const s = this.state;
+    if (this.locking || s.phase !== "round" || s.session?.kind !== "guest") return;
+    if (!shouldAutoLock(this.lockContext()).allowed) return;
+    this.locking = true;
+    try {
+      await this.cart.lock(); // går gjennom GuardedCartController (dobbeltsjekk)
+      await this.endSession();
+      this.set({ cartLocked: true, lockedNotice: true });
+    } catch (e) {
+      if (!(e instanceof UnsafeLockError)) console.error(e);
+    } finally {
+      this.locking = false;
+    }
+  }
+
+  // ---------- lagring (overlever omstart i kiosk) ----------
+
+  private persist() {
+    if (typeof localStorage === "undefined") return;
+    const { phase, session, round, attempts, acknowledged, messages, rentalWarned, rentalExpiredShown } = this.state;
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ phase, session, round, attempts, acknowledged, messages, rentalWarned, rentalExpiredShown }));
+    } catch {
+      /* ignorer */
+    }
+  }
+
+  private restore() {
+    if (typeof localStorage === "undefined") return;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as Partial<RuntimeState>;
+      this.state = { ...this.state, ...saved, cartLocked: saved.phase !== "round" };
+    } catch {
+      /* ignorer korrupt lagring */
+    }
+  }
+}
+

@@ -1,0 +1,93 @@
+# SafeGolf – golfbilskjerm
+
+Webappen som kjører på skjermen i golfbilene (SafeGolf-modul i klubbportalen).
+Fase 1 er en klikkbar demo, men koden er grunnmuren for produktet: UI-et snakker bare med
+tjenestegrensesnitt, og mock-implementasjonene byttes mot Supabase og ESP32 senere.
+
+- **Produksjon:** Samsung Galaxy Tab Active5 (8", 1920×1200, liggende), kiosk-modus, 4G + GPS, ESP32-relé.
+- **Demo:** iPad i Safari, liggende. Layouten fungerer fra ca. 1024 til 1920 px bredde.
+
+## Kom i gang
+
+Krever Node 20+.
+
+```bash
+npm install
+```
+
+```bash
+cp .env.example .env.local
+```
+
+```bash
+npm run dev
+```
+
+Åpne http://localhost:3000. `npm run dev` starter `next dev -H 0.0.0.0`, så andre enheter på nettet ditt når den også.
+
+| Kode | Resultat |
+| --- | --- |
+| `1234` | Gyldig booking: Ola og Kari, bil 7 |
+| `0000` | Utløpt booking |
+| `9999` | Masterkode → ansattmodus |
+| alt annet | Feil kode (etter 5 feil: sperret i 60 s) |
+
+**Demopanelet** åpnes ved å holde fingeren på SafeGolf-logoen i 1,5 sekunder, eller på `/demo-panel`.
+Der kan du starte/pause kjøringen (1×, 5×, 20×), hoppe til et hull, sende meldinger (info, tempo, lyn),
+simulere «7 min bak» og «står i kø», sette ut turgåer/greenkeeper, endre batterinivået og la leietiden gå ut.
+I demoen går klokken like fort som kjøringen. Ved 20× går altså også leietiden og tempoet 20 ganger fortere.
+
+### Miljøvariabler (`.env.local`)
+
+| Variabel | Standard | Betydning |
+| --- | --- | --- |
+| `NEXT_PUBLIC_DEMO_MODE` | `true` | Mock-tjenester, simulert klokke og demopanel. **`false` i produksjon** |
+| `NEXT_PUBLIC_LOCATION_SOURCE` | `simulated` | `simulated` (kjører rute over banen) eller `gps` (ekte posisjon) |
+| `NEXT_PUBLIC_SIM_SPEED` | `5` | Starthastighet for simuleringen |
+| `NEXT_PUBLIC_COURSE_ID` | `demo` | Bane i `config/courses/` |
+| `NEXT_PUBLIC_MAPBOX_TOKEN` | – | Satellittkart. Uten token tegnes hullet skjematisk |
+
+`NEXT_PUBLIC_*` bakes inn når appen bygges, så start dev-serveren på nytt etter at du har endret dem.
+
+## Test på iPad hjemme
+
+1. Finn IP-adressen til maskinen: `ipconfig getifaddr en0` på Mac, `hostname -I` på Linux.
+2. Start serveren med `npm run dev`.
+3. Åpne `http://<ip-til-maskinen>:3000` i Safari på iPaden (samme Wi-Fi).
+4. Hold iPaden liggende.
+
+**Legg til på hjemskjermen (fullskjerm):** Trykk Del-knappen i Safari, velg **«Legg til på Hjem-skjerm»** og så **«Legg til»**.
+Når du åpner appen fra ikonet, kjører den i fullskjerm uten adressefelt. Lyd og «skjermen sovner ikke»
+(Wake Lock) aktiveres etter første trykk på skjermen. Det er en begrensning i iOS.
+
+**Ekte GPS** krever HTTPS på iPad. Demoen bruker derfor simulert posisjon. Vil du teste ekte GPS:
+
+```bash
+npm run dev:https
+```
+
+Dette kjører `next dev --experimental-https` med et selvsignert sertifikat som iPaden må godta. Alternativt kan du bruke en tunnel,
+f.eks. `npx cloudflared tunnel --url http://localhost:3000`. Sett også `NEXT_PUBLIC_LOCATION_SOURCE=gps`.
+
+## Bytte banedata
+
+Banen ligger i `config/courses/demo.json` og har samme format som ekte baner (typen `Course` i `lib/domain/types.ts`).
+
+- **Flytte demobanen:** endre `CENTER` øverst i `scripts/generate-demo-course.mjs` (klubbhuset) og kjør
+  `npm run course:generate`. Alle 18 hull legges rundt det nye punktet.
+- **Ekte bane:** lag `config/courses/<klubb>.json` med ekte koordinater for tee og green (front/midt/bak),
+  måltid per hull og klubbhusets geofence. Registrer den i `lib/services/mock/staticCourses.ts` og sett
+  `NEXT_PUBLIC_COURSE_ID=<klubb>`. Filen valideres ved oppstart av `parseCourse()`, som gir en lesbar feilmelding hvis noe mangler.
+
+## Skript
+
+| Kommando | |
+| --- | --- |
+| `npm run dev` | Utviklingsserver på 0.0.0.0:3000 |
+| `npm run dev:https` | Samme, med HTTPS (for ekte GPS på iPad) |
+| `npm test` | Enhetstester (Vitest) |
+| `npm run typecheck` | TypeScript |
+| `npm run build` / `npm start` | Produksjonsbygg |
+| `npm run course:generate` | Regenerer demobanen |
+
+Se `CLAUDE.md` for arkitektur og konvensjoner, og `docs/ROADMAP.md` for veien videre.

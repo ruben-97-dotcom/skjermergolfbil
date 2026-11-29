@@ -1,0 +1,89 @@
+/** Egne ikoner (inline SVG, tykke streker for lesbarhet i sol). */
+import type { SVGProps } from "react";
+
+type P = SVGProps<SVGSVGElement> & { size?: number };
+const base = (size = 28): SVGProps<SVGSVGElement> => ({
+  width: size,
+  height: size,
+  viewBox: "0 0 24 24",
+  fill: "none",
+  stroke: "currentColor",
+  strokeWidth: 2.4,
+  strokeLinecap: "round",
+  strokeLinejoin: "round",
+  "aria-hidden": true,
+});
+
+export const IconFlag = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M6 21V4" /><path d="M6 4h11l-2.5 4L17 12H6" /></svg>
+);
+export const IconCard = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><rect x="4" y="3" width="16" height="18" rx="2" /><path d="M8 8h8M8 12h8M8 16h5" /></svg>
+);
+export const IconClock = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+);
+export const IconChat = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M4 5h16v11H9l-5 4z" /></svg>
+);
+export const IconBolt = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p} fill="currentColor" stroke="none"><path d="M13 2 4 14h6l-1 8 9-12h-6z" /></svg>
+);
+export const IconInfo = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7.5v.01" /></svg>
+);
+export const IconCheck = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></svg>
+);
+export const IconStop = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><circle cx="12" cy="12" r="9" /><path d="M8 12h8" /></svg>
+);
+export const IconWarn = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M12 3 2 20h20z" /><path d="M12 10v4M12 17v.01" /></svg>
+);
+export const IconBattery = ({ size, level = 100, ...p }: P & { level?: number }) => (
+  <svg {...base(size)} {...p}>
+    <rect x="2" y="7" width="18" height="10" rx="2" />
+    <path d="M22 11v2" />
+    <rect x="4" y="9" width={Math.max(0.5, (14 * Math.min(100, Math.max(0, level))) / 100)} height="6" rx="1" fill="currentColor" stroke="none" />
+  </svg>
+);
+export const IconCamera = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><rect x="3" y="6" width="13" height="12" rx="2" /><path d="m16 10 5-3v10l-5-3" /></svg>
+);
+export const IconCart = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M4 16V8h9l3 4h4v4" /><path d="M4 8V4h8" /><circle cx="7" cy="17" r="2" /><circle cx="17" cy="17" r="2" /></svg>
+);
+export const IconWalker = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><circle cx="13" cy="4" r="2" /><path d="m9 21 2-6 3 3v3M7 12l3-4h4l2 4M11 15l1-7" /></svg>
+);
+export const IconKeeper = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><circle cx="12" cy="5" r="2" /><path d="M8 21v-6l-2-1 2-5h8l2 5-2 1v6" /><path d="M5 9h14" /></svg>
+);
+export const IconGroup = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><circle cx="8" cy="7" r="2.5" /><circle cx="16" cy="7" r="2.5" /><path d="M3 20v-3a4 4 0 0 1 8 0v3M13 20v-3a4 4 0 0 1 8 0v3" /></svg>
+);
+export const IconLock = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>
+);
+export const IconUnlock = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 7.5-2" /></svg>
+);
+export const IconArrowRight = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+);
+export const IconArrowLeft = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
+);
+export const IconBackspace = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M21 5H9l-6 7 6 7h12z" /><path d="m12 9 6 6M18 9l-6 6" /></svg>
+);
+export const IconHome = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="m3 11 9-7 9 7v9H3z" /><path d="M10 20v-6h4v6" /></svg>
+);
+export const IconPlay = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p} fill="currentColor"><path d="M7 4v16l13-8z" /></svg>
+);
+export const IconPause = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M8 4v16M16 4v16" /></svg>
+);
