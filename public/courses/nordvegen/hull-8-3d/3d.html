@@ -444,7 +444,7 @@ document.getElementById('clear').onclick=()=>{mGroup.clear();lastPoint=null;docu
 let down=null;
 renderer.domElement.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY,t:performance.now()}});
 renderer.domElement.addEventListener('pointerup',e=>{if(!down)return;const moved=Math.hypot(e.clientX-down.x,e.clientY-down.y);const dt=performance.now()-down.t;down=null;
-  if(moved>6||dt>500)return;const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
+  if(moved>6||dt>500)return;if(fvModus==='oversikt')return; /* SG: ingen måling i oversikten */const r=renderer.domElement.getBoundingClientRect();ndc.set((e.clientX-r.left)/r.width*2-1,-((e.clientY-r.top)/r.height)*2+1);
   ray.setFromCamera(ndc,camera);const hit=ray.intersectObject(terrain)[0];if(hit)measure(hit.point);});
 
 
@@ -747,6 +747,14 @@ window.addEventListener('message', (e) => {
   if (!d) return;
   if (d.type === 'fairview:modus'){ fvSettModus(d.modus); return; }
   if (d.type === 'fairview:innfelt'){ fvSettInnfelt(d.topp, d.bunn); return; }
+  if (d.type === 'fairview:utsnitt'){ /* SG: utsnitt fra siden rundt */
+    if (isFinite(+d.fra) && isFinite(+d.til) && +d.til > +d.fra){ SG.fra = +d.fra; SG.til = +d.til; }
+    if (+d.bredde > 0) SG.bredde = +d.bredde;
+    if (+d.helning > 0) SG.helning = +d.helning;
+    if (+d.sikt > 0) SG.sikt = +d.sikt;
+    if (!fvEgetBilde) fvHulloversikt();
+    return;
+  }
   if (d.type !== 'fairview:spillere') return;
   if (typeof d.rekkevidde === 'number') fvRekkevidde = d.rekkevidde;
   if (d.fra && typeof d.fra.langs === 'number') fvSisteFra = d.fra;
@@ -921,10 +929,17 @@ let fvModus = new URLSearchParams(location.search).get('modus') === 'oversikt'
  * tar mest plass i bildet, så uten den forskyvningen er det utslaget som
  * faller ut i bunnen.
  */
+/* SG: golfbilskjerm */
+const SG = (function(){
+  const q = new URLSearchParams(location.search);
+  const u = (q.get('utsnitt') || '').split(',').map(Number);
+  const ok = u.length >= 2 && isFinite(u[0]) && isFinite(u[1]) && u[1] > u[0];
+  return { styrbar: q.get('styr') === '1', fra: ok ? u[0] : null, til: ok ? u[1] : null, bredde: u[2] > 0 ? u[2] : 120, helning: u[3] > 0 ? u[3] : 52, sikt: u[4] > 0 ? u[4] : 0.47 };
+})();
 function fvHulloversikt(){
-  const HELNING = 52 * Math.PI/180;   // bratt nok til kart, flatt nok til relieff
-  const LANGS = 305;                  // hullet pluss luft foran tee og bak buen
-  const BREDDE = 120;
+  const HELNING = SG.helning * Math.PI/180;   /* SG: utsnitt */   // bratt nok til kart, flatt nok til relieff
+  const LANGS = SG.til != null ? SG.til - SG.fra : 305;   /* SG: utsnitt */                  // hullet pluss luft foran tee og bak buen
+  const BREDDE = SG.bredde;   /* SG: utsnitt */
   // Synsvinkelen i det feltet som faktisk synes: mellom kortene i appen,
   // eller hele ramma.
   const { H, F } = fvFriHoyde();
@@ -935,7 +950,7 @@ function fvHulloversikt(){
     BREDDE / (2 * tH)));
   // I fullskjerm ligger kortene øverst og dekker toppen av bildet, så der
   // siktes det litt lenger fram: ellers havner green bak kortet.
-  const [mx, mz] = fvTilVerden(FV_LEN * (fvModus === 'full' ? 0.54 : 0.45), 0);
+  const [mx, mz] = fvTilVerden(SG.til != null && fvModus !== 'full' ? SG.fra + LANGS * SG.sikt : FV_LEN * (fvModus === 'full' ? 0.54 : 0.45), 0);   /* SG: utsnitt */
   const my = heightAt(mx, mz);
   const bak = Math.cos(HELNING)*d, opp = Math.sin(HELNING)*d;
   camera.position.set(mx - FV_DIR[0]*bak, my + opp, mz - FV_DIR[1]*bak);
@@ -947,7 +962,11 @@ function fvHulloversikt(){
    ingenting flytte det. Fram til da rammer vi inn hullet på nytt hver gang
    ramma skifter størrelse. */
 let fvEgetBilde = false;
-controls.addEventListener('start', () => { fvEgetBilde = true; });
+controls.addEventListener('start', () => {
+  fvEgetBilde = true;
+  /* SG: si fra til siden rundt at brukeren har tatt tak i kameraet */
+  if (window.parent !== window) window.parent.postMessage({ type: 'fairview:bilde', eget: true }, location.origin === 'null' ? '*' : location.origin);
+});
 document.getElementById('views')?.addEventListener('click', () => { fvEgetBilde = true; });
 
 function fvSettModus(m){
@@ -956,7 +975,7 @@ function fvSettModus(m){
   document.body.classList.toggle('fvOversikt', ny === 'oversikt');
   document.body.classList.toggle('fvFull', ny === 'full');
   if (fvRinger) fvRinger.visible = ny !== 'full';
-  controls.enabled = ny === 'full';
+  controls.enabled = ny === 'full' || SG.styrbar;   /* SG: fingerstyring i oversikten */
   anim = null;
   fvFerdig();                       // en avbrutt flyvning skal ikke henge igjen
   // Både ut og inn: formatet er et helt annet i fullskjerm enn i stripa

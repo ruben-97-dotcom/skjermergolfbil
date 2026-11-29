@@ -146,3 +146,14 @@ describe("tee-demo: runde i rute på et hull", () => {
     expect(pace).toMatchObject({ state: "onTime", deltaMinutes: 0 });
   });
 });
+
+import { courseAssets } from "@/lib/hooks/useOfflineCache";
+
+describe("lagring på nettbrettet", () => {
+  it("tar med 3D-modellen og bildene for banen, men ikke film", () => {
+    const urls = courseAssets(parseCourse(nordvegen));
+    expect(urls).toContain("/courses/nordvegen/hull-8-3d/3d.html");
+    expect(urls.some((u) => u.endsWith(".mp4"))).toBe(false);
+    expect(urls.length).toBeGreaterThanOrEqual(3);
+  });
+});

@@ -99,3 +99,6 @@ export const IconBag = ({ size, ...p }: P) => (
 export const IconExit = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4" /><path d="M10 8l-4 4 4 4M6 12h9" /></svg>
 );
+export const IconTarget = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2" fill="currentColor" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
+);

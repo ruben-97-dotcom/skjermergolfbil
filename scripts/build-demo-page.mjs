@@ -45,7 +45,7 @@ for (const h of course.holes) {
     .replaceAll("location.search", "(window.__SG_QUERY__ || location.search)")
     .replace("if (e.origin !== location.origin) return;", "if (e.origin !== location.origin && e.source !== window.parent) return;")
     .replace("TEES[teeIdx].id }, location.origin);", "TEES[teeIdx].id }, location.origin === 'null' ? '*' : location.origin);")
-    .replace("<head>", '<head><script>window.__SG_QUERY__ = "?modus=oversikt&tee=Hvit&rekkevidde=250";</script>');
+    .replace("<head>", '<head><script>window.__SG_QUERY__ = "?modus=oversikt&styr=1&utsnitt=-24,238,70,42,0.41&tee=Hvit&rekkevidde=250";</script>');
   if (!html.includes("__SG_QUERY__ = ")) throw new Error("Fant ikke <head> i 3D-modellen");
   srcdoc[h.model3d.url] = html;
 }

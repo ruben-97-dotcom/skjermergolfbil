@@ -5,17 +5,15 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useT } from "@/lib/i18n/useT";
 import { useRuntime } from "@/lib/state/RuntimeProvider";
-import { IconArrowRight, IconBag, IconCamera, IconCard, IconChat, IconClock, IconCube, IconFlag } from "./icons";
+import { IconArrowRight, IconBag, IconCamera, IconCard, IconChat, IconClock, IconFlag } from "./icons";
 
 /** Dokken nederst: fanene til venstre; bestilling og handlinger for hullet til høyre. `onNext = null` skjuler «Neste hull». */
-export function Dock({ onCamera, on3d, onNext, onOrder, hasCamera, has3d, canNext }: {
+export function Dock({ onCamera, onNext, onOrder, hasCamera, canNext }: {
   onCamera: () => void;
-  on3d: () => void;
   onNext: (() => void) | null;
   /** Åpner bestilling til kafé/proshop. null = banen har ikke bestilling. */
   onOrder: (() => void) | null;
   hasCamera: boolean;
-  has3d: boolean;
   canNext: boolean;
 }) {
   const t = useT();
@@ -49,7 +47,6 @@ export function Dock({ onCamera, on3d, onNext, onOrder, hasCamera, has3d, canNex
 
       {onOrder && <DockButton onClick={onOrder} icon={<IconBag size={26} />}>{t.order.button}</DockButton>}
       <DockButton onClick={onCamera} disabled={!hasCamera} icon={<IconCamera size={26} />}>{t.dock.camera}</DockButton>
-      <DockButton onClick={on3d} disabled={!has3d} icon={<IconCube size={26} />}>{t.dock.threeD}</DockButton>
       {onNext && (
         <button type="button" onClick={onNext} disabled={!canNext} className="flex h-14 items-center gap-2.5 whitespace-nowrap rounded-[18px] bg-brand px-6 text-xl font-semibold text-white active:bg-forest-2 disabled:opacity-40">
           {t.dock.next}

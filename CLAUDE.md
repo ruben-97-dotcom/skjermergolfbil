@@ -100,16 +100,30 @@ hull» er skjult. La variabelen stå tom for simulert kjøring over hele banen (
 
 ## 3D-modellen av hullet
 - Samme modell som SafeGolf-appen (repo ruben-97-dotcom/fairview, `public/hull8/`): en selvstendig three.js-side
-  bygget på Kartverkets flyfoto og høydeplott. Kopiert til `public/courses/nordvegen/hull-8-3d/`.
+  bygget på Kartverkets flyfoto og høydeplott. Kopiert til `public/courses/nordvegen/hull-8-3d/` og tilpasset med
+  `scripts/patch-hole-model.mjs` (endringene er merket «SG:» i fila; skriptet kan kjøres flere ganger).
 - Kobles til et hull med `hole.model3d = { url, tees }` i banefila. `components/cart/Hole3D.tsx` legger den i en
-  iframe og styrer den med appens meldinger: `fairview:spillere` (spillere, meg, maal, ansatte med `rolle`,
-  rekkevidde, fra, tee, avstand-kort), `fairview:modus` (`oversikt`/`full`) og `fairview:innfelt` (topp/bunn).
+  iframe. Kartet **styres direkte med fingrene** (dra = snu, to fingre = zoom/flytt) – det finnes ingen egen
+  3D-knapp eller fullvisning. Har brukeren flyttet bildet, vises «Sentrer», som rammer inn hullet på nytt.
+- Meldinger til modellen: `fairview:spillere` (spillere, meg, maal, ansatte med `rolle`, rekkevidde, fra, tee,
+  avstand-kort), `fairview:utsnitt` (fra/til i meter langs hullet, bredde, helning, sikt), `fairview:innfelt`
+  (topp/bunn) og `fairview:modus` = `oversikt` (ramm inn på nytt). Modellen sender `fairview:bilde` når brukeren
+  har tatt tak i kameraet.
+- Utsnitt (`VIEW` i `Hole3D.tsx`): fra der bilen står til like forbi green, 42° kameravinkel. Det gir mer zoom og
+  mindre terreng til sidene enn appens oversikt (52°).
 - Koordinater: modellen regner i meter langs rett linje fra tee mot flagget og meter til høyre
   (`lib/domain/holeFrame.ts`, samme formel som appens `langsLinje`). Tee og flagg for hullet må derfor være de
   innmålte (hull 8: 59.4006689/5.2426647 → 59.398865/5.2447186).
 - Hull uten modell viser en enkel illustrasjon (`SchematicHoleMap`) til modellen kommer – ikke bruk tid på den.
-- Nye hull: legg modellens mappe i `public/courses/<bane>/hull-N-3d/`, sett `model3d` i
-  `scripts/generate-demo-course.mjs` og bruk innmålte tee/flagg-koordinater.
+- Nye hull: legg modellens mappe i `public/courses/<bane>/hull-N-3d/`, kjør `node scripts/patch-hole-model.mjs
+  <sti til 3d.html>`, sett `model3d` i `scripts/generate-demo-course.mjs` og bruk innmålte tee/flagg-koordinater.
+
+## Lagring på nettbrettet (datasparing)
+`public/sw.js` (service worker, bare i produksjonsbygg – `lib/hooks/useOfflineCache.ts`) lagrer 3D-modellene,
+bilder, fonter og appens filer på nettbrettet. Ved oppstart sender appen listen over banens filer, og modellene
+hentes én gang. Deretter går mobildata bare til det som endrer seg: posisjoner, status, meldinger – og
+kamerabilder når kameraet åpnes. Film lagres ikke. Oppdatert modell eller ny versjon av lagrede filer: øk
+`VERSION` i `public/sw.js`. Å bytte skjerm helt uten dekning virker ikke ennå (Next henter sidedata) – se ROADMAP.
 
 ## Statisk demoside
 `npm run build:demo-page` → `out-demo/index.html` (én fil, ~6 MB, alt innebygd) for deling uten server.
@@ -122,7 +136,6 @@ ruter i minnet. 3D-modellen legges i en srcdoc-ramme, og byggeskriptet lapper mo
 
 ## Kjente begrensninger / gjenstår
 Se `docs/ROADMAP.md`. Kort: Supabase (auth, bookinger, meldinger, realtime), admin-portal, SafeGolf-kamerafeed,
-ESP32 (Web Bluetooth eller via backend), GolfBox-innsending, Knox-kiosk, service worker/offline, sv/en-oversettelser.
-Mapbox-kartet er ikke testet med ekte token. Fallback-tegningen er testet. Nordvegen-koordinatene er plassholdere,
-så Mapbox vil vise feil terreng til tee/green er målt inn. Ekte 3D-modeller (glTF/GLB) er ikke koblet til ennå:
-3D-knappen spiller klubbens dronefilm (`hole.media.flyoverVideo`).
+ESP32 (Web Bluetooth eller via backend), GolfBox-innsending, Knox-kiosk, full drift uten dekning, sv/en-oversettelser.
+Mapbox-kartet er ikke testet med ekte token. Fallback-tegningen er testet. Nordvegen-koordinatene utenom hull 8
+er plassholdere. Klubbens dronefilm (`hole.media.flyoverVideo`) ligger i banedataene, men vises ikke lenger.

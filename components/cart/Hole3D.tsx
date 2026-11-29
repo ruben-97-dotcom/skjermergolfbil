@@ -2,12 +2,19 @@
 
 /**
  * Hullet i 3D – samme modell som SafeGolf-appen (Kartverkets flyfoto og høydedata, three.js).
- * Modellen er en egen side (hole.model3d.url) i en iframe og styres med de samme meldingene
- * som appen sender: `fairview:spillere`, `fairview:modus` og `fairview:innfelt`.
+ * Modellen er en egen side (hole.model3d.url) i en iframe. Den styres direkte med fingrene
+ * (dra for å snu, to fingre for å zoome og flytte), og appen sender den:
+ *  - `fairview:spillere`: spillere, «deg», den bakerste, ansatte/turgåere og avstanden
+ *  - `fairview:utsnitt`: hva som skal vises – fra der bilen står til litt forbi green
+ *  - `fairview:innfelt`: hvor mye topplinjen og dokken dekker
+ *  - `fairview:modus` = oversikt: rammer inn hullet på nytt («Sentrer»)
+ * Modellen melder `fairview:bilde` når brukeren selv har flyttet kameraet.
  * Alle posisjoner regnes om til hullets egne meter (langs/side) – se lib/domain/holeFrame.ts.
+ * Modellfila må være tilpasset med scripts/patch-hole-model.mjs.
  */
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { assetUrl, embeddedDocument } from "@/lib/config/env";
+import { distanceMeters } from "@/lib/domain/geo";
 import { toHoleFrame, type HolePoint } from "@/lib/domain/holeFrame";
 import { SAFETY_DEFAULTS, type SafetyAssessment } from "@/lib/domain/safety";
 import type { CourseEntity, Hole, LatLng } from "@/lib/domain/types";
@@ -15,6 +22,12 @@ import { useT } from "@/lib/i18n/useT";
 
 const REACH_M = SAFETY_DEFAULTS.maxReachMeters;
 const r1 = (n: number) => Math.round(n * 10) / 10;
+
+/**
+ * Utsnittet: fra der bilen står til like forbi green. Lav kameravinkel (42°) gir mer zoom og mindre
+ * terreng til sidene enn appens oversikt (52°); `aim` er hvor langt opp i utsnittet kameraet sikter.
+ */
+const VIEW = { behindMeters: 24, beyondGreenMeters: 6, widthMeters: 70, tiltDeg: 42, aim: 0.41 };
 
 /** Grupper uten enkeltposisjoner vises som én markør per spiller, spredt rundt gruppens posisjon. */
 const SPREAD: HolePoint[] = [
@@ -29,22 +42,35 @@ export function Hole3D({
   cart,
   entities,
   safety,
-  open,
-  onOpenChange,
   insets,
+  recenter,
+  onUserMoved,
 }: {
   hole: Hole;
   cart: LatLng | null;
   entities: CourseEntity[];
   safety: SafetyAssessment;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
   insets: { top: number; bottom: number };
+  /** Økes for å ramme inn hullet på nytt («Sentrer»). */
+  recenter: number;
+  /** Kalles når brukeren selv har flyttet kameraet. */
+  onUserMoved: () => void;
 }) {
   const t = useT();
   const ref = useRef<HTMLIFrameElement>(null);
   const model = hole.model3d!;
   const frame = useCallback((p: LatLng) => toHoleFrame(hole.tee, hole.green.middle, p), [hole]);
+  const length = useMemo(() => distanceMeters(hole.tee, hole.green.middle), [hole]);
+
+  const me = useMemo(() => (cart ? frame(cart) : null), [cart, frame]);
+  const onThisHole = !!me && me.langs > -40 && me.langs < length + 30 && Math.abs(me.side) < 90;
+
+  // Vis fra der bilen står til litt forbi green. Rundes til 10 m, så bildet ikke justeres i ett sett.
+  const view = useMemo(() => {
+    const from = onThisHole ? Math.min(Math.floor(me!.langs / 10) * 10, length - 60) : 0;
+    return { type: "fairview:utsnitt", fra: from - VIEW.behindMeters, til: Math.round(length) + VIEW.beyondGreenMeters, bredde: VIEW.widthMeters, helning: VIEW.tiltDeg, sikt: VIEW.aim };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [onThisHole, onThisHole ? Math.floor(me!.langs / 10) : 0, length]);
 
   const state = useMemo(() => {
     const onHole = entities.filter((e) => e.holeNumber === hole.number);
@@ -66,8 +92,6 @@ export function Hole3D({
     const staff = onHole
       .filter((e) => e.kind !== "group")
       .map((e) => ({ ...frame(e.position), rolle: e.kind === "walker" ? "turgaaer" : "greenkeeper" }));
-    const me = cart ? frame(cart) : null;
-    const onThisHole = !!me && me.langs > -40 && me.langs < 260 && Math.abs(me.side) < 90;
     const from: HolePoint = onThisHole ? { langs: r1(me!.langs), side: r1(me!.side) } : { langs: 0, side: 0 };
     const rearmost = [...players].sort((a, b) => a.langs - b.langs)[0] ?? null;
     const card = {
@@ -88,7 +112,7 @@ export function Hole3D({
       tee: model.tees[0]?.id,
       avstand: card,
     };
-  }, [entities, hole.number, frame, cart, safety, t, model.tees]);
+  }, [entities, hole.number, frame, me, onThisHole, safety, t, model.tees]);
 
   const post = useCallback((msg: object) => {
     // Samme opprinnelse som modellen sjekker; i en sandkasse uten opprinnelse ("null") må "*" brukes.
@@ -100,6 +124,8 @@ export function Hole3D({
   const src = useMemo(() => {
     const q = new URLSearchParams({
       modus: "oversikt",
+      styr: "1",
+      utsnitt: `${view.fra},${view.til},${view.bredde},${view.helning},${view.sikt}`,
       spillere: state.spillere.map((p) => `${p.langs},${p.side}`).join(";"),
       maal: state.maal ? `${state.maal.langs},${state.maal.side}` : "",
       rekkevidde: String(REACH_M),
@@ -114,20 +140,34 @@ export function Hole3D({
   const srcDoc = useMemo(() => embeddedDocument(model.url), [model.url]);
 
   useEffect(() => post(state), [post, state]);
-  useEffect(() => post({ type: "fairview:modus", modus: open ? "full" : "oversikt" }), [post, open]);
+  useEffect(() => post(view), [post, view]);
   useEffect(() => post({ type: "fairview:innfelt", topp: insets.top, bunn: insets.bottom }), [post, insets.top, insets.bottom]);
+  // «Sentrer»: modellen rammer inn hullet på nytt når den får modus = oversikt.
+  // Sendes en gang til like etter: da har etterslepet fra siste dreiing lagt seg, og bildet står helt rett.
+  useEffect(() => {
+    if (recenter === 0) return;
+    const again = () => post({ type: "fairview:modus", modus: "oversikt" });
+    again();
+    const timer = setTimeout(again, 400);
+    return () => clearTimeout(timer);
+  }, [post, recenter]);
+
+  // Modellen sier fra når brukeren har tatt tak i kameraet.
+  useEffect(() => {
+    const onMessage = (e: MessageEvent) => {
+      if (e.source !== ref.current?.contentWindow) return;
+      if ((e.data as { type?: string } | null)?.type === "fairview:bilde") onUserMoved();
+    };
+    window.addEventListener("message", onMessage);
+    return () => window.removeEventListener("message", onMessage);
+  }, [onUserMoved]);
 
   const onLoad = () => {
-    post({ type: "fairview:modus", modus: open ? "full" : "oversikt" });
+    post(view);
     post({ type: "fairview:innfelt", topp: insets.top, bunn: insets.bottom });
+    post({ type: "fairview:modus", modus: "oversikt" });
     post(state);
   };
 
-  return (
-    <>
-      <iframe ref={ref} {...(srcDoc ? { srcDoc } : { src })} onLoad={onLoad} title={`Hull ${hole.number} i 3D`} className="absolute inset-0 h-full w-full border-0" />
-      {/* I oversikten er hele kartet én knapp som åpner 3D-visningen. */}
-      {!open && <button type="button" aria-label={t.model3d.open} onClick={() => onOpenChange(true)} className="absolute inset-0 cursor-pointer" />}
-    </>
-  );
+  return <iframe ref={ref} {...(srcDoc ? { srcDoc } : { src })} onLoad={onLoad} title={`Hull ${hole.number} i 3D`} className="absolute inset-0 h-full w-full border-0" />;
 }

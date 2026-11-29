@@ -99,6 +99,12 @@ De andre hullene er foreløpig konstruerte plassholdere lagt i en sløyfe rundt 
   måltid per hull og klubbhusets geofence. Registrer den i `lib/services/mock/staticCourses.ts` og sett
   `NEXT_PUBLIC_COURSE_ID=<klubb>`. Filen valideres ved oppstart av `parseCourse()`, som gir en lesbar feilmelding hvis noe mangler.
 
+## Mobildata
+
+I produksjonsbygg lagres appen og 3D-modellene på nettbrettet (`public/sw.js`). De lastes ned én gang, helst på
+Wi-Fi ved klubbhuset. Ute på banen brukes mobildata bare til posisjoner, status og meldinger, og til kamerabilder
+når noen åpner kameraet. Har du byttet en 3D-modell, øker du `VERSION` i `public/sw.js`.
+
 ## Demoside uten server
 
 ```bash

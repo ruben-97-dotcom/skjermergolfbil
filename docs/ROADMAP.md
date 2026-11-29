@@ -13,7 +13,8 @@ tempo, scorekort, leietid, kjøremodus, automatisk låsing med sikkerhetsregel, 
 - `SupabaseMessageService`: Realtime på `club_messages`.
 - `CourseRepository` fra databasen (samme format som `config/courses/*.json`).
 - Rapporter posisjon og pace-kontrollpunkter til backend (grunnlag for fase 3–4).
-- Service worker / offline-cache for app-skall og banedata (dårlig dekning på banen).
+- Full drift uten dekning: appen og 3D-modellene lagres allerede på nettbrettet (`public/sw.js`), men skjermbytte
+  og tilstand må også fungere uten nett, og posisjoner/bestillinger må køes til dekningen er tilbake.
 
 ## Fase 3 – Admin-portal for klubben (egen modul i klubbportalen)
 - Sende meldinger (info / tempo / vær-lyn) til alle, én bil eller en gruppe.
