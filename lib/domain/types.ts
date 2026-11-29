@@ -72,6 +72,11 @@ export interface Course {
   placeholderGeometry?: boolean;
   /** Hull med innmålte koordinater (resten er plassholdere). */
   measuredHoles?: number[];
+  /**
+   * Bestilling til runding: på `promptHole` får spillerne tilbud om å bestille fra kafeen og proshopen,
+   * slik at det ligger klart når de passerer klubbhuset etter `pickupAfterHole`.
+   */
+  turnOrder?: { promptHole: number; pickupAfterHole: number };
   holes: Hole[];
 }
 
@@ -186,3 +191,29 @@ export interface CourseStatus {
 }
 
 export type SafetyLevel = "clear" | "caution" | "danger";
+
+/** Vare i kafeen eller proshopen som kan bestilles fra bilen. Navn og pris kommer fra klubben. */
+export interface ShopItem {
+  id: string;
+  shop: "cafe" | "proshop";
+  name: string;
+  /** Pris i hele kroner. */
+  priceNok: number;
+}
+
+export interface OrderLine {
+  itemId: string;
+  quantity: number;
+}
+
+/** En bestilling som hentes ved klubbhuset. Betales ved henting. */
+export interface Order {
+  id: string;
+  sessionId: string;
+  cartNumber: number;
+  lines: (OrderLine & { name: string; priceNok: number })[];
+  totalNok: number;
+  createdAt: EpochMs;
+  /** Når spillerne ventes ved klubbhuset. */
+  pickupAt: EpochMs;
+}

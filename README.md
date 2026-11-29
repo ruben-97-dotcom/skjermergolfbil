@@ -35,6 +35,11 @@ npm run dev
 Demoen viser **hull 8 på Nordvegen fra tee** (`NEXT_PUBLIC_DEMO_HOLE=8`): bilen står på hvit tee, og en firerball er
 simulert i fairway, som i SafeGolf-appens demo.
 
+Noen sekunder etter «Start runden» kommer tilbudet om å **bestille fra kafeen og proshopen** (klart når man runder
+klubbhuset etter hull 9), og etter ca. 40 sekunder kommer en **melding fra klubben**. Begge er popuper midt på
+skjermen som bare kan lukkes med krysset. **Avslutt runden** står oppe til høyre; bilen låses først når den står
+parkert ved klubbhuset.
+
 **Demopanelet** åpnes ved å holde fingeren på SafeGolf-logoen i 1,5 sekunder, eller på `/demo-panel`.
 Der velger du hvem som er ute på hullet (folk i fairway, på green, fritt eller automatisk veksling), setter ut
 greenkeeper/turgåer, sender meldinger (info, tempo, lyn), simulerer «7 min bak», endrer batterinivået, lar leietiden

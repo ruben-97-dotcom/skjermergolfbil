@@ -8,8 +8,11 @@ import type {
   CourseStatus,
   EpochMs,
   LocationFix,
+  Order,
+  OrderLine,
   RentalSession,
   Score,
+  ShopItem,
 } from "@/lib/domain/types";
 
 export type Unsubscribe = () => void;
@@ -82,6 +85,12 @@ export interface ScoreSubmissionAdapter {
   submit(session: RentalSession, scores: Score[]): Promise<void>;
 }
 
+/** Bestilling fra bilen til kafeen og proshopen, hentes ved klubbhuset. */
+export interface OrderService {
+  getMenu(): Promise<ShopItem[]>;
+  placeOrder(session: RentalSession, lines: OrderLine[], pickupAt: EpochMs): Promise<Order>;
+}
+
 export interface CourseRepository {
   getCourse(id: string): Promise<Course>;
 }
@@ -97,6 +106,7 @@ export interface Services {
   courseStatus: CourseStatusService;
   scores: ScoreService;
   scoreSubmission: ScoreSubmissionAdapter;
+  orders: OrderService;
   courses: CourseRepository;
   /** Kun i demo: kontroller for demopanelet. */
   demo: DemoControls | null;
@@ -108,6 +118,8 @@ export type DemoPlace = "tee" | "clubhouse";
 export interface DemoControls {
   /** Tee-demo: bilen står på tee på dette hullet (null = simulert kjøring over hele banen). */
   fixedHole: number | null;
+  /** Kalles når runden starter: demoen sender da en melding fra klubben etter en liten stund. */
+  onRoundStart(): void;
   /** Tee-demo: hvem som er ute på hullet. */
   setScenario(s: DemoScenario): void;
   /** Tee-demo: flytt bilen til klubbhuset (for å vise innlevering og låsing) eller tilbake til tee. */

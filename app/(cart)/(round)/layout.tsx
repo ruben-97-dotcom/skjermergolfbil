@@ -4,8 +4,10 @@ import { usePathname } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
 import { Dock } from "@/components/cart/Dock";
 import { DrivingView } from "@/components/cart/DrivingView";
+import { EndRoundDialog, RoundEndedNotice } from "@/components/cart/EndRound";
 import { MediaOverlay } from "@/components/cart/MediaOverlay";
 import { MessageOverlay } from "@/components/cart/MessageOverlay";
+import { OfferOverlay } from "@/components/cart/OfferOverlay";
 import { RentalNotice } from "@/components/cart/RentalNotice";
 import { RoundUiContext } from "@/components/cart/RoundUi";
 import { Scaled } from "@/components/cart/Scaled";
@@ -38,6 +40,9 @@ export default function RoundLayout({ children }: { children: ReactNode }) {
   const fixedHole = useRuntime((s) => s.fixedHole);
   const [open3d, setOpen3d] = useState(false);
   const [camera, setCamera] = useState(false);
+  const [endConfirm, setEndConfirm] = useState(false);
+  const ended = useRuntime((s) => s.round.finishedAt != null);
+  const hasOrdering = !!course.turnOrder;
   const roundUi = useMemo(() => ({ openCamera: () => setCamera(true) }), []);
 
   const onHolePage = path === "/hole";
@@ -69,7 +74,7 @@ export default function RoundLayout({ children }: { children: ReactNode }) {
           </button>
         ) : (
           <>
-            <TopStatus />
+            <TopStatus onEndRound={driving || ended ? undefined : () => setEndConfirm(true)} />
             <aside
               className={`glass pointer-events-auto absolute flex flex-col overflow-hidden rounded-[28px] transition-[width] duration-300 ${onHolePage && !driving ? "" : "h-full"}`}
               style={{ right: EDGE, top: TOP, width: panelW, maxHeight: canvas.height - TOP - (driving ? EDGE : BOTTOM) }}
@@ -81,6 +86,7 @@ export default function RoundLayout({ children }: { children: ReactNode }) {
                 onCamera={() => setCamera(true)}
                 on3d={() => setOpen3d(true)}
                 onNext={fixedHole ? null : () => rt.setHole(hole.number + 1)}
+                onOrder={hasOrdering ? () => rt.openOffer() : null}
                 hasCamera={hasCamera}
                 has3d={!!hole.model3d || !!hole.media?.flyoverVideo}
                 canNext={hole.number < course.holes.length}
@@ -90,8 +96,12 @@ export default function RoundLayout({ children }: { children: ReactNode }) {
         )}
         {open3d && !hole.model3d && hole.media?.flyoverVideo && <MediaOverlay kind="flyover" hole={hole} cameraOnline={cameraOnline} onClose={() => setOpen3d(false)} />}
         {camera && <MediaOverlay kind="camera" hole={hole} cameraOnline={cameraOnline} onClose={() => setCamera(false)} />}
+        {/* Popuper, viktigst øverst: bestilling < leietid < klubbmelding < runden avsluttet */}
+        <OfferOverlay />
         <RentalNotice />
         <MessageOverlay />
+        <RoundEndedNotice />
+        {endConfirm && <EndRoundDialog onClose={() => setEndConfirm(false)} />}
       </Scaled>
     </div>
   );

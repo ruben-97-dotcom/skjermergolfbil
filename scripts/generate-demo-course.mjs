@@ -21,6 +21,8 @@ const COURSES = [
     ],
     // Hull med SafeGolf-kamera ved blindsone, og klubbens dronefilm.
     blind: [8],
+    // På hull 8 tilbys bestilling fra kafé og proshop, klart når man runder klubbhuset etter hull 9.
+    turnOrder: { promptHole: 8, pickupAfterHole: 9 },
     // Hull 8 er målt opp (Kartverkets flyfoto, samme tall som SafeGolf-appen): hvit tee og flagg.
     // Resten av banen legges i en sløyfe rundt det, så simuleringen henger sammen.
     anchor: {
@@ -159,6 +161,7 @@ function buildAnchored(spec) {
   return {
     id: spec.id, clubId: spec.clubId, name: spec.name, center: toLatLng(club), placeholderGeometry: true,
     measuredHoles: [A.hole], heroImage: spec.heroImage ?? null,
+    ...(spec.turnOrder ? { turnOrder: spec.turnOrder } : {}),
     clubhouse: { center: toLatLng(club), radiusMeters: 45 }, firstTeeRadiusMeters: 30, holes,
   };
 }

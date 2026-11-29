@@ -90,3 +90,12 @@ export const IconPause = ({ size, ...p }: P) => (
 export const IconCube = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z" /><path d="m4 7.5 8 4.5 8-4.5M12 12v9" /></svg>
 );
+export const IconX = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M6 6l12 12M18 6 6 18" /></svg>
+);
+export const IconBag = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M5 8h14l-1 12H6z" /><path d="M9 8V6a3 3 0 0 1 6 0v2" /></svg>
+);
+export const IconExit = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M14 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4" /><path d="M10 8l-4 4 4 4M6 12h9" /></svg>
+);

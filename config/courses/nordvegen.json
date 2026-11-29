@@ -11,6 +11,10 @@
     8
   ],
   "heroImage": "/courses/nordvegen/velkommen.jpg",
+  "turnOrder": {
+    "promptHole": 8,
+    "pickupAfterHole": 9
+  },
   "clubhouse": {
     "center": {
       "lat": 59.3958533,

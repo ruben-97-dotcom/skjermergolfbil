@@ -13,6 +13,7 @@ import { BrowserGeolocationProvider } from "./real/browserGeolocation";
 import { Esp32CartController } from "./real/esp32Cart";
 import { SupabaseBookingService } from "./real/supabaseBooking";
 import { SupabaseMessageService } from "./real/supabaseMessages";
+import { SupabaseOrderService } from "./real/supabaseOrders";
 import { ApiCourseStatusService } from "./real/apiCourseStatus";
 import { systemClock } from "./real/systemClock";
 import { LocalScoreService } from "./mock/localScore";
@@ -20,6 +21,7 @@ import { MockBookingService } from "./mock/mockBooking";
 import { MockCartController } from "./mock/mockCart";
 import { MockCourseStatusService } from "./mock/mockCourseStatus";
 import { MockMessageService } from "./mock/mockMessages";
+import { MockOrderService } from "./mock/mockOrders";
 import { SimClock } from "./mock/simClock";
 import { SimulatedLocationProvider } from "./mock/simulatedLocation";
 import { StaticCourseRepository } from "./mock/staticCourses";
@@ -28,8 +30,11 @@ import type { Services } from "./types";
 
 export type { Services } from "./types";
 
+/** Hvor lenge etter rundestart demoen sender en melding fra klubben. */
+const DEMO_MESSAGE_DELAY_MS = 40_000;
+
 const DEMO_TEXT = {
-  info: "Kafeen er åpen til kl. 18. Velkommen innom etter runden!",
+  info: "Greenkeeperne klipper greenene på hull 12–14 fram til kl. 15. Vis hensyn, og vent på klarsignal før du slår.",
   pace: "Hold tempoet oppe – det er fullt på banen i dag.",
   weather: "LYNFARE! Avbryt spillet og kjør til nærmeste ly eller klubbhuset.",
 } as const;
@@ -50,6 +55,7 @@ function createServices(): Services {
       courseStatus: new ApiCourseStatusService(),
       scores: new LocalScoreService(),
       scoreSubmission: new GolfBoxScoreAdapter(),
+      orders: new SupabaseOrderService(),
       courses,
       demo: null,
     };
@@ -66,12 +72,19 @@ function createServices(): Services {
     messages,
     scores: new LocalScoreService(),
     scoreSubmission: new GolfBoxScoreAdapter(),
+    orders: new MockOrderService(clock),
     courses,
   };
+  let demoMessageTimer: ReturnType<typeof setTimeout> | null = null;
   const baseDemo = {
     sendMessage: (type: "info" | "pace" | "weather", text?: string) => messages.send(type, text ?? DEMO_TEXT[type]),
     setBattery: (level: number) => {
       cart.battery = level;
+    },
+    // Viser hvordan en melding fra klubben ser ut: kommer av seg selv en stund etter at runden er startet.
+    onRoundStart: () => {
+      if (demoMessageTimer) clearTimeout(demoMessageTimer);
+      demoMessageTimer = setTimeout(() => messages.send("info", DEMO_TEXT.info), DEMO_MESSAGE_DELAY_MS);
     },
   };
 

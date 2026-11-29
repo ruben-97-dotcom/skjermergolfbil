@@ -1,9 +1,9 @@
 "use client";
 
 /**
- * Klubbmeldinger som overlegg med lyd og «OK». Lyn/vær er rød og prioriteres.
- * I kjøremodus vises de som banner + lyd, uten krav om trykk; OK-overlegget
- * kommer når bilen står stille.
+ * Klubbmeldinger som popup midt på skjermen, med lydsignal. Popupen dekker alt annet og kan bare
+ * lukkes med krysset. Lyn/vær er rød og prioriteres. I kjøremodus vises de som banner + lyd, uten
+ * krav om trykk; popupen kommer når bilen står stille.
  */
 import { useEffect, useMemo, useRef } from "react";
 import { playChime } from "@/lib/audio/chime";
@@ -12,6 +12,7 @@ import { formatTime } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
 import { useCartRuntime, useRuntime } from "@/lib/state/RuntimeProvider";
 import { IconBolt, IconClock, IconInfo } from "./icons";
+import { Popup } from "./Popup";
 
 const RANK = { critical: 0, high: 1, normal: 2, low: 3 } as const;
 
@@ -61,29 +62,19 @@ export function MessageOverlay() {
     );
   }
 
+  // Popup midt på skjermen. Den kan bare lukkes med krysset.
   return (
-    <div className="pointer-events-auto absolute inset-0 z-50 grid place-items-center bg-ink/55 p-8 backdrop-blur-sm" role="alertdialog" aria-modal>
-      <div className={`w-full max-w-[860px] overflow-hidden rounded-[30px] bg-surface shadow-[var(--shadow-float)] animate-rise ${flash ? "ring-8 ring-stop/50" : ""}`}>
-        <div className={`flex items-center gap-4 px-8 py-5 ${st.band}`}>
-          <st.Icon size={52} className={flash ? "animate-flash" : ""} />
-          <div>
-            <p className="text-3xl font-extrabold uppercase tracking-wide">{t.messages.type[top.type]}</p>
-            <p className="text-xl font-semibold opacity-90">
-              {top.source === "system" ? t.messages.fromSystem : t.messages.fromClub} · {formatTime(top.createdAt)}
-            </p>
-          </div>
-        </div>
-        <div className="p-8">
-          <p className="display text-[40px] font-semibold leading-tight text-ink">{top.text}</p>
-          <button
-            type="button"
-            onClick={() => rt.acknowledgeMessage(top.id)}
-            className="mt-8 h-24 w-full rounded-[22px] bg-forest text-[36px] font-semibold text-white active:bg-forest-2"
-          >
-            {t.common.ok}
-          </button>
+    <Popup onClose={() => rt.acknowledgeMessage(top.id)} ring={flash} label={t.messages.type[top.type]}>
+      <div className={`flex items-center gap-4 py-6 pl-8 pr-24 ${st.band}`}>
+        <st.Icon size={48} className={flash ? "animate-flash" : ""} />
+        <div>
+          <p className="display text-[30px] font-bold leading-tight">{t.messages.type[top.type]}</p>
+          <p className="text-xl font-medium opacity-90">
+            {top.source === "system" ? t.messages.fromSystem : t.messages.fromClub} · {formatTime(top.createdAt)}
+          </p>
         </div>
       </div>
-    </div>
+      <p className="display px-8 pb-10 pt-8 text-[38px] font-semibold leading-tight text-ink">{top.text}</p>
+    </Popup>
   );
 }

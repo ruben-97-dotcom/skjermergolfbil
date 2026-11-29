@@ -19,6 +19,8 @@ tempo, scorekort, leietid, kjøremodus, automatisk låsing med sikkerhetsregel, 
 - Sende meldinger (info / tempo / vær-lyn) til alle, én bil eller en gruppe.
 - Bil-oversikt: kart med alle biler, batteri, leietid, status (låst/åpen), manuell lås (med samme sikkerhetsregel).
 - Bookingkoder og leieperioder.
+- Bestillinger fra bilene (kafé/proshop): `SupabaseOrderService`, meny og priser fra klubbens kasse, og visning av
+  bestillinger med bilnummer og hentetid for de ansatte. Avklar betaling (ved henting eller på bookingen).
 - SafeGolf-kameraer: koble `CourseStatusService` til ekte deteksjon (blindhull, turgåere, greenkeeper) og vis kamerabilde i `CameraTile`.
 
 ## Fase 4 – Pace of play-dashboard

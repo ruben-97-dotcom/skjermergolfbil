@@ -115,11 +115,12 @@ export function DemoPanel() {
             </>
           )}
 
-          <Card title={t.demo.sendMessage}>
+          <Card title={t.demo.sendMessage} hint={t.demo.autoHint}>
             <Row>
               <button type="button" className={btn} onClick={() => rt.demo.sendMessage("info")}>{t.messages.type.info}</button>
               <button type="button" className={`${btn} text-wait`} onClick={() => rt.demo.sendMessage("pace")}>{t.messages.type.pace}</button>
               <button type="button" className={`${btn} text-stop`} onClick={() => rt.demo.sendMessage("weather")}>{t.messages.type.weather}</button>
+              <button type="button" disabled={!session} className={btn} onClick={() => rt.openOffer()}>{t.demo.showOffer}</button>
             </Row>
           </Card>
 

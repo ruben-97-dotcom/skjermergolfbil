@@ -23,7 +23,8 @@ lib/domain/        Rene typer og forretningslogikk. INGEN React, INGEN tjenester
   geo.ts, course.ts, holeGeometry.ts, drivingMode.ts, codeAttempts.ts, score.ts
 lib/services/
   types.ts         Grensesnittene: BookingService, CartController, LocationProvider, SimulationControls,
-                   MessageService, CourseStatusService, ScoreService, ScoreSubmissionAdapter, CourseRepository, Clock
+                   MessageService, CourseStatusService, ScoreService, ScoreSubmissionAdapter, OrderService,
+                   CourseRepository, Clock
   index.ts         ETT sted der implementasjon velges (NEXT_PUBLIC_DEMO_MODE / NEXT_PUBLIC_LOCATION_SOURCE)
   mock/            Demo-implementasjoner (SimClock, SimRoute, SimulatedLocationProvider, Mock*)
   real/            Ekte: BrowserGeolocationProvider (fungerer), resten er stubber med TODO (Supabase, ESP32, GolfBox)
@@ -77,6 +78,18 @@ Ukjent avstand til gruppen foran regnes som ikke-kø (bevisst valg, så tempo fu
 - Statuskortet følger SafeGolf-appen: «Vent med å slå · 4 spillere innenfor 250 m · Bakerste X m ·
   Eller slå så ballen stopper før X m».
 - Kjøremodus (> 5 km/t, ut under 3 km/t): bredere panel med front/midt/bak i store tall + status, ingen dokk.
+
+## Popuper, bestilling og avslutning
+- **Popup** (`components/cart/Popup.tsx`): midt på skjermen, dekker alt annet, lukkes bare med krysset (ikke ved
+  trykk utenfor). Brukes for klubbmeldinger (`MessageOverlay`), leietid, bestilling og dialoger. I kjøremodus
+  vises meldinger som banner i stedet. Rekkefølge når flere er åpne: bestilling < leietid < klubbmelding < avsluttet.
+- **Bestilling til runding** (`OfferOverlay`, `lib/domain/order.ts`, `OrderService`): banen setter
+  `turnOrder: { promptHole, pickupAfterHole }` (Nordvegen: tilbud på hull 8, hentes etter hull 9). Tilbudet kommer
+  én gang per økt når bilen står stille på hullet, og kan åpnes fra «Bestill» i dokken. Ingen betaling på skjermen:
+  betales ved henting. Kvitteringen legges i meldingshistorikken. Meny/priser i mock er DEMODATA.
+- **Avslutt runden** (`EndRound.tsx`, `rt.endRound()` / `rt.resumeRound()`): merker runden som ferdig
+  (`round.finishedAt`). Bilen låses IKKE av knappen – låseregelen låser når bilen står parkert ved klubbhuset.
+- Demoen sender en klubbmelding av seg selv 40 s etter rundestart (`DemoControls.onRoundStart`).
 
 ## Tee-demo (standard i demoen)
 `NEXT_PUBLIC_DEMO_HOLE=8`: bilen står på hvit tee på hull 8 og kjører ikke rundt banen. Folk simuleres ute på

@@ -6,6 +6,7 @@ import { fmt, formatTime } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
 import { useCartRuntime, useRuntime } from "@/lib/state/RuntimeProvider";
 import { IconClock, IconHome } from "./icons";
+import { Popup } from "./Popup";
 
 /** Varsel 15 min før leietiden går ut, og når tiden er ute. */
 export function RentalNotice() {
@@ -36,19 +37,12 @@ export function RentalNotice() {
   }
 
   return (
-    <div className="pointer-events-auto absolute inset-0 z-40 grid place-items-center bg-ink/50 p-8" role="alertdialog" aria-modal>
-      <div className="w-full max-w-[820px] overflow-hidden rounded-[30px] bg-surface shadow-[var(--shadow-float)] animate-rise">
-        <div className={`flex items-center gap-4 px-8 py-6 ${band}`}>
-          <Icon size={60} />
-          <p className="display text-[44px] font-semibold leading-tight">{title}</p>
-        </div>
-        <div className="p-8">
-          <p className="text-[28px] font-semibold text-ink">{sub}</p>
-          <button type="button" onClick={() => rt.dismissRentalNotice()} className="mt-8 h-24 w-full rounded-[22px] bg-forest text-[36px] font-semibold text-white">
-            {t.common.ok}
-          </button>
-        </div>
+    <Popup onClose={() => rt.dismissRentalNotice()} label={title}>
+      <div className={`flex items-center gap-4 py-6 pl-8 pr-24 ${band}`}>
+        <Icon size={52} />
+        <p className="display text-[36px] font-bold leading-tight">{title}</p>
       </div>
-    </div>
+      <p className="px-8 pb-10 pt-7 text-[28px] font-semibold leading-snug text-ink">{sub}</p>
+    </Popup>
   );
 }

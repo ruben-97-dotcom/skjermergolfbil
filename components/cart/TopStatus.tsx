@@ -5,10 +5,11 @@ import { useT } from "@/lib/i18n/useT";
 import { useRuntime } from "@/lib/state/RuntimeProvider";
 import { Battery } from "./Battery";
 import { Clock } from "./Clock";
+import { IconExit } from "./icons";
 import { Logo } from "./Logo";
 
-/** Tynn statuslinje som flyter over kartet: logo til venstre, bilens status til høyre. */
-export function TopStatus() {
+/** Tynn statuslinje som flyter over kartet: logo til venstre; «Avslutt runden» og bilens status til høyre. */
+export function TopStatus({ onEndRound }: { onEndRound?: () => void }) {
   const t = useT();
   const cart = useRuntime((s) => s.session?.cart.number);
   const camera = useRuntime((s) => s.courseStatus?.cameraOnline ?? false);
@@ -18,6 +19,13 @@ export function TopStatus() {
       <div className={pill}>
         <Logo height={21} />
       </div>
+      <div className="flex items-center gap-2.5">
+      {onEndRound && (
+        <button type="button" onClick={onEndRound} className={`${pill} gap-2 text-lg font-semibold text-ink active:bg-mist`}>
+          <IconExit size={22} />
+          {t.endRound.button}
+        </button>
+      )}
       <div className={`${pill} gap-5 text-lg font-semibold text-ink`}>
         <span className="flex items-center gap-2">
           <span className={`size-2.5 rounded-full ${camera ? "bg-brand-bright" : "bg-ink-3"}`} />
@@ -26,6 +34,7 @@ export function TopStatus() {
         {cart != null && <span className="text-ink-2">{fmt(t.top.cart, { n: cart })}</span>}
         <Battery />
         <Clock className="display text-xl font-semibold" />
+      </div>
       </div>
     </header>
   );
