@@ -108,3 +108,25 @@ describe("score", () => {
     expect(totals(s, "a", course.holes)).toEqual({ out: 5, in: 4, total: 9 });
   });
 });
+
+import { fromHoleFrame, toHoleFrame } from "./holeFrame";
+
+describe("hullets koordinater (langs/side)", () => {
+  // Hull 8 på Nordvegen, som i SafeGolf-appen
+  const tee = { lat: 59.4006689, lng: 5.2426647 };
+  const flag = { lat: 59.398865, lng: 5.2447186 };
+  it("flagget ligger 232 m rett fram", () => {
+    const f = toHoleFrame(tee, flag, flag);
+    expect(f.langs).toBeCloseTo(232.1, 0);
+    expect(Math.abs(f.side)).toBeLessThan(0.01);
+  });
+  it("går fram og tilbake, og positiv side er til høyre", () => {
+    const p = fromHoleFrame(tee, flag, { langs: 150, side: 9 });
+    const back = toHoleFrame(tee, flag, p);
+    expect(back.langs).toBeCloseTo(150, 3);
+    expect(back.side).toBeCloseTo(9, 3);
+    // Spilleretningen er sørøst (≈150°): høyre er sørvest, altså lavere lengdegrad enn linja.
+    const onLine = fromHoleFrame(tee, flag, { langs: 150, side: 0 });
+    expect(p.lng).toBeLessThan(onLine.lng);
+  });
+});

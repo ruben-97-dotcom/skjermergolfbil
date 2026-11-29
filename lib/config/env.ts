@@ -5,4 +5,22 @@ export const env = {
   simSpeed: Number(process.env.NEXT_PUBLIC_SIM_SPEED ?? 5) || 5,
   courseId: process.env.NEXT_PUBLIC_COURSE_ID ?? "nordvegen",
   mapboxToken: process.env.NEXT_PUBLIC_MAPBOX_TOKEN ?? "",
+  /** Prefiks for filer i /public (f.eks. CDN, eller "." i den statiske demosiden). */
+  assetBase: process.env.NEXT_PUBLIC_ASSET_BASE ?? "",
 } as const;
+
+/** Full adresse til en fil i /public. Eksterne adresser (https://) står urørt. */
+export function assetUrl(path: string | null | undefined): string | undefined {
+  if (!path) return undefined;
+  const embedded = typeof window !== "undefined" ? (window as EmbeddedWindow).__SG_ASSETS__?.[path] : undefined;
+  if (embedded) return embedded;
+  return path.startsWith("/") ? `${env.assetBase}${path}` : path;
+}
+
+/** Den statiske demosiden (scripts/build-demo-page.mjs) bygger inn filer i stedet for å laste dem. */
+type EmbeddedWindow = Window & { __SG_ASSETS__?: Record<string, string>; __SG_SRCDOC__?: Record<string, string> };
+
+/** Innebygd HTML for en side (brukes for 3D-modellen i den statiske demosiden). */
+export function embeddedDocument(path: string): string | undefined {
+  return typeof window !== "undefined" ? (window as EmbeddedWindow).__SG_SRCDOC__?.[path] : undefined;
+}

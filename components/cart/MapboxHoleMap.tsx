@@ -95,7 +95,7 @@ export function MapboxHoleMap({ token, hole, cart, entities }: Props) {
     if (!m || !mb || !cart) return;
     if (!cartMarker.current) {
       const el = document.createElement("div");
-      el.className = "size-9 rounded-full border-[5px] border-white bg-forest-900 shadow-[0_0_0_10px_rgba(255,255,255,0.3)] border-white";
+      el.className = "size-9 rounded-full border-[5px] border-white bg-forest shadow-[0_0_0_10px_rgba(255,255,255,0.3)]";
       cartMarker.current = new mb.Marker({ element: el }).setLngLat(ll(cart)).addTo(m);
     } else cartMarker.current.setLngLat(ll(cart));
   }, [cart]);

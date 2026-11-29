@@ -419,9 +419,9 @@ export class CartRuntime {
   // ---------- lagring (overlever omstart i kiosk) ----------
 
   private persist() {
-    if (typeof localStorage === "undefined") return;
     const { phase, session, round, attempts, acknowledged, messages, rentalWarned, rentalExpiredShown } = this.state;
     try {
+      if (typeof localStorage === "undefined") return;
       localStorage.setItem(STORAGE_KEY, JSON.stringify({ phase, session, round, attempts, acknowledged, messages, rentalWarned, rentalExpiredShown }));
     } catch {
       /* ignorer */
@@ -429,8 +429,8 @@ export class CartRuntime {
   }
 
   private restore() {
-    if (typeof localStorage === "undefined") return;
     try {
+      if (typeof localStorage === "undefined") return;
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return;
       const saved = JSON.parse(raw) as Partial<RuntimeState>;

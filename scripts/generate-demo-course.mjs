@@ -21,12 +21,29 @@ const COURSES = [
     ],
     // Hull med SafeGolf-kamera ved blindsone, og klubbens dronefilm.
     blind: [8],
+    // Hull 8 er målt opp (Kartverkets flyfoto, samme tall som SafeGolf-appen): hvit tee og flagg.
+    // Resten av banen legges i en sløyfe rundt det, så simuleringen henger sammen.
+    anchor: {
+      hole: 8,
+      tee: { lat: 59.4006689, lng: 5.2426647 },
+      flag: { lat: 59.398865, lng: 5.2447186 },
+    },
+    model3d: {
+      8: {
+        url: "/courses/nordvegen/hull-8-3d/3d.html",
+        tees: [
+          { id: "Hvit", name: "hvit tee", lengthMeters: 271 },
+          { id: "Gul", name: "gul tee", lengthMeters: 242 },
+          { id: "Rød", name: "rød tee", lengthMeters: 192 },
+        ],
+      },
+    },
     heroImage: "/courses/nordvegen/velkommen.jpg",
     media: {
       8: {
         flyoverVideo: "/courses/nordvegen/hull-8.mp4",
         poster: "/courses/nordvegen/hull-8-poster.jpg",
-        cameraStill: "/courses/nordvegen/hull-8-kamera.jpg",
+        cameraStill: "/courses/nordvegen/hull-8-kamera-app.webp",
       },
     },
   },
@@ -94,8 +111,60 @@ function build(spec) {
   };
 }
 
+/** Sløyfe rundt et målt hull: hull k har kurs ankerkurs + (k − anker)·20°, kjedet fra ankerhullets tee. */
+function buildAnchored(spec) {
+  const A = spec.anchor;
+  const C0 = A.tee;
+  const M = 111_320;
+  const mLng = M * Math.cos((C0.lat * Math.PI) / 180);
+  const r = (n) => Math.round(n * 1e7) / 1e7;
+  const toLatLng = ({ x, y }) => ({ lat: r(C0.lat + y / M), lng: r(C0.lng + x / mLng) });
+  const fromLatLng = (p) => ({ x: (p.lng - C0.lng) * mLng, y: (p.lat - C0.lat) * M });
+  const move = (p, h, m) => ({ x: p.x + Math.sin((h * Math.PI) / 180) * m, y: p.y + Math.cos((h * Math.PI) / 180) * m });
+  const flag = fromLatLng(A.flag);
+  const anchorHeading = (Math.atan2(flag.x, flag.y) * 180) / Math.PI;
+  const anchorStraight = Math.hypot(flag.x, flag.y);
+  const n = spec.holes.length;
+  const heading = (k) => anchorHeading + (k - A.hole) * 20;
+  const straight = (k) => (k === A.hole ? anchorStraight : spec.holes[k - 1][2]);
+  const tees = {};
+  tees[A.hole] = { x: 0, y: 0 };
+  for (let k = A.hole + 1; k <= n; k++) {
+    const prevGreen = move(tees[k - 1], heading(k - 1), straight(k - 1));
+    tees[k] = move(prevGreen, heading(k), 45);
+  }
+  for (let k = A.hole - 1; k >= 1; k--) {
+    const greenK = move(tees[k + 1], heading(k + 1) + 180, 45); // greenen til hull k ligger 45 m bak neste tee
+    tees[k] = move(greenK, heading(k) + 180, straight(k));
+  }
+  const holes = [];
+  for (let k = 1; k <= n; k++) {
+    const [par, hcpIndex, length] = spec.holes[k - 1];
+    const tee = tees[k];
+    const mid = k === A.hole ? flag : move(tee, heading(k), straight(k));
+    const h = heading(k);
+    holes.push({
+      number: k, par, hcpIndex, lengthMeters: length, targetMinutes: TARGET_MIN[par],
+      tee: k === A.hole ? A.tee : toLatLng(tee),
+      green: { front: toLatLng(move(mid, h, -12)), middle: k === A.hole ? A.flag : toLatLng(mid), back: toLatLng(move(mid, h, 12)) },
+      blindSpot: spec.blind.includes(k),
+      cameraId: spec.blind.includes(k) ? `cam-${spec.id}-${k}` : null,
+      ...(spec.media[k] ? { media: spec.media[k] } : {}),
+      ...(spec.model3d?.[k] ? { model3d: spec.model3d[k] } : {}),
+    });
+  }
+  // Klubbhuset mellom siste green og første tee.
+  const g18 = move(tees[n], heading(n), straight(n));
+  const club = { x: (g18.x + tees[1].x) / 2, y: (g18.y + tees[1].y) / 2 };
+  return {
+    id: spec.id, clubId: spec.clubId, name: spec.name, center: toLatLng(club), placeholderGeometry: true,
+    measuredHoles: [A.hole], heroImage: spec.heroImage ?? null,
+    clubhouse: { center: toLatLng(club), radiusMeters: 45 }, firstTeeRadiusMeters: 30, holes,
+  };
+}
+
 for (const spec of COURSES) {
-  const course = build(spec);
+  const course = spec.anchor ? buildAnchored(spec) : build(spec);
   writeFileSync(new URL(`../config/courses/${spec.id}.json`, import.meta.url), JSON.stringify(course, null, 2) + "\n");
   console.log(`Skrev ${spec.id}.json (${course.holes.length} hull rundt ${spec.center.lat}, ${spec.center.lng})`);
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { assetUrl } from "@/lib/config/env";
 import type { Hole } from "@/lib/domain/types";
 import { fmt } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
@@ -9,10 +10,10 @@ import { CameraTile } from "./CameraTile";
 export function MediaOverlay({ kind, hole, cameraOnline, onClose }: { kind: "camera" | "flyover"; hole: Hole; cameraOnline: boolean; onClose: () => void }) {
   const t = useT();
   return (
-    <div className="absolute inset-0 z-30 flex flex-col gap-4 bg-forest-950/95 p-5 animate-rise" onClick={onClose}>
-      <div className="flex items-center justify-between text-on-dark">
-        <p className="text-3xl font-extrabold">{kind === "camera" ? fmt(t.hole.cameraTitle, { n: hole.number }) : fmt(t.hole.flyover, { n: hole.number })}</p>
-        <button type="button" onClick={onClose} className="h-16 rounded-2xl bg-brand px-10 text-2xl font-extrabold text-forest-950">
+    <div className="absolute inset-0 z-50 flex flex-col gap-4 bg-forest/95 p-5 animate-rise" onClick={onClose}>
+      <div className="flex items-center justify-between text-white">
+        <p className="display text-3xl font-semibold">{kind === "camera" ? fmt(t.hole.cameraTitle, { n: hole.number }) : fmt(t.hole.flyover, { n: hole.number })}</p>
+        <button type="button" onClick={onClose} className="glass h-14 rounded-full px-8 text-xl font-semibold text-ink">
           {t.common.close}
         </button>
       </div>
@@ -21,8 +22,8 @@ export function MediaOverlay({ kind, hole, cameraOnline, onClose }: { kind: "cam
           <CameraTile hole={hole} online={cameraOnline} large />
         ) : (
           <video
-            src={hole.media?.flyoverVideo ?? undefined}
-            poster={hole.media?.poster ?? undefined}
+            src={assetUrl(hole.media?.flyoverVideo)}
+            poster={assetUrl(hole.media?.poster)}
             autoPlay
             muted
             loop

@@ -20,9 +20,9 @@ export default function StaffPage() {
 
   const big = "flex h-32 items-center justify-center gap-4 rounded-3xl text-[36px] font-extrabold active:scale-[0.98]";
   return (
-    <main className="flex h-full flex-col gap-8 bg-paper px-[clamp(24px,5vw,96px)] py-10 text-ink">
+    <main className="flex h-full flex-col gap-8 bg-mist px-[clamp(24px,5vw,96px)] py-10 text-ink">
       <header className="flex items-center justify-between">
-        <Logo size="lg" tone="dark" />
+        <Logo height={34} />
         <Clock className="text-4xl" />
       </header>
       <h1 className="text-6xl font-extrabold tracking-[-0.03em] text-wait">{t.staff.title}</h1>
@@ -32,17 +32,17 @@ export default function StaffPage() {
         <Battery big tone="dark" />
       </div>
       <div className="grid grid-cols-2 gap-6">
-        <button type="button" className={`${big} bg-brand text-forest-950`} onClick={() => { setError(null); void rt.staffUnlock(); }}>
+        <button type="button" className={`${big} bg-brand text-white`} onClick={() => { setError(null); void rt.staffUnlock(); }}>
           <IconUnlock size={48} /> {t.staff.unlock}
         </button>
-        <button type="button" className={`${big} bg-forest-900 text-on-dark`} onClick={async () => setError((await rt.staffLock()) ? null : t.staff.lockRefused)}>
+        <button type="button" className={`${big} bg-forest text-white`} onClick={async () => setError((await rt.staffLock()) ? null : t.staff.lockRefused)}>
           <IconLock size={48} /> {t.staff.lock}
         </button>
       </div>
       <p className="min-h-10 text-3xl font-bold text-stop" role="alert">{error}</p>
       <div className="mt-auto flex justify-between">
-        {env.demoMode ? <Link href="/demo-panel" className="rounded-2xl border border-rule bg-card px-8 py-5 text-2xl font-bold">{t.staff.demoPanel}</Link> : <span />}
-        <button type="button" className="rounded-2xl bg-sand px-8 py-5 text-2xl font-bold" onClick={() => void rt.endSession()}>
+        {env.demoMode ? <Link href="/demo-panel" className="rounded-2xl border border-line bg-surface px-8 py-5 text-2xl font-bold">{t.staff.demoPanel}</Link> : <span />}
+        <button type="button" className="rounded-2xl bg-mist px-8 py-5 text-2xl font-bold" onClick={() => void rt.endSession()}>
           {t.staff.exit}
         </button>
       </div>

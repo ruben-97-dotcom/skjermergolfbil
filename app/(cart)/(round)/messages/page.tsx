@@ -18,7 +18,7 @@ export default function MessagesPage() {
           {sorted.map((m) => {
             const st = MESSAGE_STYLE[m.type];
             return (
-              <li key={m.id} className={`flex items-start gap-4 rounded-2xl border border-rule border-l-[10px] bg-card p-5 ${st.border}`}>
+              <li key={m.id} className={`flex items-start gap-4 rounded-[22px] border-l-[8px] bg-surface p-5 ${st.border}`}>
                 <st.Icon size={44} className={st.accent} />
                 <div className="min-w-0 flex-1">
                   <p className={`text-xl font-extrabold uppercase tracking-wide ${st.accent}`}>

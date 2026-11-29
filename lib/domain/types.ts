@@ -38,6 +38,17 @@ export interface Hole {
   cameraId: string | null;
   /** Klubbens egne medier for hullet (dronefilm/3D-flyover, stillbilde). Stier i /public eller URL-er. */
   media?: HoleMedia;
+  /**
+   * 3D-modell av hullet (samme modell som SafeGolf-appen). Modellen regner i meter langs
+   * linjen fra `tee` mot `green.middle` (flagget) og meter til høyre for den.
+   */
+  model3d?: HoleModel3d;
+}
+
+export interface HoleModel3d {
+  /** Side som viser modellen (three.js), styres med postMessage (se components/cart/Hole3D.tsx). */
+  url: string;
+  tees: { id: string; name: string; lengthMeters: number }[];
 }
 
 export interface HoleMedia {
@@ -59,6 +70,8 @@ export interface Course {
   heroImage?: string | null;
   /** true = tee/green-koordinater er konstruerte plassholdere, ikke innmålt. */
   placeholderGeometry?: boolean;
+  /** Hull med innmålte koordinater (resten er plassholdere). */
+  measuredHoles?: number[];
   holes: Hole[];
 }
 

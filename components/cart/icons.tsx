@@ -8,7 +8,7 @@ const base = (size = 28): SVGProps<SVGSVGElement> => ({
   viewBox: "0 0 24 24",
   fill: "none",
   stroke: "currentColor",
-  strokeWidth: 2.4,
+  strokeWidth: 2,
   strokeLinecap: "round",
   strokeLinejoin: "round",
   "aria-hidden": true,
@@ -86,4 +86,7 @@ export const IconPlay = ({ size, ...p }: P) => (
 );
 export const IconPause = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><path d="M8 4v16M16 4v16" /></svg>
+);
+export const IconCube = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z" /><path d="m4 7.5 8 4.5 8-4.5M12 12v9" /></svg>
 );

@@ -61,16 +61,35 @@ Start = forlater tee 1 (geofence), ellers tee-tid fra bookingen. Kontrollpunkt =
 «Bak» + melding bare når avviket > 5 min OG gruppen foran er > 150 m unna. Er de nærmere, står de i kø («Kø foran», ingen melding).
 Ukjent avstand til gruppen foran regnes som ikke-kø (bevisst valg, så tempo fungerer uten kameradata; kan revurderes).
 
-## Design
-Følger designskissen fra eier (golfbil-skjerm med hull 8): mørk skoggrønn ramme (`forest-*`: toppstripe, fanelinje,
-nøkkeltall-fliser), lyst papirpanel (`paper`, `card`, `sand`) med mørk tekst (`ink*`), knallgrønn hovedknapp (`brand`).
-Status: `go` grønn = klar, `caution` gul = vær oppmerksom, `wait` oransje = «Vent med å slå», `stop` rød = lyn/tid ute.
-Tokens i `app/globals.css` under `@theme`. Font: Inter (via @fontsource, ingen nettverk ved bygg).
-Hullvisning: venstre = hullet ovenfra (flyfoto-illustrasjon i `SchematicHoleMap`, eller Mapbox-satellitt med token),
-høyre = statuskort, kamerarute + «hvem er foran», tre mørke fliser (midt-avstand m/ front·bak, tempo, tid), knapper
-Kamera / 3D (klubbens flyover-film) / Neste hull. Kjøremodus (> 5 km/t, ut under 3 km/t): front/midt/bak i store tall
-+ status, meldinger som banner. Avstandstall ≥ 64 px (front/bak vises i full størrelse i kjøremodus), brødtekst ≥ 20 px,
-berøringsflater ≥ 64–72 px. Bare lynvarsel blinker.
+## Design («Tesla» i SafeGolf-farger)
+- Kartet fyller hele skjermen. Statuslinje (logo, kamera, bil, batteri, klokke), glasspanel til venstre
+  og dokk nederst flyter oppå (`glass`-utility i `app/globals.css`). Hver fane vises i panelet; kartet står.
+- Merkevare fra SafeGolf-nettsiden (repo staalestokkeland1997-web/golfview): skoggrønn `forest` #0E3B2C,
+  `brand` #17955A, `brand-bright` #3CCB7F, Sora (`display`) + Inter Tight (tekst) i `public/fonts/`,
+  logo i `public/brand/`. Lyse flater, mørk tekst; farge betyr status: `go` klart, `caution` vær
+  oppmerksom, `wait` (oransje) «Vent med å slå», `stop` lyn/tid ute.
+- Statuskortet følger SafeGolf-appen: «Vent med å slå · N spillere innenfor 250 m · Bakerste X m ·
+  Eller slå så ballen stopper før X m». «Se kameraet»-kort oppe til høyre som i appen.
+- Kjøremodus (> 5 km/t, ut under 3 km/t): bredere panel med front/midt/bak i store tall + status, ingen dokk.
+- Avstandstall ≥ 64 px i kjøremodus (i hullpanelet er front/bak ~52–64 px), brødtekst ≥ 20 px, knapper ≥ 68 px.
+
+## 3D-modellen av hullet
+- Samme modell som SafeGolf-appen (repo ruben-97-dotcom/fairview, `public/hull8/`): en selvstendig three.js-side
+  bygget på Kartverkets flyfoto og høydeplott. Kopiert til `public/courses/nordvegen/hull-8-3d/`.
+- Kobles til et hull med `hole.model3d = { url, tees }` i banefila. `components/cart/Hole3D.tsx` legger den i en
+  iframe og styrer den med appens meldinger: `fairview:spillere` (spillere, meg, maal, ansatte med `rolle`,
+  rekkevidde, fra, tee, avstand-kort), `fairview:modus` (`oversikt`/`full`) og `fairview:innfelt` (topp/bunn).
+- Koordinater: modellen regner i meter langs rett linje fra tee mot flagget og meter til høyre
+  (`lib/domain/holeFrame.ts`, samme formel som appens `langsLinje`). Tee og flagg for hullet må derfor være de
+  innmålte (hull 8: 59.4006689/5.2426647 → 59.398865/5.2447186).
+- Hull uten modell viser en enkel illustrasjon (`SchematicHoleMap`) til modellen kommer – ikke bruk tid på den.
+- Nye hull: legg modellens mappe i `public/courses/<bane>/hull-N-3d/`, sett `model3d` i
+  `scripts/generate-demo-course.mjs` og bruk innmålte tee/flagg-koordinater.
+
+## Statisk demoside
+`npm run build:demo-page` → `out-demo/index.html` (én fil, ~6 MB, alt innebygd) for deling uten server.
+Bruker de samme komponentene; `standalone/` erstatter `next/navigation`, `next/link` og `next/dynamic` med en
+ruter i minnet. 3D-modellen legges i en srcdoc-ramme, og byggeskriptet lapper modellens opprinnelsessjekk der.
 
 ## Kjente begrensninger / gjenstår
 Se `docs/ROADMAP.md`. Kort: Supabase (auth, bookinger, meldinger, realtime), admin-portal, SafeGolf-kamerafeed,

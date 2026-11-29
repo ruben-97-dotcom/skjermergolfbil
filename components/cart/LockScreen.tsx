@@ -40,42 +40,38 @@ export function LockScreen() {
   }, [code, busy, rt, t]);
 
   return (
-    <main className="grid h-full grid-cols-[minmax(0,1fr)_minmax(420px,0.85fr)]">
-      <CourseHero className="px-[clamp(28px,4vw,72px)] py-[clamp(24px,4vh,48px)]">
-        <div className="flex items-center justify-between">
-          <Logo size="lg" />
-          <Battery />
+    <main className="relative h-full overflow-hidden">
+      <CourseHero />
+      <section className="absolute inset-y-0 left-0 flex w-[55%] flex-col justify-between px-[clamp(28px,4vw,64px)] py-[clamp(24px,4vh,44px)] text-white">
+        <div className="flex items-center gap-5">
+          <Logo tone="light" height={34} />
+          <Battery tone="light" />
         </div>
-        <div className="mt-auto animate-rise">
-          <p className="text-2xl font-semibold text-on-dark-2">{courseName}</p>
-          <Clock className="block text-[clamp(96px,12vw,168px)] leading-[0.95] tracking-[-0.04em]" />
+        <div className="animate-rise">
+          <p className="text-2xl font-medium text-white/85">{courseName}</p>
+          <Clock className="display block text-[clamp(110px,13vw,190px)] font-semibold leading-[0.95]" />
           {lockedNotice && (
-            <p className="mt-5 inline-flex items-center gap-3 rounded-full bg-brand px-5 py-2 text-2xl font-bold text-forest-950">
-              <IconCheck size={30} /> {t.rental.locked}
+            <p className="mt-5 inline-flex items-center gap-3 rounded-full bg-white/90 px-5 py-2 text-xl font-semibold text-go">
+              <IconCheck size={26} /> {t.rental.locked}
             </p>
           )}
         </div>
-        <p className="mt-8 text-xl text-on-dark-2">{t.lock.help}</p>
-      </CourseHero>
+        <p className="text-lg font-medium text-white/80">{t.lock.help}</p>
+      </section>
 
-      <section className="flex flex-col justify-center gap-5 bg-paper px-[clamp(24px,3.5vw,56px)]">
-        <p className="flex items-center gap-3 text-[clamp(28px,2.6vw,36px)] font-extrabold leading-tight text-ink">
-          <IconLock size={38} className="shrink-0 text-forest-700" />
+      <section className="glass absolute bottom-6 right-6 top-6 flex w-[min(470px,40vw)] flex-col justify-center gap-4 rounded-[32px] px-7">
+        <p className="flex items-center gap-3 text-[28px] font-semibold leading-tight text-ink">
+          <IconLock size={32} className="shrink-0 text-brand" />
           {t.lock.title}
         </p>
         <div className="flex gap-3" aria-live="polite">
           {Array.from({ length: CODE_LENGTH }, (_, i) => (
-            <span
-              key={i}
-              className={`grid h-[clamp(60px,9vh,80px)] flex-1 place-items-center rounded-2xl border-2 text-5xl font-bold transition-colors ${
-                i < code.length ? "border-forest-700 bg-forest-800 text-on-dark" : "border-rule bg-card"
-              }`}
-            >
-              {i < code.length ? "•" : ""}
+            <span key={i} className={`grid h-[clamp(58px,8.5vh,74px)] flex-1 place-items-center rounded-[18px] text-4xl transition-colors ${i < code.length ? "bg-forest text-white" : "bg-mist"}`}>
+              {i < code.length ? "●" : ""}
             </span>
           ))}
         </div>
-        <div className="min-h-[60px] text-2xl font-bold" role="alert">
+        <div className="min-h-[56px] text-xl font-semibold" role="alert">
           {lockedOut ? (
             <span className="text-stop">{fmt(t.lock.lockedOut, { s: secondsLeft })}</span>
           ) : busy ? (
@@ -83,7 +79,7 @@ export function LockScreen() {
           ) : error ? (
             <span className="text-stop">
               {error}
-              {attempts.failures > 0 && <span className="block text-xl text-wait">{fmt(t.lock.attemptsLeft, { n: remainingAttempts(attempts) })}</span>}
+              {attempts.failures > 0 && <span className="block text-lg text-wait">{fmt(t.lock.attemptsLeft, { n: remainingAttempts(attempts) })}</span>}
             </span>
           ) : null}
         </div>

@@ -1,19 +1,18 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { assetUrl } from "@/lib/config/env";
 import { useRuntime } from "@/lib/state/RuntimeProvider";
 
-/** Mørkegrønn flate med banens stemningsbilde under en grønn toning. */
-export function CourseHero({ children, className = "" }: { children: ReactNode; className?: string }) {
+/** Banens bilde over hele skjermen, med en mørk toning til venstre for teksten. */
+export function CourseHero() {
   const hero = useRuntime((s) => s.course.heroImage);
   return (
-    <section className={`relative overflow-hidden bg-forest-950 text-on-dark ${className}`}>
+    <div className="absolute inset-0 bg-forest">
       {hero && (
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={hero} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70" />
+        <img src={assetUrl(hero)} alt="" className="absolute inset-0 h-full w-full object-cover" />
       )}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,36,25,0.82)_0%,rgba(10,36,25,0.35)_45%,rgba(10,36,25,0.9)_100%)]" />
-      <div className="relative flex h-full flex-col">{children}</div>
-    </section>
+      <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(8,26,18,0.78)_0%,rgba(8,26,18,0.35)_45%,rgba(8,26,18,0.15)_100%)]" />
+    </div>
   );
 }

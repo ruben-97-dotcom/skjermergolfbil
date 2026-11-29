@@ -72,9 +72,9 @@ f.eks. `npx cloudflared tunnel --url http://localhost:3000`. Sett også `NEXT_PU
 ## Bytte banedata
 
 Banene ligger i `config/courses/*.json` og har samme format som ekte baner (typen `Course` i `lib/domain/types.ts`).
-Standard er **Nordvegen Golfklubb** (`nordvegen.json`): par, indeks og lengder fra klubbens scorekort 2025, hull 8 er
-blindhullet med SafeGolf-kamera. **Tee- og green-koordinatene er foreløpig konstruerte plassholdere** rundt klubbhuset
-(Hauskevåg, Torvastad), markert med `placeholderGeometry: true`, til hullene er målt inn.
+Standard er **Nordvegen Golfklubb** (`nordvegen.json`): par, indeks og lengder fra klubbens scorekort 2025.
+**Hull 8 er målt inn** (tee og flagg fra Kartverkets flyfoto) og har 3D-modellen fra SafeGolf-appen.
+De andre hullene er foreløpig konstruerte plassholdere lagt i en sløyfe rundt hull 8 (`measuredHoles: [8]`).
 
 - **Flytte en bane / endre data:** rediger `COURSES` i `scripts/generate-demo-course.mjs` (midtpunkt = klubbhuset)
   og kjør `npm run course:generate`.
@@ -85,6 +85,15 @@ blindhullet med SafeGolf-kamera. **Tee- og green-koordinatene er foreløpig kons
 - **Ekte bane:** lag `config/courses/<klubb>.json` med ekte koordinater for tee og green (front/midt/bak),
   måltid per hull og klubbhusets geofence. Registrer den i `lib/services/mock/staticCourses.ts` og sett
   `NEXT_PUBLIC_COURSE_ID=<klubb>`. Filen valideres ved oppstart av `parseCourse()`, som gir en lesbar feilmelding hvis noe mangler.
+
+## Demoside uten server
+
+```bash
+npm run build:demo-page
+```
+
+Lager `out-demo/index.html`: hele demoen i én fil (app, fonter, bilder, dronefilm og 3D-modellen av hull 8).
+Den kan publiseres som en side eller åpnes fra en hvilken som helst webserver.
 
 ## Skript
 

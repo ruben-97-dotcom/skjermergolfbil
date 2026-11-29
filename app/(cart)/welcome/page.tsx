@@ -23,27 +23,29 @@ export default function WelcomePage() {
   const names = joinNames(session.players.map((p) => p.firstName), t.welcome.and);
 
   return (
-    <main className="grid h-full grid-cols-[minmax(0,1.15fr)_minmax(400px,0.85fr)]">
-      <CourseHero className="px-[clamp(28px,4vw,72px)] py-[clamp(24px,4vh,48px)]">
-        <div className="flex items-center justify-between">
-          <Logo size="lg" />
-          <Clock className="text-4xl" />
+    <main className="relative h-full overflow-hidden">
+      <CourseHero />
+      <section className="absolute inset-y-0 left-0 flex w-[56%] flex-col justify-between px-[clamp(28px,4vw,64px)] py-[clamp(24px,4vh,44px)] text-white">
+        <div className="flex items-center gap-5">
+          <Logo tone="light" height={34} />
+          <Clock className="display text-3xl font-semibold" />
         </div>
-        <div className="mt-auto animate-rise">
-          <p className="text-2xl font-semibold text-on-dark-2">{courseName}</p>
-          <h1 className="mt-2 text-[clamp(56px,6.5vw,96px)] font-extrabold leading-[1.02] tracking-[-0.035em]">{fmt(t.welcome.greeting, { names })}</h1>
+        <div className="animate-rise">
+          <p className="text-2xl font-medium text-white/85">{courseName}</p>
+          <h1 className="display mt-2 text-[clamp(60px,6.6vw,100px)] font-semibold leading-[1.02]">{fmt(t.welcome.greeting, { names })}</h1>
         </div>
-      </CourseHero>
+        <span />
+      </section>
 
-      <section className="flex flex-col gap-4 bg-paper px-[clamp(24px,3.5vw,56px)] py-[clamp(24px,4vh,48px)]">
-        <Info icon={<IconCart size={40} />} label={fmt(t.welcome.cart, { n: session.cart.number })} />
-        <Info icon={<IconClock size={40} />} label={fmt(t.welcome.validUntil, { time: formatTime(session.validTo) })} />
-        <Info icon={<IconGroup size={40} />} label={names} />
-        <div className="flex items-center justify-between rounded-2xl border border-rule bg-card px-6 py-4">
-          <span className="text-2xl font-bold text-ink-2">{t.welcome.battery}</span>
-          <Battery big tone="dark" />
+      <section className="glass absolute bottom-6 right-6 top-6 flex w-[min(470px,40vw)] flex-col gap-1 rounded-[32px] p-7">
+        <Row icon={<IconCart size={30} />} label={fmt(t.welcome.cart, { n: session.cart.number })} />
+        <Row icon={<IconClock size={30} />} label={fmt(t.welcome.validUntil, { time: formatTime(session.validTo) })} />
+        <Row icon={<IconGroup size={30} />} label={names} />
+        <div className="flex items-center justify-between border-b border-line py-4">
+          <span className="text-xl font-medium text-ink-2">{t.welcome.battery}</span>
+          <Battery big />
         </div>
-        <p className="min-h-8 text-2xl font-bold text-stop" role="alert">{error}</p>
+        <p className="min-h-8 pt-3 text-xl font-semibold text-stop" role="alert">{error}</p>
         <button
           type="button"
           disabled={busy}
@@ -54,20 +56,20 @@ export default function WelcomePage() {
             if (ok) router.replace("/hole");
             else setError(t.welcome.unlockFailed);
           }}
-          className="mt-auto flex h-28 items-center justify-center gap-4 rounded-3xl bg-brand text-[40px] font-extrabold text-forest-950 shadow-[0_10px_30px_-10px_rgba(34,184,100,0.7)] active:scale-[0.98] disabled:opacity-60"
+          className="mt-auto flex h-24 items-center justify-center gap-3 rounded-[24px] bg-brand text-[34px] font-semibold text-white active:bg-forest-2 disabled:opacity-60"
         >
           {busy ? t.welcome.starting : t.welcome.start}
-          {!busy && <IconArrowRight size={44} />}
+          {!busy && <IconArrowRight size={36} />}
         </button>
       </section>
     </main>
   );
 }
 
-function Info({ icon, label }: { icon: ReactNode; label: string }) {
+function Row({ icon, label }: { icon: ReactNode; label: string }) {
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-rule bg-card px-6 py-4 text-[30px] font-extrabold text-ink">
-      <span className="text-forest-700">{icon}</span>
+    <div className="flex items-center gap-4 border-b border-line py-4 text-[26px] font-semibold text-ink">
+      <span className="text-brand">{icon}</span>
       {label}
     </div>
   );

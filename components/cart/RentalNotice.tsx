@@ -36,15 +36,15 @@ export function RentalNotice() {
   }
 
   return (
-    <div className="absolute inset-0 z-40 grid place-items-center bg-forest-950/70 p-8" role="alertdialog" aria-modal>
-      <div className="w-full max-w-[820px] overflow-hidden rounded-[28px] bg-card shadow-2xl animate-rise">
+    <div className="absolute inset-0 z-40 grid place-items-center bg-ink/50 p-8" role="alertdialog" aria-modal>
+      <div className="w-full max-w-[820px] overflow-hidden rounded-[30px] bg-surface shadow-[var(--shadow-float)] animate-rise">
         <div className={`flex items-center gap-4 px-8 py-6 ${band}`}>
           <Icon size={60} />
           <p className="text-[clamp(36px,3.6vw,50px)] font-extrabold leading-tight">{title}</p>
         </div>
         <div className="p-8">
           <p className="text-[28px] font-semibold text-ink">{sub}</p>
-          <button type="button" onClick={() => rt.dismissRentalNotice()} className="mt-8 h-24 w-full rounded-2xl bg-forest-900 text-[40px] font-extrabold text-on-dark">
+          <button type="button" onClick={() => rt.dismissRentalNotice()} className="mt-8 h-24 w-full rounded-[22px] bg-forest text-[36px] font-semibold text-white">
             {t.common.ok}
           </button>
         </div>

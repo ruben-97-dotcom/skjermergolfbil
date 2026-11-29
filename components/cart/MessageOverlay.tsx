@@ -18,7 +18,7 @@ const RANK = { critical: 0, high: 1, normal: 2, low: 3 } as const;
 export const MESSAGE_STYLE: Record<ClubMessage["type"], { band: string; accent: string; border: string; Icon: typeof IconInfo }> = {
   weather: { band: "bg-stop text-white", accent: "text-stop", border: "border-stop", Icon: IconBolt },
   pace: { band: "bg-wait text-white", accent: "text-wait", border: "border-wait", Icon: IconClock },
-  info: { band: "bg-forest-800 text-on-dark", accent: "text-forest-700", border: "border-forest-700", Icon: IconInfo },
+  info: { band: "bg-forest-2 text-white", accent: "text-brand", border: "border-forest-700", Icon: IconInfo },
 };
 
 export function usePendingMessages() {
@@ -62,8 +62,8 @@ export function MessageOverlay() {
   }
 
   return (
-    <div className="absolute inset-0 z-50 grid place-items-center bg-forest-950/75 p-8 backdrop-blur-sm" role="alertdialog" aria-modal>
-      <div className={`w-full max-w-[860px] overflow-hidden rounded-[28px] bg-card shadow-2xl animate-rise ${flash ? "ring-8 ring-stop/50" : ""}`}>
+    <div className="absolute inset-0 z-50 grid place-items-center bg-ink/55 p-8 backdrop-blur-sm" role="alertdialog" aria-modal>
+      <div className={`w-full max-w-[860px] overflow-hidden rounded-[30px] bg-surface shadow-[var(--shadow-float)] animate-rise ${flash ? "ring-8 ring-stop/50" : ""}`}>
         <div className={`flex items-center gap-4 px-8 py-5 ${st.band}`}>
           <st.Icon size={52} className={flash ? "animate-flash" : ""} />
           <div>
@@ -74,11 +74,11 @@ export function MessageOverlay() {
           </div>
         </div>
         <div className="p-8">
-          <p className="text-[clamp(32px,3.2vw,46px)] font-extrabold leading-tight text-ink">{top.text}</p>
+          <p className="display text-[clamp(30px,3vw,42px)] font-semibold leading-tight text-ink">{top.text}</p>
           <button
             type="button"
             onClick={() => rt.acknowledgeMessage(top.id)}
-            className="mt-8 h-24 w-full rounded-2xl bg-forest-900 text-[40px] font-extrabold text-on-dark active:bg-forest-800"
+            className="mt-8 h-24 w-full rounded-[22px] bg-forest text-[36px] font-semibold text-white active:bg-forest-2"
           >
             {t.common.ok}
           </button>
