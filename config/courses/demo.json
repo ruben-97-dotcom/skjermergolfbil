@@ -6,6 +6,8 @@
     "lat": 59.9617,
     "lng": 10.6416
   },
+  "placeholderGeometry": true,
+  "heroImage": null,
   "clubhouse": {
     "center": {
       "lat": 59.9617,
@@ -121,7 +123,7 @@
         }
       },
       "blindSpot": true,
-      "cameraId": "cam-hole-4"
+      "cameraId": "cam-demo-4"
     },
     {
       "number": 5,
@@ -229,7 +231,7 @@
         }
       },
       "blindSpot": true,
-      "cameraId": "cam-hole-8"
+      "cameraId": "cam-demo-8"
     },
     {
       "number": 9,
@@ -337,7 +339,7 @@
         }
       },
       "blindSpot": true,
-      "cameraId": "cam-hole-12"
+      "cameraId": "cam-demo-12"
     },
     {
       "number": 13,
@@ -445,7 +447,7 @@
         }
       },
       "blindSpot": true,
-      "cameraId": "cam-hole-16"
+      "cameraId": "cam-demo-16"
     },
     {
       "number": 17,

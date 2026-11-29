@@ -95,7 +95,7 @@ export function MapboxHoleMap({ token, hole, cart, entities }: Props) {
     if (!m || !mb || !cart) return;
     if (!cartMarker.current) {
       const el = document.createElement("div");
-      el.className = "size-9 rounded-full border-[5px] border-night-950 bg-brand shadow-[0_0_0_10px_rgba(61,220,132,0.3)]";
+      el.className = "size-9 rounded-full border-[5px] border-white bg-forest-900 shadow-[0_0_0_10px_rgba(255,255,255,0.3)] border-white";
       cartMarker.current = new mb.Marker({ element: el }).setLngLat(ll(cart)).addTo(m);
     } else cartMarker.current.setLngLat(ll(cart));
   }, [cart]);
@@ -113,7 +113,8 @@ export function MapboxHoleMap({ token, hole, cart, entities }: Props) {
         const existing = entityMarkers.current.get(e.id);
         if (existing) return void existing.setLngLat(ll(e.position));
         const el = document.createElement("div");
-        el.className = "flex items-center gap-2 rounded-full px-3 py-1 text-lg font-extrabold text-night-950 shadow-lg";
+        el.className = "flex items-center gap-2 rounded-full px-3 py-1 text-lg font-extrabold shadow-lg";
+        el.style.color = ENTITY_STYLE[e.kind].label;
         el.style.background = ENTITY_STYLE[e.kind].color;
         el.textContent = entityLabel(e, t);
         entityMarkers.current.set(e.id, new mb.Marker({ element: el, anchor: "left" }).setLngLat(ll(e.position)).addTo(m));

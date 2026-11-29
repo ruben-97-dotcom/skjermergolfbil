@@ -44,7 +44,7 @@ I demoen går klokken like fort som kjøringen. Ved 20× går altså også leiet
 | `NEXT_PUBLIC_DEMO_MODE` | `true` | Mock-tjenester, simulert klokke og demopanel. **`false` i produksjon** |
 | `NEXT_PUBLIC_LOCATION_SOURCE` | `simulated` | `simulated` (kjører rute over banen) eller `gps` (ekte posisjon) |
 | `NEXT_PUBLIC_SIM_SPEED` | `5` | Starthastighet for simuleringen |
-| `NEXT_PUBLIC_COURSE_ID` | `demo` | Bane i `config/courses/` |
+| `NEXT_PUBLIC_COURSE_ID` | `nordvegen` | Bane i `config/courses/` (`nordvegen` eller `demo`) |
 | `NEXT_PUBLIC_MAPBOX_TOKEN` | – | Satellittkart. Uten token tegnes hullet skjematisk |
 
 `NEXT_PUBLIC_*` bakes inn når appen bygges, så start dev-serveren på nytt etter at du har endret dem.
@@ -71,10 +71,17 @@ f.eks. `npx cloudflared tunnel --url http://localhost:3000`. Sett også `NEXT_PU
 
 ## Bytte banedata
 
-Banen ligger i `config/courses/demo.json` og har samme format som ekte baner (typen `Course` i `lib/domain/types.ts`).
+Banene ligger i `config/courses/*.json` og har samme format som ekte baner (typen `Course` i `lib/domain/types.ts`).
+Standard er **Nordvegen Golfklubb** (`nordvegen.json`): par, indeks og lengder fra klubbens scorekort 2025, hull 8 er
+blindhullet med SafeGolf-kamera. **Tee- og green-koordinatene er foreløpig konstruerte plassholdere** rundt klubbhuset
+(Hauskevåg, Torvastad), markert med `placeholderGeometry: true`, til hullene er målt inn.
 
-- **Flytte demobanen:** endre `CENTER` øverst i `scripts/generate-demo-course.mjs` (klubbhuset) og kjør
-  `npm run course:generate`. Alle 18 hull legges rundt det nye punktet.
+- **Flytte en bane / endre data:** rediger `COURSES` i `scripts/generate-demo-course.mjs` (midtpunkt = klubbhuset)
+  og kjør `npm run course:generate`.
+- **Medier per hull:** `media.flyoverVideo` (vises med 3D-knappen), `media.poster` og `media.cameraStill`
+  (plassholder i kameraruten til ekte kamerabilde er koblet til). Filene ligger i `public/courses/<bane>/`.
+  Hull 8 bruker klubbens dronefilm fra Nordvegen-nettsiden, komprimert til 1280 px (~2 MB):
+  `ffmpeg -i hull-8.mp4 -vf "scale=1280:-2" -an -crf 27 -preset slow -movflags +faststart hull-8.mp4`.
 - **Ekte bane:** lag `config/courses/<klubb>.json` med ekte koordinater for tee og green (front/midt/bak),
   måltid per hull og klubbhusets geofence. Registrer den i `lib/services/mock/staticCourses.ts` og sett
   `NEXT_PUBLIC_COURSE_ID=<klubb>`. Filen valideres ved oppstart av `parseCourse()`, som gir en lesbar feilmelding hvis noe mangler.

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import demo from "@/config/courses/demo.json";
+import nordvegen from "@/config/courses/nordvegen.json";
 import { registerFailure, initialAttempts, isLockedOut, remainingAttempts } from "./codeAttempts";
 import { parseCourse } from "./course";
 import { nextDrivingMode } from "./drivingMode";
@@ -13,6 +14,12 @@ describe("banedata", () => {
   it("demo-banen har 18 gyldige hull med unike hcp-indekser", () => {
     expect(course.holes).toHaveLength(18);
     expect(new Set(course.holes.map((h) => h.hcpIndex)).size).toBe(18);
+  });
+  it("Nordvegen har klubbens scorekort: par 70, hull 8 er par 4 / 271 m / indeks 15 med kamera og flyover", () => {
+    const n = parseCourse(nordvegen);
+    expect(n.holes.reduce((s, h) => s + h.par, 0)).toBe(70);
+    expect(n.holes[7]).toMatchObject({ number: 8, par: 4, lengthMeters: 271, hcpIndex: 15, blindSpot: true });
+    expect(n.holes[7]!.media?.flyoverVideo).toMatch(/hull-8\.mp4$/);
   });
   it("avviser hull uten koordinater", () => {
     const bad = structuredClone(demo) as { holes: { tee?: unknown }[] };

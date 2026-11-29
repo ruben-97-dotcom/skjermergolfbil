@@ -1,10 +1,11 @@
 import demo from "@/config/courses/demo.json";
+import nordvegen from "@/config/courses/nordvegen.json";
 import { parseCourse } from "@/lib/domain/course";
 import type { Course } from "@/lib/domain/types";
 import type { CourseRepository } from "../types";
 
 /** Baner fra config/courses/*.json. Legg nye baner til her (eller hent fra Supabase senere). */
-const COURSES: Record<string, unknown> = { demo };
+const COURSES: Record<string, unknown> = { demo, nordvegen };
 
 export class StaticCourseRepository implements CourseRepository {
   async getCourse(id: string): Promise<Course> {

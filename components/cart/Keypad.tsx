@@ -11,22 +11,23 @@ export function Keypad({ onDigit, onBackspace, onClear, disabled }: {
   disabled?: boolean;
 }) {
   const t = useT();
-  const key =
-    "h-[clamp(72px,11vh,104px)] rounded-2xl text-[40px] font-bold tabular transition-colors active:scale-[0.97] disabled:opacity-40";
+  const key = "h-[clamp(72px,11vh,100px)] rounded-2xl text-[40px] font-bold tabular transition active:scale-[0.97] disabled:opacity-40";
+  const digit = `${key} bg-card text-ink border border-rule shadow-[0_1px_0_#d9d2c1] active:bg-sand`;
+  const aux = `${key} bg-sand text-ink-2 border border-rule active:bg-sand-strong`;
   return (
     <div className="grid w-full grid-cols-3 gap-3">
       {["1", "2", "3", "4", "5", "6", "7", "8", "9"].map((d) => (
-        <button key={d} type="button" disabled={disabled} onClick={() => onDigit(d)} className={`${key} bg-night-700 active:bg-night-600 border border-line`}>
+        <button key={d} type="button" disabled={disabled} onClick={() => onDigit(d)} className={digit}>
           {d}
         </button>
       ))}
-      <button type="button" disabled={disabled} onClick={onClear} className={`${key} !text-2xl bg-night-850 text-ink-soft border border-line`}>
+      <button type="button" disabled={disabled} onClick={onClear} className={`${aux} !text-2xl`}>
         {t.lock.clear}
       </button>
-      <button type="button" disabled={disabled} onClick={() => onDigit("0")} className={`${key} bg-night-700 active:bg-night-600 border border-line`}>
+      <button type="button" disabled={disabled} onClick={() => onDigit("0")} className={digit}>
         0
       </button>
-      <button type="button" disabled={disabled} onClick={onBackspace} aria-label={t.lock.erase} className={`${key} grid place-items-center bg-night-850 text-ink-soft border border-line`}>
+      <button type="button" disabled={disabled} onClick={onBackspace} aria-label={t.lock.erase} className={`${aux} grid place-items-center`}>
         <IconBackspace size={40} />
       </button>
     </div>

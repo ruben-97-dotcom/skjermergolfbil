@@ -36,6 +36,15 @@ export interface Hole {
   /** Hullet har blindsone som overvåkes av SafeGolf-kamera. */
   blindSpot: boolean;
   cameraId: string | null;
+  /** Klubbens egne medier for hullet (dronefilm/3D-flyover, stillbilde). Stier i /public eller URL-er. */
+  media?: HoleMedia;
+}
+
+export interface HoleMedia {
+  flyoverVideo?: string | null;
+  poster?: string | null;
+  /** Plassholder for kamerabilde til SafeGolf-kameraet er koblet til. */
+  cameraStill?: string | null;
 }
 
 export interface Course {
@@ -46,6 +55,10 @@ export interface Course {
   clubhouse: Geofence;
   /** Radius rundt tee 1 som definerer når runden starter (bilen forlater den). */
   firstTeeRadiusMeters: number;
+  /** Stemningsbilde av banen (låst skjerm / velkommen). */
+  heroImage?: string | null;
+  /** true = tee/green-koordinater er konstruerte plassholdere, ikke innmålt. */
+  placeholderGeometry?: boolean;
   holes: Hole[];
 }
 

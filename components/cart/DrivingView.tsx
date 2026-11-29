@@ -17,24 +17,24 @@ export function DrivingView() {
   const pace = useRuntime((s) => s.pace);
   const speed = useRuntime((s) => s.speedKmh);
   return (
-    <main className="flex flex-1 flex-col gap-6 px-[clamp(24px,4vw,64px)] py-6 animate-rise">
+    <main className="flex flex-1 flex-col gap-4 p-5 animate-rise">
       <div className="flex items-center justify-between">
-        <p className="text-[clamp(48px,5vw,72px)] font-extrabold leading-none">
-          {fmt(t.top.hole, { n: hole.number })} <span className="text-ink-soft">· {fmt(t.top.par, { n: hole.par })}</span>
+        <p className="text-[clamp(48px,5vw,68px)] font-extrabold leading-none tracking-[-0.03em] text-ink">
+          {fmt(t.top.hole, { n: hole.number })} <span className="text-ink-2">· {fmt(t.top.par, { n: hole.par })}</span>
         </p>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <PaceChip pace={pace} large />
-          <span className="flex items-center gap-2 rounded-full bg-night-800 px-5 py-3 text-3xl font-extrabold tabular">
-            <IconCart size={36} className="text-brand" />
+          <span className="flex items-center gap-2 rounded-full bg-forest-900 px-5 py-2.5 text-3xl font-extrabold tabular text-on-dark">
+            <IconCart size={34} className="text-brand" />
             {speed != null ? Math.round(speed) : "–"} km/t
           </span>
         </div>
       </div>
-      <div className="flex flex-1 flex-col justify-center rounded-[32px] border border-line bg-night-900 px-[clamp(24px,4vw,72px)]">
-        <DistanceBlock d={distances} huge />
-        <p className="mt-2 text-center text-2xl font-bold text-ink-soft">{t.driving.toGreen}</p>
+      <div className="flex flex-1 flex-col justify-center rounded-[28px] border border-rule bg-card px-[clamp(24px,4vw,72px)]">
+        <DistanceBlock d={distances} />
+        <p className="mt-2 text-center text-2xl font-bold text-ink-2">{t.driving.toGreen}</p>
       </div>
-      <SafetyCard safety={safety} />
+      <SafetyCard safety={safety} size="lg" />
     </main>
   );
 }

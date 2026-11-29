@@ -7,6 +7,7 @@ import { useT } from "@/lib/i18n/useT";
 import { useCartRuntime, useRuntime } from "@/lib/state/RuntimeProvider";
 import { Battery } from "./Battery";
 import { Clock } from "./Clock";
+import { CourseHero } from "./CourseHero";
 import { IconCheck, IconLock } from "./icons";
 import { Keypad } from "./Keypad";
 import { Logo } from "./Logo";
@@ -19,6 +20,7 @@ export function LockScreen() {
   const attempts = useRuntime((s) => s.attempts);
   const now = useRuntime((s) => s.now);
   const lockedNotice = useRuntime((s) => s.lockedNotice);
+  const courseName = useRuntime((s) => s.course.name);
   const [code, setCode] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -37,52 +39,51 @@ export function LockScreen() {
     });
   }, [code, busy, rt, t]);
 
-  const left = remainingAttempts(attempts);
-
   return (
-    <main className="grid h-full grid-cols-[1fr_minmax(380px,0.9fr)] gap-[clamp(24px,4vw,72px)] px-[clamp(24px,5vw,96px)] py-[clamp(20px,4vh,56px)]">
-      <section className="flex flex-col justify-between">
-        <Logo size="lg" />
-        <div className="animate-rise">
-          <Clock className="block text-[clamp(96px,13vw,176px)] leading-none tracking-tight" />
-          <p className="mt-6 flex items-center gap-4 text-[clamp(28px,3vw,40px)] font-bold">
-            <IconLock size={44} className="text-brand" />
-            {t.lock.title}
-          </p>
+    <main className="grid h-full grid-cols-[minmax(0,1fr)_minmax(420px,0.85fr)]">
+      <CourseHero className="px-[clamp(28px,4vw,72px)] py-[clamp(24px,4vh,48px)]">
+        <div className="flex items-center justify-between">
+          <Logo size="lg" />
+          <Battery />
+        </div>
+        <div className="mt-auto animate-rise">
+          <p className="text-2xl font-semibold text-on-dark-2">{courseName}</p>
+          <Clock className="block text-[clamp(96px,12vw,168px)] leading-[0.95] tracking-[-0.04em]" />
           {lockedNotice && (
-            <p className="mt-5 flex items-center gap-3 text-2xl font-bold text-go">
-              <IconCheck size={32} /> {t.rental.locked}
+            <p className="mt-5 inline-flex items-center gap-3 rounded-full bg-brand px-5 py-2 text-2xl font-bold text-forest-950">
+              <IconCheck size={30} /> {t.rental.locked}
             </p>
           )}
         </div>
-        <div className="flex items-center justify-between gap-6 text-ink-mute">
-          <span className="text-xl">{t.lock.help}</span>
-          <Battery />
-        </div>
-      </section>
+        <p className="mt-8 text-xl text-on-dark-2">{t.lock.help}</p>
+      </CourseHero>
 
-      <section className="flex flex-col justify-center gap-5">
-        <div className="flex justify-center gap-4" aria-live="polite">
+      <section className="flex flex-col justify-center gap-5 bg-paper px-[clamp(24px,3.5vw,56px)]">
+        <p className="flex items-center gap-3 text-[clamp(28px,2.6vw,36px)] font-extrabold leading-tight text-ink">
+          <IconLock size={38} className="shrink-0 text-forest-700" />
+          {t.lock.title}
+        </p>
+        <div className="flex gap-3" aria-live="polite">
           {Array.from({ length: CODE_LENGTH }, (_, i) => (
             <span
               key={i}
-              className={`grid size-[clamp(56px,8vh,76px)] place-items-center rounded-2xl border-2 text-5xl font-bold transition-colors ${
-                i < code.length ? "border-brand bg-brand-deep" : "border-line bg-night-850"
+              className={`grid h-[clamp(60px,9vh,80px)] flex-1 place-items-center rounded-2xl border-2 text-5xl font-bold transition-colors ${
+                i < code.length ? "border-forest-700 bg-forest-800 text-on-dark" : "border-rule bg-card"
               }`}
             >
               {i < code.length ? "•" : ""}
             </span>
           ))}
         </div>
-        <div className="min-h-[64px] text-center text-2xl font-bold" role="alert">
+        <div className="min-h-[60px] text-2xl font-bold" role="alert">
           {lockedOut ? (
             <span className="text-stop">{fmt(t.lock.lockedOut, { s: secondsLeft })}</span>
           ) : busy ? (
-            <span className="text-ink-soft">{t.lock.checking}</span>
+            <span className="text-ink-2">{t.lock.checking}</span>
           ) : error ? (
             <span className="text-stop">
               {error}
-              {attempts.failures > 0 && <span className="block text-xl text-wait">{fmt(t.lock.attemptsLeft, { n: left })}</span>}
+              {attempts.failures > 0 && <span className="block text-xl text-wait">{fmt(t.lock.attemptsLeft, { n: remainingAttempts(attempts) })}</span>}
             </span>
           ) : null}
         </div>

@@ -36,7 +36,8 @@ lib/i18n/nb.ts     ALLE UI-tekster. Ingen hardkodet tekst i komponenter. Bruk us
 components/cart/   UI-komponenter. components/demo/ er demopanelet.
 app/(cart)/        Skjermer: / (låst), /welcome, /staff, (round)/hole|score|pace|messages
 app/(demo)/demo-panel  Demopanel. Blokkert i produksjon av proxy.ts (404)
-config/courses/    Banedata (JSON, samme format som ekte baner)
+config/courses/    Banedata (JSON, samme format som ekte baner). nordvegen.json = standard (scorekort ekte, koordinater plassholder)
+public/courses/    Medier per bane (flyover-film, stillbilder)
 ```
 Regler:
 - **UI importerer aldri fra `lib/services/mock` eller `lib/services/real`**, bare `getServices()`, `useCartRuntime()` og `useRuntime()`.
@@ -61,13 +62,19 @@ Start = forlater tee 1 (geofence), ellers tee-tid fra bookingen. Kontrollpunkt =
 Ukjent avstand til gruppen foran regnes som ikke-kø (bevisst valg, så tempo fungerer uten kameradata; kan revurderes).
 
 ## Design
-«Midnatt»-tema (tokens i `app/globals.css` under `@theme`). Status = trafikklys: `go`/`wait`/`stop`.
-Avstandstall ≥ 64 px, brødtekst ≥ 20 px, ingen tynne fonter, ingen grå-på-grå. Berøringsflater ≥ 64–72 px.
-Kjøremodus (> 5 km/t, ut under 3 km/t): bare avstand og status, meldinger som banner uten krav om trykk.
-Bare lynvarsel blinker. Hullvisningen følger skissen: kart venstre (kamera som bilde-i-bilde på blindhull),
-statuskort «Vent med å slå / Bakerste N m» og liste over hvem som er foran til høyre.
+Følger designskissen fra eier (golfbil-skjerm med hull 8): mørk skoggrønn ramme (`forest-*`: toppstripe, fanelinje,
+nøkkeltall-fliser), lyst papirpanel (`paper`, `card`, `sand`) med mørk tekst (`ink*`), knallgrønn hovedknapp (`brand`).
+Status: `go` grønn = klar, `caution` gul = vær oppmerksom, `wait` oransje = «Vent med å slå», `stop` rød = lyn/tid ute.
+Tokens i `app/globals.css` under `@theme`. Font: Inter (via @fontsource, ingen nettverk ved bygg).
+Hullvisning: venstre = hullet ovenfra (flyfoto-illustrasjon i `SchematicHoleMap`, eller Mapbox-satellitt med token),
+høyre = statuskort, kamerarute + «hvem er foran», tre mørke fliser (midt-avstand m/ front·bak, tempo, tid), knapper
+Kamera / 3D (klubbens flyover-film) / Neste hull. Kjøremodus (> 5 km/t, ut under 3 km/t): front/midt/bak i store tall
++ status, meldinger som banner. Avstandstall ≥ 64 px (front/bak vises i full størrelse i kjøremodus), brødtekst ≥ 20 px,
+berøringsflater ≥ 64–72 px. Bare lynvarsel blinker.
 
 ## Kjente begrensninger / gjenstår
 Se `docs/ROADMAP.md`. Kort: Supabase (auth, bookinger, meldinger, realtime), admin-portal, SafeGolf-kamerafeed,
 ESP32 (Web Bluetooth eller via backend), GolfBox-innsending, Knox-kiosk, service worker/offline, sv/en-oversettelser.
-Mapbox-kartet er ikke testet med ekte token i fase 1. Fallback-tegningen er testet.
+Mapbox-kartet er ikke testet med ekte token. Fallback-tegningen er testet. Nordvegen-koordinatene er plassholdere,
+så Mapbox vil vise feil terreng til tee/green er målt inn. Ekte 3D-modeller (glTF/GLB) er ikke koblet til ennå:
+3D-knappen spiller klubbens dronefilm (`hole.media.flyoverVideo`).

@@ -11,7 +11,7 @@ import { useRuntime } from "@/lib/state/RuntimeProvider";
 export default function RoundLayout({ children }: { children: ReactNode }) {
   const driving = useRuntime((s) => s.driving);
   return (
-    <div className="relative flex h-full flex-col">
+    <div className="relative flex h-full flex-col bg-paper">
       <TopBar />
       {driving ? <DrivingView /> : <div className="flex min-h-0 flex-1 flex-col">{children}</div>}
       {!driving && <TabBar />}

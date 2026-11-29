@@ -1,0 +1,512 @@
+{
+  "id": "nordvegen",
+  "clubId": "nordvegen",
+  "name": "Nordvegen Golfklubb",
+  "center": {
+    "lat": 59.3722,
+    "lng": 5.2486
+  },
+  "placeholderGeometry": true,
+  "heroImage": "/courses/nordvegen/velkommen.jpg",
+  "clubhouse": {
+    "center": {
+      "lat": 59.3722,
+      "lng": 5.2486
+    },
+    "radiusMeters": 45
+  },
+  "firstTeeRadiusMeters": 30,
+  "holes": [
+    {
+      "number": 1,
+      "par": 4,
+      "hcpIndex": 13,
+      "lengthMeters": 300,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.372559,
+        "lng": 5.249658
+      },
+      "green": {
+        "front": {
+          "lat": 59.374974,
+          "lng": 5.251383
+        },
+        "middle": {
+          "lat": 59.375092,
+          "lng": 5.251467
+        },
+        "back": {
+          "lat": 59.37521,
+          "lng": 5.251552
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 2,
+      "par": 3,
+      "hcpIndex": 3,
+      "lengthMeters": 192,
+      "targetMinutes": 10,
+      "tee": {
+        "lat": 59.375294,
+        "lng": 5.252154
+      },
+      "green": {
+        "front": {
+          "lat": 59.376093,
+          "lng": 5.254872
+        },
+        "middle": {
+          "lat": 59.376156,
+          "lng": 5.255086
+        },
+        "back": {
+          "lat": 59.376219,
+          "lng": 5.2553
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 3,
+      "par": 4,
+      "hcpIndex": 5,
+      "lengthMeters": 341,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.376086,
+        "lng": 5.255868
+      },
+      "green": {
+        "front": {
+          "lat": 59.375576,
+          "lng": 5.261546
+        },
+        "middle": {
+          "lat": 59.375554,
+          "lng": 5.261789
+        },
+        "back": {
+          "lat": 59.375532,
+          "lng": 5.262032
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 4,
+      "par": 3,
+      "hcpIndex": 17,
+      "lengthMeters": 122,
+      "targetMinutes": 10,
+      "tee": {
+        "lat": 59.375244,
+        "lng": 5.262299
+      },
+      "green": {
+        "front": {
+          "lat": 59.374501,
+          "lng": 5.263523
+        },
+        "middle": {
+          "lat": 59.374405,
+          "lng": 5.263682
+        },
+        "back": {
+          "lat": 59.374309,
+          "lng": 5.263841
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 5,
+      "par": 4,
+      "hcpIndex": 9,
+      "lengthMeters": 259,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.374001,
+        "lng": 5.263682
+      },
+      "green": {
+        "front": {
+          "lat": 59.3718,
+          "lng": 5.263682
+        },
+        "middle": {
+          "lat": 59.371674,
+          "lng": 5.263682
+        },
+        "back": {
+          "lat": 59.371548,
+          "lng": 5.263682
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 6,
+      "par": 4,
+      "hcpIndex": 1,
+      "lengthMeters": 330,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.371364,
+        "lng": 5.263172
+      },
+      "green": {
+        "front": {
+          "lat": 59.36919,
+          "lng": 5.25959
+        },
+        "middle": {
+          "lat": 59.369093,
+          "lng": 5.259432
+        },
+        "back": {
+          "lat": 59.368997,
+          "lng": 5.259273
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 7,
+      "par": 4,
+      "hcpIndex": 11,
+      "lengthMeters": 296,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.369023,
+        "lng": 5.25865
+      },
+      "green": {
+        "front": {
+          "lat": 59.368583,
+          "lng": 5.253753
+        },
+        "middle": {
+          "lat": 59.368562,
+          "lng": 5.25351
+        },
+        "back": {
+          "lat": 59.36854,
+          "lng": 5.253267
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 8,
+      "par": 4,
+      "hcpIndex": 15,
+      "lengthMeters": 271,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.368764,
+        "lng": 5.252823
+      },
+      "green": {
+        "front": {
+          "lat": 59.369918,
+          "lng": 5.248899
+        },
+        "middle": {
+          "lat": 59.369981,
+          "lng": 5.248685
+        },
+        "back": {
+          "lat": 59.370044,
+          "lng": 5.248471
+        }
+      },
+      "blindSpot": true,
+      "cameraId": "cam-nordvegen-8",
+      "media": {
+        "flyoverVideo": "/courses/nordvegen/hull-8.mp4",
+        "poster": "/courses/nordvegen/hull-8-poster.jpg",
+        "cameraStill": "/courses/nordvegen/hull-8-kamera.jpg"
+      }
+    },
+    {
+      "number": 9,
+      "par": 3,
+      "hcpIndex": 7,
+      "lengthMeters": 122,
+      "targetMinutes": 10,
+      "tee": {
+        "lat": 59.370361,
+        "lng": 5.248413
+      },
+      "green": {
+        "front": {
+          "lat": 59.371272,
+          "lng": 5.247762
+        },
+        "middle": {
+          "lat": 59.371391,
+          "lng": 5.247678
+        },
+        "back": {
+          "lat": 59.371509,
+          "lng": 5.247593
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 10,
+      "par": 4,
+      "hcpIndex": 2,
+      "lengthMeters": 341,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.372559,
+        "lng": 5.247542
+      },
+      "green": {
+        "front": {
+          "lat": 59.37532,
+          "lng": 5.24557
+        },
+        "middle": {
+          "lat": 59.375438,
+          "lng": 5.245486
+        },
+        "back": {
+          "lat": 59.375556,
+          "lng": 5.245401
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 11,
+      "par": 4,
+      "hcpIndex": 12,
+      "lengthMeters": 301,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.37564,
+        "lng": 5.244798
+      },
+      "green": {
+        "front": {
+          "lat": 59.376929,
+          "lng": 5.240416
+        },
+        "middle": {
+          "lat": 59.376992,
+          "lng": 5.240202
+        },
+        "back": {
+          "lat": 59.377055,
+          "lng": 5.239988
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 12,
+      "par": 5,
+      "hcpIndex": 18,
+      "lengthMeters": 426,
+      "targetMinutes": 16,
+      "tee": {
+        "lat": 59.376922,
+        "lng": 5.239421
+      },
+      "green": {
+        "front": {
+          "lat": 59.376279,
+          "lng": 5.232266
+        },
+        "middle": {
+          "lat": 59.376257,
+          "lng": 5.232023
+        },
+        "back": {
+          "lat": 59.376235,
+          "lng": 5.23178
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 13,
+      "par": 4,
+      "hcpIndex": 4,
+      "lengthMeters": 327,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.375948,
+        "lng": 5.231513
+      },
+      "green": {
+        "front": {
+          "lat": 59.373794,
+          "lng": 5.227966
+        },
+        "middle": {
+          "lat": 59.373697,
+          "lng": 5.227807
+        },
+        "back": {
+          "lat": 59.373601,
+          "lng": 5.227648
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 14,
+      "par": 5,
+      "hcpIndex": 14,
+      "lengthMeters": 438,
+      "targetMinutes": 16,
+      "tee": {
+        "lat": 59.373293,
+        "lng": 5.227807
+      },
+      "green": {
+        "front": {
+          "lat": 59.369484,
+          "lng": 5.227807
+        },
+        "middle": {
+          "lat": 59.369358,
+          "lng": 5.227807
+        },
+        "back": {
+          "lat": 59.369233,
+          "lng": 5.227807
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 15,
+      "par": 4,
+      "hcpIndex": 8,
+      "lengthMeters": 333,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.369049,
+        "lng": 5.228317
+      },
+      "green": {
+        "front": {
+          "lat": 59.366854,
+          "lng": 5.231933
+        },
+        "middle": {
+          "lat": 59.366757,
+          "lng": 5.232091
+        },
+        "back": {
+          "lat": 59.366661,
+          "lng": 5.23225
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 16,
+      "par": 4,
+      "hcpIndex": 10,
+      "lengthMeters": 305,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.366687,
+        "lng": 5.232873
+      },
+      "green": {
+        "front": {
+          "lat": 59.366233,
+          "lng": 5.237926
+        },
+        "middle": {
+          "lat": 59.366211,
+          "lng": 5.238169
+        },
+        "back": {
+          "lat": 59.366189,
+          "lng": 5.238412
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 17,
+      "par": 4,
+      "hcpIndex": 16,
+      "lengthMeters": 239,
+      "targetMinutes": 13,
+      "tee": {
+        "lat": 59.366413,
+        "lng": 5.238856
+      },
+      "green": {
+        "front": {
+          "lat": 59.367424,
+          "lng": 5.242292
+        },
+        "middle": {
+          "lat": 59.367487,
+          "lng": 5.242506
+        },
+        "back": {
+          "lat": 59.36755,
+          "lng": 5.242719
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    },
+    {
+      "number": 18,
+      "par": 3,
+      "hcpIndex": 6,
+      "lengthMeters": 187,
+      "targetMinutes": 10,
+      "tee": {
+        "lat": 59.367867,
+        "lng": 5.242777
+      },
+      "green": {
+        "front": {
+          "lat": 59.369327,
+          "lng": 5.24382
+        },
+        "middle": {
+          "lat": 59.369445,
+          "lng": 5.243905
+        },
+        "back": {
+          "lat": 59.369563,
+          "lng": 5.243989
+        }
+      },
+      "blindSpot": false,
+      "cameraId": null
+    }
+  ]
+}

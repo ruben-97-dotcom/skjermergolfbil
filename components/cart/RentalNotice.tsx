@@ -23,28 +23,31 @@ export function RentalNotice() {
   const expired = notice === "expired";
   const title = expired ? t.rental.expired : fmt(t.rental.warning, { time: formatTime(validTo) });
   const sub = expired ? t.rental.expiredSub : t.rental.warningSub;
-  const box = expired ? "bg-stop-bg border-stop" : "bg-wait-bg border-wait";
-  const accent = expired ? "text-stop" : "text-wait";
+  const band = expired ? "bg-stop text-white" : "bg-wait text-white";
   const Icon = expired ? IconHome : IconClock;
 
   if (driving) {
     return (
-      <div className={`pointer-events-none absolute inset-x-4 bottom-4 z-30 flex items-center gap-4 rounded-2xl border-[3px] px-5 py-4 animate-rise ${box}`} role="status">
-        <Icon size={44} className={accent} />
+      <div className={`pointer-events-none absolute inset-x-4 bottom-4 z-30 flex items-center gap-4 rounded-2xl px-5 py-4 shadow-2xl animate-rise ${band}`} role="status">
+        <Icon size={44} />
         <p className="text-[30px] font-extrabold">{title}</p>
       </div>
     );
   }
 
   return (
-    <div className="absolute inset-0 z-40 grid place-items-center bg-night-950/75 p-8" role="alertdialog" aria-modal>
-      <div className={`w-full max-w-[820px] rounded-[32px] border-4 p-10 animate-rise ${box}`}>
-        <Icon size={72} className={accent} />
-        <p className="mt-4 text-[clamp(40px,4vw,56px)] font-extrabold leading-tight">{title}</p>
-        <p className="mt-3 text-[28px] font-semibold text-ink">{sub}</p>
-        <button type="button" onClick={() => rt.dismissRentalNotice()} className="mt-8 h-24 w-full rounded-2xl bg-ink text-[40px] font-extrabold text-night-950">
-          {t.common.ok}
-        </button>
+    <div className="absolute inset-0 z-40 grid place-items-center bg-forest-950/70 p-8" role="alertdialog" aria-modal>
+      <div className="w-full max-w-[820px] overflow-hidden rounded-[28px] bg-card shadow-2xl animate-rise">
+        <div className={`flex items-center gap-4 px-8 py-6 ${band}`}>
+          <Icon size={60} />
+          <p className="text-[clamp(36px,3.6vw,50px)] font-extrabold leading-tight">{title}</p>
+        </div>
+        <div className="p-8">
+          <p className="text-[28px] font-semibold text-ink">{sub}</p>
+          <button type="button" onClick={() => rt.dismissRentalNotice()} className="mt-8 h-24 w-full rounded-2xl bg-forest-900 text-[40px] font-extrabold text-on-dark">
+            {t.common.ok}
+          </button>
+        </div>
       </div>
     </div>
   );

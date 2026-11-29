@@ -11,8 +11,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   useWakeLock();
   useKioskGuards();
   return (
-    <div className="fixed inset-0 overflow-hidden bg-night-950" onPointerDown={unlockAudio}>
-      <RuntimeProvider fallback={<div className="grid h-full place-items-center text-ink-soft">SafeGolf</div>}>{children}</RuntimeProvider>
+    <div className="fixed inset-0 overflow-hidden bg-forest-950" onPointerDown={unlockAudio}>
+      <RuntimeProvider fallback={<div className="grid h-full place-items-center text-on-dark-2">SafeGolf</div>}>{children}</RuntimeProvider>
     </div>
   );
 }

@@ -10,8 +10,8 @@ export default function manifest(): MetadataRoute.Manifest {
     display: "fullscreen",
     display_override: ["fullscreen", "standalone"],
     orientation: "landscape",
-    background_color: "#040807",
-    theme_color: "#08110e",
+    background_color: "#0a2419",
+    theme_color: "#0a2419",
     lang: "nb",
     icons: [
       { src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },

@@ -6,24 +6,31 @@ import { useT } from "@/lib/i18n/useT";
 import { IconCamera } from "./icons";
 
 /**
- * Kamerarute for blindhull. TODO(fase 3): vis stillbilde/strøm fra SafeGolf-kameraet
- * (hole.cameraId) – f.eks. et signert JPEG-snapshot fra Supabase Storage hvert 2. sekund.
+ * Kamerarute for blindhull. Viser foreløpig klubbens stillbilde av hullet (hole.media.cameraStill).
+ * TODO(fase 3): bytt til bilde/strøm fra SafeGolf-kameraet (hole.cameraId), f.eks. signert snapshot hvert 2. sekund.
  */
-export function CameraTile({ hole, online }: { hole: Hole; online: boolean }) {
+export function CameraTile({ hole, online, large = false, onClick }: { hole: Hole; online: boolean; large?: boolean; onClick?: () => void }) {
   const t = useT();
+  const src = hole.media?.cameraStill ?? hole.media?.poster ?? null;
   return (
-    <div className="relative flex h-full min-h-[120px] flex-col justify-end overflow-hidden rounded-2xl border border-line bg-[linear-gradient(180deg,#1b3b2c_0%,#2b6b45_55%,#3d8a57_100%)]">
-      <div className="absolute inset-x-0 top-[38%] h-[2px] bg-ink/20" />
-      <div className="absolute inset-0 grid place-items-center text-ink/70">
-        <IconCamera size={44} />
-      </div>
+    <button type="button" onClick={onClick} disabled={!onClick} className="relative block h-full w-full overflow-hidden rounded-[18px] bg-forest-800 text-left">
+      {src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={src} alt="" className="absolute inset-0 h-full w-full object-cover" />
+      ) : (
+        <div className="absolute inset-0 grid place-items-center text-on-dark-2">
+          <IconCamera size={48} />
+        </div>
+      )}
       {online && (
-        <span className="absolute left-3 top-3 flex items-center gap-2 rounded-md bg-stop px-2 py-0.5 text-base font-extrabold uppercase text-ink">
-          <span className="size-2.5 rounded-full bg-ink animate-pulse-slow" />
+        <span className={`absolute left-3 top-3 flex items-center gap-1.5 rounded-md bg-stop px-2 py-0.5 font-extrabold uppercase text-white ${large ? "text-xl" : "text-sm"}`}>
+          <span className="size-2 rounded-full bg-white animate-pulse-slow" />
           {t.hole.live}
         </span>
       )}
-      <p className="relative bg-night-950/75 px-3 py-1.5 text-base font-bold">{fmt(t.hole.cameraTitle, { n: hole.number })}</p>
-    </div>
+      <p className={`absolute inset-x-0 bottom-0 bg-[linear-gradient(0deg,rgba(10,36,25,0.92),rgba(10,36,25,0))] px-3 pb-2 pt-6 font-semibold text-white ${large ? "text-2xl" : "text-base"}`}>
+        {fmt(t.hole.cameraTitle, { n: hole.number })}
+      </p>
+    </button>
   );
 }

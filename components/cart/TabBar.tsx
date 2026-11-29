@@ -17,7 +17,7 @@ export function TabBar() {
     { href: "/messages", label: t.tabs.messages, Icon: IconChat, badge: unread },
   ];
   return (
-    <nav className="grid h-[92px] shrink-0 grid-cols-4 gap-2 border-t border-line bg-night-900 px-3 py-2">
+    <nav className="grid h-[84px] shrink-0 grid-cols-4 gap-2 bg-forest-950 px-3 py-2.5">
       {tabs.map(({ href, label, Icon, badge }) => {
         const active = path === href;
         return (
@@ -25,14 +25,13 @@ export function TabBar() {
             key={href}
             href={href}
             replace
-            className={`relative flex items-center justify-center gap-3 rounded-2xl text-2xl font-extrabold transition-colors ${
-              active ? "bg-night-700 text-brand" : "text-ink-soft active:bg-night-800"
+            className={`relative flex items-center justify-center gap-3 rounded-2xl text-[22px] font-bold transition-colors ${
+              active ? "bg-forest-800 text-brand" : "text-on-dark-2 active:bg-forest-900"
             }`}
           >
-            <Icon size={34} />
+            <Icon size={30} />
             {label}
-            {!!badge && <span className="absolute right-[18%] top-2 grid min-w-8 place-items-center rounded-full bg-stop px-2 text-lg font-extrabold text-ink">{badge}</span>}
-            {active && <span className="absolute inset-x-10 bottom-0 h-1 rounded-full bg-brand" />}
+            {!!badge && <span className="absolute right-[16%] top-1.5 grid min-w-8 place-items-center rounded-full bg-stop px-2 text-lg font-extrabold text-white">{badge}</span>}
           </Link>
         );
       })}

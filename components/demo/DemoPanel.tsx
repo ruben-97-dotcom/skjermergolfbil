@@ -29,18 +29,18 @@ export function DemoPanel() {
   const now = useRuntime((s) => s.now);
   const holes = useRuntime((s) => s.course.holes.length);
 
-  const btn = "h-16 rounded-2xl px-5 text-2xl font-bold border border-line bg-night-800 active:bg-night-700 disabled:opacity-40";
-  const on = "!bg-brand !text-night-950 !border-brand";
+  const btn = "h-16 rounded-2xl px-5 text-2xl font-bold border border-rule bg-paper active:bg-sand disabled:opacity-40";
+  const on = "!bg-brand !text-forest-950 !border-brand";
 
   return (
-    <main className="h-full overflow-y-auto px-8 py-6">
+    <main className="h-full overflow-y-auto bg-paper px-8 py-6 text-ink">
       <header className="mb-6 flex items-center gap-6">
         <button type="button" onClick={() => router.back()} className={`${btn} flex items-center gap-2`}>
           <IconArrowLeft size={30} /> {t.demo.back}
         </button>
         <div>
           <h1 className="text-4xl font-extrabold">{t.demo.title}</h1>
-          <p className="text-xl text-wait">{t.demo.subtitle}</p>
+          <p className="text-xl font-semibold text-wait">{t.demo.subtitle}</p>
         </div>
         <div className="ml-auto text-right text-xl font-bold tabular">
           <p>{t.demo.status}: {phase} · hull {hole} · {speed != null ? Math.round(speed) : "–"} km/t · {formatTime(now)}</p>
@@ -63,7 +63,7 @@ export function DemoPanel() {
               ))}
             </div>
           ) : (
-            <p className="text-xl text-ink-soft">GPS-modus (NEXT_PUBLIC_LOCATION_SOURCE=gps)</p>
+            <p className="text-xl text-ink-2">GPS-modus (NEXT_PUBLIC_LOCATION_SOURCE=gps)</p>
           )}
         </Card>
 
@@ -78,11 +78,11 @@ export function DemoPanel() {
         <Card title={t.demo.jumpToHole} wide>
           <div className="grid grid-cols-[repeat(19,minmax(0,1fr))] gap-2">
             {Array.from({ length: holes }, (_, i) => i + 1).map((n) => (
-              <button key={n} type="button" disabled={!sim} className={`h-16 rounded-xl border border-line text-2xl font-extrabold ${n === hole ? "bg-brand text-night-950" : "bg-night-800"}`} onClick={() => rt.demo.jumpToHole(n)}>
+              <button key={n} type="button" disabled={!sim} className={`h-16 rounded-xl border border-rule text-2xl font-extrabold ${n === hole ? "bg-forest-900 text-on-dark" : "bg-paper"}`} onClick={() => rt.demo.jumpToHole(n)}>
                 {n}
               </button>
             ))}
-            <button type="button" disabled={!sim} className="grid h-16 place-items-center rounded-xl border border-line bg-night-800" onClick={() => rt.demo.jumpToClubhouse()} aria-label={t.demo.toClubhouse}>
+            <button type="button" disabled={!sim} className="grid h-16 place-items-center rounded-xl border border-rule bg-paper" onClick={() => rt.demo.jumpToClubhouse()} aria-label={t.demo.toClubhouse}>
               <IconHome size={30} />
             </button>
           </div>
@@ -107,7 +107,7 @@ export function DemoPanel() {
         </Card>
 
         <Card title={`${t.demo.battery}: ${battery ?? "–"}%`}>
-          <input type="range" min={0} max={100} step={1} value={battery ?? 0} onChange={(e) => rt.demo.setBattery(Number(e.target.value))} className="h-12 w-full accent-[#3ddc84]" />
+          <input type="range" min={0} max={100} step={1} value={battery ?? 0} onChange={(e) => rt.demo.setBattery(Number(e.target.value))} className="h-12 w-full accent-[#1c5640]" />
         </Card>
 
         <Card title={`${t.demo.rental}${session ? ` (${formatTime(session.validTo)})` : ""}`}>
@@ -127,8 +127,8 @@ export function DemoPanel() {
 
 function Card({ title, children, wide }: { title: string; children: ReactNode; wide?: boolean }) {
   return (
-    <section className={`rounded-3xl border border-line bg-night-900 p-5 ${wide ? "col-span-2" : ""}`}>
-      <h2 className="mb-4 text-2xl font-extrabold text-ink-soft">{title}</h2>
+    <section className={`rounded-[22px] border border-rule bg-card p-5 ${wide ? "col-span-2" : ""}`}>
+      <h2 className="mb-4 text-2xl font-extrabold text-ink-2">{title}</h2>
       {children}
     </section>
   );

@@ -15,10 +15,10 @@ import { IconBolt, IconClock, IconInfo } from "./icons";
 
 const RANK = { critical: 0, high: 1, normal: 2, low: 3 } as const;
 
-export const MESSAGE_STYLE: Record<ClubMessage["type"], { box: string; accent: string; Icon: typeof IconInfo }> = {
-  weather: { box: "bg-stop-bg border-stop", accent: "text-stop", Icon: IconBolt },
-  pace: { box: "bg-wait-bg border-wait", accent: "text-wait", Icon: IconClock },
-  info: { box: "bg-night-800 border-brand", accent: "text-brand", Icon: IconInfo },
+export const MESSAGE_STYLE: Record<ClubMessage["type"], { band: string; accent: string; border: string; Icon: typeof IconInfo }> = {
+  weather: { band: "bg-stop text-white", accent: "text-stop", border: "border-stop", Icon: IconBolt },
+  pace: { band: "bg-wait text-white", accent: "text-wait", border: "border-wait", Icon: IconClock },
+  info: { band: "bg-forest-800 text-on-dark", accent: "text-forest-700", border: "border-forest-700", Icon: IconInfo },
 };
 
 export function usePendingMessages() {
@@ -54,33 +54,35 @@ export function MessageOverlay() {
 
   if (driving) {
     return (
-      <div className={`pointer-events-none absolute inset-x-4 top-4 z-40 flex items-center gap-4 rounded-2xl border-[3px] px-5 py-4 shadow-2xl animate-rise ${st.box}`} role="alert">
-        <st.Icon size={44} className={`${st.accent} ${flash ? "animate-flash" : ""}`} />
+      <div className={`pointer-events-none absolute inset-x-4 top-4 z-40 flex items-center gap-4 rounded-2xl px-5 py-4 shadow-2xl animate-rise ${st.band}`} role="alert">
+        <st.Icon size={44} className={flash ? "animate-flash" : ""} />
         <p className="text-[30px] font-extrabold leading-tight">{top.text}</p>
       </div>
     );
   }
 
   return (
-    <div className="absolute inset-0 z-50 grid place-items-center bg-night-950/80 p-8 backdrop-blur-sm" role="alertdialog" aria-modal>
-      <div className={`w-full max-w-[860px] rounded-[32px] border-4 p-10 shadow-2xl animate-rise ${st.box} ${flash ? "ring-8 ring-stop/40" : ""}`}>
-        <div className="flex items-center gap-4">
-          <st.Icon size={64} className={`${st.accent} ${flash ? "animate-flash" : ""}`} />
+    <div className="absolute inset-0 z-50 grid place-items-center bg-forest-950/75 p-8 backdrop-blur-sm" role="alertdialog" aria-modal>
+      <div className={`w-full max-w-[860px] overflow-hidden rounded-[28px] bg-card shadow-2xl animate-rise ${flash ? "ring-8 ring-stop/50" : ""}`}>
+        <div className={`flex items-center gap-4 px-8 py-5 ${st.band}`}>
+          <st.Icon size={52} className={flash ? "animate-flash" : ""} />
           <div>
-            <p className={`text-3xl font-extrabold uppercase tracking-wide ${st.accent}`}>{t.messages.type[top.type]}</p>
-            <p className="text-xl font-semibold text-ink-soft">
+            <p className="text-3xl font-extrabold uppercase tracking-wide">{t.messages.type[top.type]}</p>
+            <p className="text-xl font-semibold opacity-90">
               {top.source === "system" ? t.messages.fromSystem : t.messages.fromClub} · {formatTime(top.createdAt)}
             </p>
           </div>
         </div>
-        <p className="mt-6 text-[clamp(32px,3.2vw,48px)] font-extrabold leading-tight">{top.text}</p>
-        <button
-          type="button"
-          onClick={() => rt.acknowledgeMessage(top.id)}
-          className="mt-8 h-24 w-full rounded-2xl bg-ink text-[40px] font-extrabold text-night-950 active:scale-[0.99]"
-        >
-          {t.common.ok}
-        </button>
+        <div className="p-8">
+          <p className="text-[clamp(32px,3.2vw,46px)] font-extrabold leading-tight text-ink">{top.text}</p>
+          <button
+            type="button"
+            onClick={() => rt.acknowledgeMessage(top.id)}
+            className="mt-8 h-24 w-full rounded-2xl bg-forest-900 text-[40px] font-extrabold text-on-dark active:bg-forest-800"
+          >
+            {t.common.ok}
+          </button>
+        </div>
       </div>
     </div>
   );
