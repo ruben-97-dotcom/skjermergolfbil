@@ -1,13 +1,13 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useState, type ReactNode } from "react";
-import { CameraWidget } from "@/components/cart/CameraWidget";
+import { useMemo, useState, type ReactNode } from "react";
 import { Dock } from "@/components/cart/Dock";
 import { DrivingView } from "@/components/cart/DrivingView";
 import { MediaOverlay } from "@/components/cart/MediaOverlay";
 import { MessageOverlay } from "@/components/cart/MessageOverlay";
 import { RentalNotice } from "@/components/cart/RentalNotice";
+import { RoundUiContext } from "@/components/cart/RoundUi";
 import { Scaled } from "@/components/cart/Scaled";
 import { Stage } from "@/components/cart/Stage";
 import { TopStatus } from "@/components/cart/TopStatus";
@@ -38,6 +38,7 @@ export default function RoundLayout({ children }: { children: ReactNode }) {
   const fixedHole = useRuntime((s) => s.fixedHole);
   const [open3d, setOpen3d] = useState(false);
   const [camera, setCamera] = useState(false);
+  const roundUi = useMemo(() => ({ openCamera: () => setCamera(true) }), []);
 
   const onHolePage = path === "/hole";
   const HOLE_PANEL = 480;
@@ -69,12 +70,11 @@ export default function RoundLayout({ children }: { children: ReactNode }) {
         ) : (
           <>
             <TopStatus />
-            {hasCamera && onHolePage && !driving && <CameraWidget hole={hole} online={cameraOnline} onOpen={() => setCamera(true)} top={TOP} />}
             <aside
               className={`glass pointer-events-auto absolute flex flex-col overflow-hidden rounded-[28px] transition-[width] duration-300 ${onHolePage && !driving ? "" : "h-full"}`}
               style={{ right: EDGE, top: TOP, width: panelW, maxHeight: canvas.height - TOP - (driving ? EDGE : BOTTOM) }}
             >
-              {driving ? <DrivingView /> : children}
+              <RoundUiContext.Provider value={roundUi}>{driving ? <DrivingView /> : children}</RoundUiContext.Provider>
             </aside>
             {!driving && (
               <Dock

@@ -1,21 +1,25 @@
 "use client";
 
+import { CameraTile } from "@/components/cart/CameraTile";
 import { DistanceBlock } from "@/components/cart/DistanceBlock";
 import { EntityList } from "@/components/cart/EntityList";
 import { PaceChip } from "@/components/cart/PaceChip";
+import { useRoundUi } from "@/components/cart/RoundUi";
 import { SafetyCard } from "@/components/cart/SafetyCard";
 import { useHoleData, useRoundElapsed } from "@/components/cart/useHoleData";
 import { fmt, formatDuration } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
 import { useRuntime } from "@/lib/state/RuntimeProvider";
 
-/** Infopanelet for hullet: SafeGolf-svaret, hvem som er på hullet, avstand til green og tempo. Kartet ligger bak. */
+/** Infopanelet for hullet: SafeGolf-svaret, kameraet, hvem som er på hullet, avstand til green og tempo. Kartet ligger bak. */
 export default function HolePage() {
   const t = useT();
   const { hole, distances } = useHoleData();
   const safety = useRuntime((s) => s.safety);
   const pace = useRuntime((s) => s.pace);
+  const cameraOnline = useRuntime((s) => s.courseStatus?.cameraOnline ?? false);
   const elapsed = useRoundElapsed();
+  const { openCamera } = useRoundUi();
   const tee = hole.model3d?.tees[0];
   return (
     <div className="flex min-h-0 flex-col gap-3 p-5">
@@ -31,7 +35,16 @@ export default function HolePage() {
       </div>
 
       <SafetyCard safety={safety} />
-      <EntityList safety={safety} />
+
+      {/* Kameraet og hvem som er på hullet, side om side */}
+      {hole.cameraId ? (
+        <div className="grid h-[112px] grid-cols-[188px_minmax(0,1fr)] gap-3.5">
+          <CameraTile hole={hole} online={cameraOnline} onClick={openCamera} />
+          <EntityList safety={safety} />
+        </div>
+      ) : (
+        <EntityList safety={safety} />
+      )}
 
       <div className="rounded-[22px] bg-mist px-5 pb-2.5 pt-3.5">
         <DistanceBlock d={distances} />

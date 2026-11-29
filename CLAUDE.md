@@ -68,13 +68,14 @@ Ukjent avstand til gruppen foran regnes som ikke-kø (bevisst valg, så tempo fu
 - **Designlerret 1280 × 800:** alt UI ligger i `<Scaled>` (`components/cart/Scaled.tsx`, `lib/hooks/useCanvas.ts`)
   og skaleres til skjermen. Bruk designpiksler inni – ikke vw/vh. Kartet (`Stage`) ligger utenfor og får mål i
   skjermpiksler. Med `passThrough` må barn som skal ta imot trykk ha `pointer-events-auto`.
-- Hullpanelet er så høyt som innholdet: hull, statuskort, hvem som er på hullet, front/midt/bak, tempo og tid.
+- Hullpanelet er så høyt som innholdet: hull, statuskort, kameraruten med listen over hvem som er på hullet
+  ved siden av, front/midt/bak, tempo og tid. Kameraet åpnes i full størrelse via `useRoundUi().openCamera()`.
 - Merkevare fra SafeGolf-nettsiden (repo staalestokkeland1997-web/golfview): `forest` #0E3B2C, `brand` #17955A,
   `brand-bright` #3CCB7F, Sora (`display`) + Inter Tight i `public/fonts/`, logo i `public/brand/`.
   Lyse flater, mørk tekst; farge betyr status: `go` klart, `caution` vær oppmerksom, `wait` (oransje)
   «Vent med å slå», `stop` lyn/tid ute.
 - Statuskortet følger SafeGolf-appen: «Vent med å slå · 4 spillere innenfor 250 m · Bakerste X m ·
-  Eller slå så ballen stopper før X m». «Se kameraet»-kort i hjørnet av kartet som i appen.
+  Eller slå så ballen stopper før X m».
 - Kjøremodus (> 5 km/t, ut under 3 km/t): bredere panel med front/midt/bak i store tall + status, ingen dokk.
 
 ## Tee-demo (standard i demoen)
