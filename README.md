@@ -45,6 +45,10 @@ Etter ca. 40 sekunder kommer en **melding fra klubben**. Begge er popuper midt p
 skjermen som bare kan lukkes med krysset. **Avslutt runden** står oppe til høyre; bilen låses først når den står
 parkert ved klubbhuset.
 
+**Kartet** styres med fingrene. Trykk på et punkt for å måle avstanden dit (og videre til flagget); merket kan
+dras. Knappene til venstre viser **Flyover** (flyvning over hullet i 3D-modellen) og **Green** ovenfra med
+**pinneplasseringen** (meter inn fra front og fra sidekanten). Dagens pinne i demoen er et eksempel.
+
 **Demopanelet** åpnes ved å holde fingeren på SafeGolf-logoen i 1,5 sekunder, eller på `/demo-panel`.
 Der velger du hvem som er ute på hullet (folk i fairway, på green, fritt eller automatisk veksling), setter ut
 greenkeeper/turgåer, sender meldinger (info, tempo, lyn), simulerer «7 min bak», endrer batterinivået, lar leietiden

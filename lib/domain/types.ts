@@ -32,7 +32,11 @@ export interface Hole {
   /** Måltid for hullet i minutter (inkl. kjøring til neste tee). */
   targetMinutes: number;
   tee: LatLng;
-  green: { front: LatLng; middle: LatLng; back: LatLng };
+  /**
+   * `middle` er det innmålte flagget hullet er målt opp mot. `outline` er greenkanten (rundt hele),
+   * og brukes til å si hvor på green dagens pinne står. Dagens pinne kommer fra `CourseStatus.pins`.
+   */
+  green: { front: LatLng; middle: LatLng; back: LatLng; outline?: LatLng[] };
   /** Hullet har blindsone som overvåkes av SafeGolf-kamera. */
   blindSpot: boolean;
   cameraId: string | null;
@@ -187,6 +191,11 @@ export interface CourseStatus {
   groupAhead: CourseEntity | null;
   entities: CourseEntity[];
   cameraOnline: boolean;
+  /**
+   * Dagens pinneplassering per hullnummer, satt av greenkeeperen. Mangler den for et hull, regnes
+   * pinnen som å stå i `hole.green.middle`.
+   */
+  pins?: Record<number, LatLng>;
   updatedAt: EpochMs;
 }
 

@@ -7,8 +7,12 @@
  *  - `fairview:spillere`: spillere, «deg», den bakerste, ansatte/turgåere og avstanden
  *  - `fairview:utsnitt`: hva som skal vises – fra der bilen står til litt forbi green
  *  - `fairview:innfelt`: hvor mye topplinjen og dokken dekker
- *  - `fairview:modus` = oversikt: rammer inn hullet på nytt («Sentrer»)
- * Modellen melder `fairview:bilde` når brukeren selv har flyttet kameraet.
+ *  - `fairview:visning`: oversikt (glir tilbake – «Sentrer»), fly (flyover) eller green (rett ovenfra)
+ *  - `fairview:pinne`: dagens pinne, og `fairview:maalestokk`: appens avstand tee → flagg
+ *  - `fairview:maaling` { fjern }: fjerner målingen
+ * Modellen melder `fairview:bilde` når brukeren selv har flyttet kameraet, `fairview:maaling` når
+ * brukeren trykker på et punkt (avstand herfra og videre til pinnen), og `fairview:visning` når
+ * flyvningen er ferdig eller avbrutt.
  * Alle posisjoner regnes om til hullets egne meter (langs/side) – se lib/domain/holeFrame.ts.
  * Modellfila må være tilpasset med scripts/patch-hole-model.mjs.
  */
@@ -19,6 +23,7 @@ import { toHoleFrame, type HolePoint } from "@/lib/domain/holeFrame";
 import { SAFETY_DEFAULTS, type SafetyAssessment } from "@/lib/domain/safety";
 import type { CourseEntity, Hole, LatLng } from "@/lib/domain/types";
 import { useT } from "@/lib/i18n/useT";
+import type { MapMeasurement, MapViewRequest } from "./mapTypes";
 
 const REACH_M = SAFETY_DEFAULTS.maxReachMeters;
 const r1 = (n: number) => Math.round(n * 10) / 10;
@@ -43,18 +48,33 @@ export function Hole3D({
   entities,
   safety,
   insets,
-  recenter,
+  pin,
+  viewRequest,
+  freeWidth,
+  clearMeasure,
   onUserMoved,
+  onMeasure,
+  onFlyoverEnd,
 }: {
   hole: Hole;
   cart: LatLng | null;
   entities: CourseEntity[];
   safety: SafetyAssessment;
   insets: { top: number; bottom: number };
-  /** Økes for å ramme inn hullet på nytt («Sentrer»). */
-  recenter: number;
+  /** Dagens pinne (null = det innmålte flagget). */
+  pin: LatLng | null;
+  /** Visningen som ønskes. Sendes til modellen hver gang `seq` øker. */
+  viewRequest: MapViewRequest;
+  /** Andelen av kartets bredde som er fri for paneler (0–1) – green rammes inn i den. */
+  freeWidth: number;
+  /** Økes for å fjerne målingen. */
+  clearMeasure: number;
   /** Kalles når brukeren selv har flyttet kameraet. */
   onUserMoved: () => void;
+  /** Brukeren har trykket på et punkt i kartet (null = målingen er fjernet). */
+  onMeasure: (m: MapMeasurement | null) => void;
+  /** Flyvningen over hullet er over. `aborted` = brukeren tok tak i kameraet underveis. */
+  onFlyoverEnd: (aborted: boolean) => void;
 }) {
   const t = useT();
   const ref = useRef<HTMLIFrameElement>(null);
@@ -139,33 +159,54 @@ export function Hole3D({
 
   const srcDoc = useMemo(() => embeddedDocument(model.url), [model.url]);
 
+  // Dagens pinne i hullets meter. Uten egen pinne står den i det innmålte flagget.
+  const pinMsg = useMemo(() => {
+    const p = pin ? frame(pin) : { langs: length, side: 0 };
+    return { type: "fairview:pinne", langs: r1(p.langs), side: r1(p.side) };
+  }, [pin, frame, length]);
+  // Appens avstand tee → flagg, så modellens tall (målingen) blir de samme som appens.
+  const scaleMsg = useMemo(() => ({ type: "fairview:maalestokk", lengde: length }), [length]);
+
   useEffect(() => post(state), [post, state]);
   useEffect(() => post(view), [post, view]);
   useEffect(() => post({ type: "fairview:innfelt", topp: insets.top, bunn: insets.bottom }), [post, insets.top, insets.bottom]);
-  // «Sentrer»: modellen rammer inn hullet på nytt når den får modus = oversikt.
-  // Sendes en gang til like etter: da har etterslepet fra siste dreiing lagt seg, og bildet står helt rett.
   useEffect(() => {
-    if (recenter === 0) return;
-    const again = () => post({ type: "fairview:modus", modus: "oversikt" });
-    again();
-    const timer = setTimeout(again, 400);
-    return () => clearTimeout(timer);
-  }, [post, recenter]);
+    post(scaleMsg);
+    post(pinMsg);
+  }, [post, scaleMsg, pinMsg]);
+  // Visningen: oversikt (glir tilbake og rammer inn hullet – «Sentrer»), flyover eller green ovenfra.
+  useEffect(() => {
+    if (viewRequest.seq === 0) return;
+    post({ type: "fairview:visning", visning: viewRequest.view === "flyover" ? "fly" : viewRequest.view === "green" ? "green" : "oversikt", fri: freeWidth });
+    // Bare når det bes om en visning – ikke når bredden endrer seg.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [post, viewRequest]);
+  useEffect(() => {
+    if (clearMeasure > 0) post({ type: "fairview:maaling", fjern: true });
+  }, [post, clearMeasure]);
 
-  // Modellen sier fra når brukeren har tatt tak i kameraet.
+  // Meldinger fra modellen: brukeren har flyttet kameraet, målt til et punkt, eller flyvningen er over.
   useEffect(() => {
     const onMessage = (e: MessageEvent) => {
       if (e.source !== ref.current?.contentWindow) return;
-      if ((e.data as { type?: string } | null)?.type === "fairview:bilde") onUserMoved();
+      const d = e.data as { type?: string; punkt?: unknown; herfra?: unknown; tilFlagg?: unknown; hoyde?: unknown; visning?: unknown; ferdig?: unknown; avbrutt?: unknown } | null;
+      if (!d) return;
+      if (d.type === "fairview:bilde") onUserMoved();
+      else if (d.type === "fairview:maaling") {
+        const ok = d.punkt && typeof d.herfra === "number" && typeof d.tilFlagg === "number" && isFinite(d.herfra) && isFinite(d.tilFlagg);
+        onMeasure(ok ? { fromHere: d.herfra as number, toPin: d.tilFlagg as number, heightDiff: typeof d.hoyde === "number" && isFinite(d.hoyde) ? d.hoyde : 0 } : null);
+      } else if (d.type === "fairview:visning" && d.visning === "fly" && (d.ferdig || d.avbrutt)) onFlyoverEnd(!!d.avbrutt);
     };
     window.addEventListener("message", onMessage);
     return () => window.removeEventListener("message", onMessage);
-  }, [onUserMoved]);
+  }, [onUserMoved, onMeasure, onFlyoverEnd]);
 
   const onLoad = () => {
     post(view);
     post({ type: "fairview:innfelt", topp: insets.top, bunn: insets.bottom });
     post({ type: "fairview:modus", modus: "oversikt" });
+    post(scaleMsg);
+    post(pinMsg);
     post(state);
   };
 

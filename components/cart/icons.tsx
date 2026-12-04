@@ -114,3 +114,6 @@ export const IconContactless = ({ size, ...p }: P) => (
 export const IconPhone = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" /><path d="M10.5 18.5h3" /></svg>
 );
+export const IconFly = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3z" /><path d="m10 13 4.5-4.5" /></svg>
+);

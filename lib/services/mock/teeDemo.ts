@@ -26,6 +26,8 @@ const GREEN: { part: number; side: number }[] = [
   { part: 1.0, side: -2 },
   { part: 1.012, side: 3 },
 ];
+/** DEMODATA: dagens pinne – meter forbi det innmålte flagget og til høyre (bak til høyre på green på hull 8). */
+const PIN_TODAY = { langs: 6, side: 4.5 };
 const STAFF = { greenkeeper: { part: 0.6, side: -11 }, walker: { part: 0.93, side: 30 } };
 
 /** Bilen står stille – på tee (eller ved klubbhuset, for å vise innlevering og låsing). */
@@ -68,8 +70,14 @@ export class TeeDemoCourseStatus implements CourseStatusService {
   hazards = { walker: false, greenkeeper: false };
   private listeners = new Set<(s: CourseStatus) => void>();
   private timer: ReturnType<typeof setInterval> | null = null;
+  /** Samme objekt hver gang, så skjermen ikke tegner på nytt hvert sekund. */
+  private pins: Record<number, LatLng>;
 
-  constructor(private course: Course, private hole: number, private clock: Clock) {}
+  constructor(private course: Course, private hole: number, private clock: Clock) {
+    const h = getHole(course, hole);
+    const flag = h.green.middle;
+    this.pins = { [hole]: fromHoleFrame(h.tee, flag, { langs: distanceMeters(h.tee, flag) + PIN_TODAY.langs, side: PIN_TODAY.side }) };
+  }
 
   subscribe(cb: (s: CourseStatus) => void): Unsubscribe {
     this.listeners.add(cb);
@@ -130,6 +138,6 @@ export class TeeDemoCourseStatus implements CourseStatusService {
       const s = STAFF.walker;
       entities.push({ id: "walker", kind: "walker", position: lerp(at({ langs: s.part * length, side: s.side }), at({ langs: s.part * length, side: s.side - 6 }), (Math.sin(t / 11) + 1) / 2), holeNumber: h.number, inBlindSpot: false });
     }
-    return { groupAhead, entities, cameraOnline: true, updatedAt: now };
+    return { groupAhead, entities, cameraOnline: true, pins: this.pins, updatedAt: now };
   }
 }

@@ -7,7 +7,7 @@
  *
  * Oppdatere en 3D-modell eller andre lagrede filer: øk VERSION, så hentes alt på nytt neste gang.
  */
-const VERSION = "v1";
+const VERSION = "v2";
 const STATIC = `safegolf-static-${VERSION}`;
 const PAGES = `safegolf-pages-${VERSION}`;
 

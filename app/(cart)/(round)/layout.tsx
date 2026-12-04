@@ -1,11 +1,11 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useCallback, useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState, type ReactNode } from "react";
 import { Dock } from "@/components/cart/Dock";
 import { DrivingView } from "@/components/cart/DrivingView";
 import { EndRoundDialog, RoundEndedNotice } from "@/components/cart/EndRound";
-import { IconTarget } from "@/components/cart/icons";
+import { MAP_CONTROLS_WIDTH, MapControls } from "@/components/cart/MapControls";
 import { MediaOverlay } from "@/components/cart/MediaOverlay";
 import { MessageOverlay } from "@/components/cart/MessageOverlay";
 import { OfferOverlay } from "@/components/cart/OfferOverlay";
@@ -16,8 +16,8 @@ import { Scaled } from "@/components/cart/Scaled";
 import { Stage } from "@/components/cart/Stage";
 import { TopStatus } from "@/components/cart/TopStatus";
 import { useHoleData } from "@/components/cart/useHoleData";
+import { useMapControls } from "@/components/cart/useMapControls";
 import { useCanvas } from "@/lib/hooks/useCanvas";
-import { useT } from "@/lib/i18n/useT";
 import { useCartRuntime, useRuntime } from "@/lib/state/RuntimeProvider";
 
 /** Mål i designpiksler (lerret 1280 × 800). */
@@ -32,7 +32,6 @@ const MAP_TOP = 20;
  * infopanelet til høyre og dokken flyter oppå som glass. Hver fane vises i panelet.
  */
 export default function RoundLayout({ children }: { children: ReactNode }) {
-  const t = useT();
   const rt = useCartRuntime();
   const path = usePathname();
   const canvas = useCanvas();
@@ -45,10 +44,10 @@ export default function RoundLayout({ children }: { children: ReactNode }) {
   const ended = useRuntime((s) => s.round.finishedAt != null);
   const [camera, setCamera] = useState(false);
   const [endConfirm, setEndConfirm] = useState(false);
-  // Kartet: har brukeren flyttet bildet, vises «Sentrer». Et trykk rammer inn hullet på nytt.
-  const [mapMoved, setMapMoved] = useState(false);
-  const [recenter, setRecenter] = useState(0);
-  const onUserMoved = useCallback(() => setMapMoved(true), []);
+  // Dagens pinne (fra klubben). Uten den står pinnen i det innmålte flagget.
+  const pin = useRuntime((s) => s.courseStatus?.pins?.[s.round.currentHole] ?? null);
+  // Kartet: visning (oversikt, flyover, green ovenfra), «Sentrer» og måling til et punkt.
+  const map = useMapControls(hole.number, driving);
   const roundUi = useMemo(() => ({ openCamera: () => setCamera(true) }), []);
 
   const onHolePage = path === "/hole";
@@ -57,6 +56,10 @@ export default function RoundLayout({ children }: { children: ReactNode }) {
   // Kartet rammes alltid inn etter hullpanelet, så det står i ro når en bredere fane åpnes.
   const mapCover = driving ? 620 : HOLE_PANEL;
   const hasCamera = !!hole.cameraId;
+  // Hvor mye av kartets bredde som er fri mellom kartknappene og panelet (kartet er utvidet mot venstre
+  // med like mye som panelet dekker, så hullet står midt i den frie delen).
+  const covered = mapCover + EDGE;
+  const freeWidth = Math.max(0.1, (canvas.width - covered - 2 * (MAP_CONTROLS_WIDTH + EDGE)) / (canvas.width + covered));
 
   return (
     <div className="relative h-full overflow-hidden">
@@ -68,25 +71,30 @@ export default function RoundLayout({ children }: { children: ReactNode }) {
         safety={safety}
         coverRight={(mapCover + EDGE) * canvas.scale}
         insets={{ top: MAP_TOP * canvas.scale, bottom: (driving ? EDGE : BOTTOM) * canvas.scale }}
-        recenter={recenter}
-        onUserMoved={onUserMoved}
+        pin={pin}
+        viewRequest={map.request}
+        freeWidth={freeWidth}
+        clearMeasure={map.clearSeq}
+        onUserMoved={map.onUserMoved}
+        onMeasure={map.onMeasure}
+        onFlyoverEnd={map.onFlyoverEnd}
       />
 
       <Scaled passThrough>
         <TopStatus onEndRound={driving || ended ? undefined : () => setEndConfirm(true)} />
-        {mapMoved && !!hole.model3d && onHolePage && (
-          <button
-            type="button"
-            onClick={() => {
-              setRecenter((n) => n + 1);
-              setMapMoved(false);
-            }}
-            className="glass pointer-events-auto absolute left-4 z-10 flex h-12 items-center gap-2 rounded-full px-5 text-lg font-semibold text-ink active:bg-mist"
-            style={{ top: 68 }}
-          >
-            <IconTarget size={22} />
-            {t.hole.recenter}
-          </button>
+        {!!hole.model3d && onHolePage && !driving && (
+          <MapControls
+            hole={hole}
+            cart={fix?.position ?? null}
+            pin={pin}
+            view={map.view}
+            moved={map.moved}
+            measure={map.measure}
+            showHint={!map.hasMeasured}
+            top={68}
+            onView={map.show}
+            onClearMeasure={map.clearMeasure}
+          />
         )}
         {onHolePage && !driving && <OrderPromo bottom={BOTTOM} />}
         <aside

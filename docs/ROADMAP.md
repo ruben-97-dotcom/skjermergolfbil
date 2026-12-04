@@ -29,6 +29,8 @@ tempo, scorekort, leietid, kjøremodus, automatisk låsing med sikkerhetsregel, 
     Tap to Pay i en native app rundt nettsiden, eller betalingsleverandørens betalingsside.
   - Flytt `payAndPlaceOrder` til backend (ett kall), så løpet tåler at nettbrettet mister dekningen underveis.
   - Kvittering til kunden (e-post/SMS) og oppgjør/refusjon i admin-portalen.
+- Dagens pinneplassering: greenkeeperen setter pinnen per hull (trykk på green i et kart), og bilene får den i
+  `CourseStatus.pins`. Greenkant (`hole.green.outline`) må måles inn for hvert hull.
 - SafeGolf-kameraer: koble `CourseStatusService` til ekte deteksjon (blindhull, turgåere, greenkeeper) og vis kamerabilde i `CameraTile`.
 
 ## Fase 4 – Pace of play-dashboard

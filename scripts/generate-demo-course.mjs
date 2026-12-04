@@ -40,6 +40,15 @@ const COURSES = [
         ],
       },
     },
+    // Greenkanten på hull 8, hentet fra 3D-modellen (Kartverkets flyfoto): meter forbi flagget langs
+    // spilleretningen, og meter til høyre for den. Brukes til pinneplasseringen.
+    greens: {
+      8: {
+        outline: [
+          [1.0, -9.5], [7.3, -8.3], [13.1, -5.7], [14.1, 1.1], [13.0, 8.2], [8.1, 11.1], [2.9, 11.9], [-2.7, 11.0], [-7.1, 8.6], [-10.4, 0.6], [-7.1, -6.7],
+        ],
+      },
+    },
     heroImage: "/courses/nordvegen/velkommen.jpg",
     media: {
       8: {
@@ -145,10 +154,22 @@ function buildAnchored(spec) {
     const tee = tees[k];
     const mid = k === A.hole ? flag : move(tee, heading(k), straight(k));
     const h = heading(k);
+    // Innmålt greenkant: forkant og bakkant er der kanten krysser spillelinja.
+    const edge = spec.greens?.[k]?.outline;
+    const onLine = edge ? edge.flatMap(([l0, s0], i) => {
+      const [l1, s1] = edge[(i + 1) % edge.length];
+      return s0 === s1 || s0 > 0 === s1 > 0 ? [] : [l0 + ((l1 - l0) * s0) / (s0 - s1)];
+    }) : [];
+    const [frontM, backM] = onLine.length >= 2 ? [Math.min(...onLine), Math.max(...onLine)] : [-12, 12];
     holes.push({
       number: k, par, hcpIndex, lengthMeters: length, targetMinutes: TARGET_MIN[par],
       tee: k === A.hole ? A.tee : toLatLng(tee),
-      green: { front: toLatLng(move(mid, h, -12)), middle: k === A.hole ? A.flag : toLatLng(mid), back: toLatLng(move(mid, h, 12)) },
+      green: {
+        front: toLatLng(move(mid, h, frontM)),
+        middle: k === A.hole ? A.flag : toLatLng(mid),
+        back: toLatLng(move(mid, h, backM)),
+        ...(edge ? { outline: edge.map(([l, s]) => toLatLng(move(move(mid, h, l), h + 90, s))) } : {}),
+      },
       blindSpot: spec.blind.includes(k),
       cameraId: spec.blind.includes(k) ? `cam-${spec.id}-${k}` : null,
       ...(spec.media[k] ? { media: spec.media[k] } : {}),

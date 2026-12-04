@@ -20,6 +20,7 @@ lib/domain/        Rene typer og forretningslogikk. INGEN React, INGEN tjenester
   lockPolicy.ts    SIKKERHETSREGELEN for låsing (se under)
   roundTracker.ts  Start (forlater tee 1), hullbytte (nær neste tee), fullført (klubbhuset)
   safety.ts        Grønn/gul/rød ut fra folk på hullet og blindsone
+  green.ts         Pinneplassering: meter inn fra front og fra sidekantene, ut fra greenkanten
   geo.ts, course.ts, holeGeometry.ts, drivingMode.ts, codeAttempts.ts, score.ts
 lib/services/
   types.ts         Grensesnittene: BookingService, CartController, LocationProvider, SimulationControls,
@@ -120,13 +121,28 @@ hull» er skjult. La variabelen stå tom for simulert kjøring over hele banen (
 - Samme modell som SafeGolf-appen (repo ruben-97-dotcom/fairview, `public/hull8/`): en selvstendig three.js-side
   bygget på Kartverkets flyfoto og høydeplott. Kopiert til `public/courses/nordvegen/hull-8-3d/` og tilpasset med
   `scripts/patch-hole-model.mjs` (endringene er merket «SG:» i fila; skriptet kan kjøres flere ganger).
+  Endres skriptet: kopier originalen på nytt og kjør det igjen (det nekter å lappe en eldre tilpasning).
 - Kobles til et hull med `hole.model3d = { url, tees }` i banefila. `components/cart/Hole3D.tsx` legger den i en
   iframe. Kartet **styres direkte med fingrene** (dra = snu, to fingre = zoom/flytt) – det finnes ingen egen
-  3D-knapp eller fullvisning. Har brukeren flyttet bildet, vises «Sentrer», som rammer inn hullet på nytt.
+  3D-knapp eller fullvisning.
+- **Kartknappene** (`MapControls.tsx`, tilstand i `useMapControls.ts`) står til venstre på hullskjermen:
+  - **Oversikt** – heter «Sentrer» når brukeren har flyttet bildet, og glir da tilbake og rammer inn hullet.
+  - **Flyover** – modellens egen flyvning fra tee til green (ingen film, ingen mobildata). Etterpå står bildet
+    et par sekunder på green og glir tilbake til oversikten. Tar brukeren tak i kartet, avbrytes den.
+  - **Green** – green rett ovenfra med spilleretningen opp, og kortet «Pinnen i dag»: meter til pinnen, meter
+    inn fra front, meter fra nærmeste sidekant og hvor dyp green er (`lib/domain/green.ts`).
+- **Trykk på kartet for å måle:** modellen setter et merke (kan dras) og viser avstanden fra der bilen står og
+  videre til flagget. Appen viser det samme i kortet «Valgt punkt» (med høydeforskjell), med kryss for å fjerne.
+- **Dagens pinne:** `CourseStatus.pins[hullnr]` (satt av greenkeeperen; i tee-demoen DEMODATA i `teeDemo.ts`).
+  Uten den står pinnen i `hole.green.middle`. Greenkanten ligger i `hole.green.outline` (hull 8: hentet fra
+  modellen, lagt inn i `scripts/generate-demo-course.mjs`). Spillelinja (tee → innmålt flagg) flyttes aldri.
 - Meldinger til modellen: `fairview:spillere` (spillere, meg, maal, ansatte med `rolle`, rekkevidde, fra, tee,
   avstand-kort), `fairview:utsnitt` (fra/til i meter langs hullet, bredde, helning, sikt), `fairview:innfelt`
-  (topp/bunn) og `fairview:modus` = `oversikt` (ramm inn på nytt). Modellen sender `fairview:bilde` når brukeren
-  har tatt tak i kameraet.
+  (topp/bunn), `fairview:modus` = `oversikt` (ved lasting), `fairview:visning` (`oversikt` | `fly` | `green`,
+  `fri` = andel fri bredde), `fairview:pinne` (langs/side), `fairview:maalestokk` (appens avstand tee → flagg –
+  modellen regner i kartets rutenett, som er ca. 0,5 % for langt her, og regner tallene om til appens meter) og
+  `fairview:maaling` `{ fjern }`. Modellen sender `fairview:bilde` når brukeren har flyttet kameraet,
+  `fairview:maaling` `{ punkt, herfra, tilFlagg, hoyde }` og `fairview:visning` `{ visning: 'fly', ferdig | avbrutt }`.
 - Utsnitt (`VIEW` i `Hole3D.tsx`): fra der bilen står til like forbi green, 42° kameravinkel. Det gir mer zoom og
   mindre terreng til sidene enn appens oversikt (52°).
 - Koordinater: modellen regner i meter langs rett linje fra tee mot flagget og meter til høyre
@@ -156,4 +172,5 @@ ruter i minnet. 3D-modellen legges i en srcdoc-ramme, og byggeskriptet lapper mo
 Se `docs/ROADMAP.md`. Kort: Supabase (auth, bookinger, meldinger, realtime), ekte betaling (Vipps/kort), admin-portal, SafeGolf-kamerafeed,
 ESP32 (Web Bluetooth eller via backend), GolfBox-innsending, Knox-kiosk, full drift uten dekning, sv/en-oversettelser.
 Mapbox-kartet er ikke testet med ekte token. Fallback-tegningen er testet. Nordvegen-koordinatene utenom hull 8
-er plassholdere. Klubbens dronefilm (`hole.media.flyoverVideo`) ligger i banedataene, men vises ikke lenger.
+er plassholdere. Klubbens dronefilm (`hole.media.flyoverVideo`) ligger i banedataene, men vises ikke lenger –
+«Flyover» er flyvningen i 3D-modellen. Måling, flyover og green-visning finnes bare på hull med 3D-modell.
