@@ -23,12 +23,13 @@ lib/domain/        Rene typer og forretningslogikk. INGEN React, INGEN tjenester
   geo.ts, course.ts, holeGeometry.ts, drivingMode.ts, codeAttempts.ts, score.ts
 lib/services/
   types.ts         Grensesnittene: BookingService, CartController, LocationProvider, SimulationControls,
-                   MessageService, CourseStatusService, ScoreService, ScoreSubmissionAdapter, OrderService,
+                   MessageService, CourseStatusService, ScoreService, ScoreSubmissionAdapter, OrderService, PaymentService,
                    CourseRepository, Clock
   index.ts         ETT sted der implementasjon velges (NEXT_PUBLIC_DEMO_MODE / NEXT_PUBLIC_LOCATION_SOURCE)
   mock/            Demo-implementasjoner (SimClock, SimRoute, SimulatedLocationProvider, Mock*)
   real/            Ekte: BrowserGeolocationProvider (fungerer), resten er stubber med TODO (Supabase, ESP32, GolfBox)
   guardedCartController.ts  Vakt rundt CartController: lock() avvises når bilen ikke står stille
+  checkout.ts      Betaling + bestilling i riktig rekkefølge (reserver → bestill → trekk)
 lib/state/
   cartRuntime.ts   CartRuntime: tilstandsmaskinen (locked → welcome → round → locked / staff). Ren TS-klasse,
                    abonnerer på tjenestene, beregner pace/safety, leietid og automatisk låsing. Lagres i localStorage.
@@ -83,15 +84,27 @@ Ukjent avstand til gruppen foran regnes som ikke-kø (bevisst valg, så tempo fu
 - **Popup** (`components/cart/Popup.tsx`): midt på skjermen, dekker alt annet, lukkes bare med krysset (ikke ved
   trykk utenfor). Brukes for klubbmeldinger (`MessageOverlay`), leietid, bestilling og dialoger. I kjøremodus
   vises meldinger som banner i stedet. Rekkefølge når flere er åpne: bestilling < leietid < klubbmelding < avsluttet.
-- **Butikken / bestilling til runding** (`OfferOverlay`, `OrderPromo`, `lib/domain/order.ts`, `OrderService`):
-  banen setter `turnOrder: { promptHole, pickupAfterHole, image }` (Nordvegen: tilbud på hull 8, hentes etter
-  hull 9, toppbilde av klubbhuset). Butikken åpner seg selv én gang per økt når bilen står stille på hullet, og
-  ellers fra kortet på hullskjermen (`OrderPromo`, med pulserende knapp) eller den grønne «Bestill» i dokken.
-  Lagt opp for å selge: bilde per vare (`ShopItem.imageUrl`), salgslinje (`description`), merker klubben setter
-  (`badge`: populær/tilbud/nyhet), tilbudspris (`compareAtNok` → «Spar X kr»), forslag i kurven
-  (`suggestAddOn`: mat uten drikke → foreslå drikke) og én tydelig «Bestill nå». Ingen betaling på skjermen:
-  betales ved henting. Kvitteringen legges i meldingshistorikken.
-  Meny, priser og tilbud i mock er DEMODATA, og bildene i `public/shop/` er illustrasjoner til klubben har egne foto.
+- **Butikken / bestilling til runding** (`OfferOverlay`, `ShopCheckout`, `ShopPayment`, `OrderPromo`,
+  `lib/domain/order.ts`, `OrderService`): banen setter `turnOrder: { promptHole, pickupAfterHole, image }`
+  (Nordvegen: tilbud på hull 8, hentes etter hull 9, toppbilde av klubbhuset). Butikken åpner seg selv én gang
+  per økt når bilen står stille på hullet, og ellers fra kortet på hullskjermen (`OrderPromo`, med pulserende
+  knapp) eller den grønne «Bestill» i dokken. Fire steg, lagt opp for å selge:
+  1. **Butikken:** to faner etter `ShopItem.shop` – «Mat og drikke» (`cafe`) og «Proshop» (`proshop`). Bilde per
+     vare (`imageUrl`), salgslinje (`description`), merker klubben setter (`badge`), tilbudspris
+     (`compareAtNok` → «Spar X kr»).
+  2. **Før du bestiller (mersalg):** `checkoutOffers()` gir høyst to forslag – varer med `checkoutPitch`
+     («Har du nok baller til siste 9?» på Titleist Pro V1, 3 stk) og drikke til maten (`suggestAddOn`). Legges til
+     med ett trykk. Ved siden av: kurven og **hentetid** – estimert ut fra tempoet, men kunden kan velge selv
+     (± 5 min, «Når dere runder», «Etter runden»; `clampPickup`: tidligst om 10 min, hele 5 min).
+  3. **Betaling på skjermen:** Vipps eller kort (`PaymentService`). Rekkefølgen står i
+     `lib/services/checkout.ts` (`payAndPlaceOrder`): reserver → registrer bestillingen → trekk. Kommer ikke
+     bestillingen fram, slippes reservasjonen – kunden skal aldri belastes for noe som ikke ble bestilt
+     (testet i `checkout.test.ts`, ikke svekk dem). UI viser bare det tjenesten ber om (QR-koden) og venter.
+  4. **Kvittering** («Betalt med Vipps/kort», hentetid). Legges også i meldingshistorikken.
+  Meny, priser og tilbud i mock er DEMODATA, bildene i `public/shop/` er illustrasjoner til klubben har egne foto,
+  og `MockPaymentService` trekker INGEN penger (godkjenner seg selv etter noen sekunder; QR-koden er ikke ekte).
+  Ekte betaling er ikke bygget – se TODO i `lib/services/real/payments.ts` (Vipps ePayment via backend;
+  kort krever kortleser, Tap to Pay i native app, eller leverandørens betalingsside).
 - **Avslutt runden** (`EndRound.tsx`, `rt.endRound()` / `rt.resumeRound()`): merker runden som ferdig
   (`round.finishedAt`). Bilen låses IKKE av knappen – låseregelen låser når bilen står parkert ved klubbhuset.
 - Demoen sender en klubbmelding av seg selv 40 s etter rundestart (`DemoControls.onRoundStart`).
@@ -100,7 +113,7 @@ Ukjent avstand til gruppen foran regnes som ikke-kø (bevisst valg, så tempo fu
 `NEXT_PUBLIC_DEMO_HOLE=8`: bilen står på hvit tee på hull 8 og kjører ikke rundt banen. Folk simuleres ute på
 hullet som i SafeGolf-appens demo (`lib/services/mock/teeDemo.ts`): firerball i landingsområdet som rører litt på
 seg. Demopanelet bytter scene (Folk i fairway / På green / Fritt / Veksle automatisk), greenkeeper/turgåer, og kan
-flytte bilen til klubbhuset for å vise innlevering og låsing. Runden holdes i rute (`roundOnSchedule`), og «Neste
+flytte bilen til klubbhuset for å vise innlevering og låsing (en ny runde starter alltid på tee igjen – `startRound`). Runden holdes i rute (`roundOnSchedule`), og «Neste
 hull» er skjult. La variabelen stå tom for simulert kjøring over hele banen (`SimulatedLocationProvider`).
 
 ## 3D-modellen av hullet
@@ -140,7 +153,7 @@ Bruker de samme komponentene; `standalone/` erstatter `next/navigation`, `next/l
 ruter i minnet. 3D-modellen legges i en srcdoc-ramme, og byggeskriptet lapper modellens opprinnelsessjekk der.
 
 ## Kjente begrensninger / gjenstår
-Se `docs/ROADMAP.md`. Kort: Supabase (auth, bookinger, meldinger, realtime), admin-portal, SafeGolf-kamerafeed,
+Se `docs/ROADMAP.md`. Kort: Supabase (auth, bookinger, meldinger, realtime), ekte betaling (Vipps/kort), admin-portal, SafeGolf-kamerafeed,
 ESP32 (Web Bluetooth eller via backend), GolfBox-innsending, Knox-kiosk, full drift uten dekning, sv/en-oversettelser.
 Mapbox-kartet er ikke testet med ekte token. Fallback-tegningen er testet. Nordvegen-koordinatene utenom hull 8
 er plassholdere. Klubbens dronefilm (`hole.media.flyoverVideo`) ligger i banedataene, men vises ikke lenger.

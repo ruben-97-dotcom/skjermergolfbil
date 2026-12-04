@@ -2,18 +2,7 @@
  * Tjenestegrensesnitt. UI-koden snakker KUN med disse – aldri direkte med
  * mock-, Supabase- eller ESP32-kode. Implementasjon velges i ./index.ts.
  */
-import type {
-  ClubMessage,
-  Course,
-  CourseStatus,
-  EpochMs,
-  LocationFix,
-  Order,
-  OrderLine,
-  RentalSession,
-  Score,
-  ShopItem,
-} from "@/lib/domain/types";
+import type { ClubMessage, Course, CourseStatus, EpochMs, LocationFix, Order, OrderLine, Payment, PaymentMethod, RentalSession, Score, ShopItem } from "@/lib/domain/types";
 
 export type Unsubscribe = () => void;
 
@@ -88,7 +77,31 @@ export interface ScoreSubmissionAdapter {
 /** Bestilling fra bilen til kafeen og proshopen, hentes ved klubbhuset. */
 export interface OrderService {
   getMenu(): Promise<ShopItem[]>;
-  placeOrder(session: RentalSession, lines: OrderLine[], pickupAt: EpochMs): Promise<Order>;
+  /** `payment` er reservasjonen bestillingen er dekket av (se PaymentService). */
+  placeOrder(session: RentalSession, lines: OrderLine[], pickupAt: EpochMs, payment?: Payment): Promise<Order>;
+}
+
+export interface PaymentOptions {
+  /** Avbryter betalingen mens den venter på kunden. */
+  signal?: AbortSignal;
+  /** Kalles når det er noe å vise kunden, f.eks. QR-koden som skannes med mobilen (Vipps). */
+  onPrompt?: (prompt: { qrImageUrl: string }) => void;
+}
+
+/**
+ * Betaling på skjermen i bilen: Vipps eller kort. Beløpet reserveres først og trekkes når bestillingen er
+ * registrert. Rekkefølgen styres av `payAndPlaceOrder` (lib/services/checkout.ts).
+ */
+export interface PaymentService {
+  /**
+   * Starter betalingen og venter til kunden har godkjent (i Vipps, eller med kortet mot leseren).
+   * Avvises hvis kunden avbryter, betalingen avslås eller `opts.signal` avbrytes.
+   */
+  reserve(session: RentalSession, amountNok: number, method: PaymentMethod, opts?: PaymentOptions): Promise<Payment>;
+  /** Trekker det reserverte beløpet. */
+  capture(payment: Payment): Promise<Payment>;
+  /** Slipper reservasjonen (bestillingen ble ikke noe av). */
+  cancel(payment: Payment): Promise<void>;
 }
 
 export interface CourseRepository {
@@ -107,6 +120,7 @@ export interface Services {
   scores: ScoreService;
   scoreSubmission: ScoreSubmissionAdapter;
   orders: OrderService;
+  payments: PaymentService;
   courses: CourseRepository;
   /** Kun i demo: kontroller for demopanelet. */
   demo: DemoControls | null;

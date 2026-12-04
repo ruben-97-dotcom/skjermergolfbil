@@ -105,3 +105,12 @@ export const IconTarget = ({ size, ...p }: P) => (
 export const IconPlus = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p} strokeWidth={2.6}><path d="M12 5v14M5 12h14" /></svg>
 );
+export const IconPayCard = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><rect x="2.5" y="5" width="19" height="14" rx="2.5" /><path d="M2.5 10h19M6.5 15h4" /></svg>
+);
+export const IconContactless = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M7 9.5a4 4 0 0 1 0 5M10.5 7a8 8 0 0 1 0 10M14 4.5a12 12 0 0 1 0 15" /></svg>
+);
+export const IconPhone = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><rect x="6.5" y="2.5" width="11" height="19" rx="2.5" /><path d="M10.5 18.5h3" /></svg>
+);

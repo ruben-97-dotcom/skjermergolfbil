@@ -21,7 +21,14 @@ tempo, scorekort, leietid, kjøremodus, automatisk låsing med sikkerhetsregel, 
 - Bil-oversikt: kart med alle biler, batteri, leietid, status (låst/åpen), manuell lås (med samme sikkerhetsregel).
 - Bookingkoder og leieperioder.
 - Bestillinger fra bilene (kafé/proshop): `SupabaseOrderService`, meny og priser fra klubbens kasse, og visning av
-  bestillinger med bilnummer og hentetid for de ansatte. Avklar betaling (ved henting eller på bookingen).
+  bestillinger med bilnummer og hentetid for de ansatte.
+- Betaling på skjermen (`PaymentService`, i dag bare simulert – se `lib/services/real/payments.ts`):
+  - Vipps: ePayment API fra backend (reserver → trekk når bestillingen er registrert), QR-kode på skjermen.
+    Krever at klubben har Vipps-salgssted og API-nøkler.
+  - Kort: en nettside kan ikke lese kort kontaktløst selv. Velg sammen med klubben: kortleser ved skjermen,
+    Tap to Pay i en native app rundt nettsiden, eller betalingsleverandørens betalingsside.
+  - Flytt `payAndPlaceOrder` til backend (ett kall), så løpet tåler at nettbrettet mister dekningen underveis.
+  - Kvittering til kunden (e-post/SMS) og oppgjør/refusjon i admin-portalen.
 - SafeGolf-kameraer: koble `CourseStatusService` til ekte deteksjon (blindhull, turgåere, greenkeeper) og vis kamerabilde i `CameraTile`.
 
 ## Fase 4 – Pace of play-dashboard

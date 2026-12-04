@@ -13,11 +13,12 @@ import { nextStationarySince, shouldAutoLock, type LockContext } from "@/lib/dom
 import { evaluatePace } from "@/lib/domain/pace";
 import { initialRound, jumpToHole, minutesOnCurrentHole, roundOnSchedule, updateRound, type RoundState } from "@/lib/domain/roundTracker";
 import { assessSafety, type SafetyAssessment } from "@/lib/domain/safety";
-import { estimatePickupAt } from "@/lib/domain/order";
-import type { ClubMessage, Course, CourseStatus, LocationFix, Order, OrderLine, PaceStatus, RentalSession } from "@/lib/domain/types";
+import { basketTotal, estimatePickupAt } from "@/lib/domain/order";
+import type { ClubMessage, Course, CourseStatus, LocationFix, Order, OrderLine, PaceStatus, PaymentMethod, RentalSession } from "@/lib/domain/types";
 import { fmt, formatTime, getDictionary } from "@/lib/i18n";
+import { payAndPlaceOrder, type CheckoutResult } from "@/lib/services/checkout";
 import { GuardedCartController, UnsafeLockError } from "@/lib/services/guardedCartController";
-import type { CodeValidation, DemoPlace, DemoScenario, Services } from "@/lib/services/types";
+import type { CodeValidation, DemoPlace, DemoScenario, PaymentOptions, Services } from "@/lib/services/types";
 
 export type Phase = "locked" | "welcome" | "round" | "staff";
 
@@ -200,6 +201,8 @@ export class CartRuntime {
       return false;
     }
     let round = initialRound();
+    // Tee-demo: en ny runde starter alltid på tee, også om bilen sist ble «parkert ved klubbhuset».
+    if (this.state.fixedHole) this.demo.setPlace("tee");
     if (this.state.fixedHole) round = roundOnSchedule(this.state.course, this.state.fixedHole, this.services.clock.now());
     else if (this.state.fix) round = updateRound(round, this.state.course, this.state.fix.position, this.state.fix.timestamp);
     this.set({ phase: "round", cartLocked: false, round, session: { ...session, startedAt: this.services.clock.now() } });
@@ -278,29 +281,38 @@ export class CartRuntime {
     return estimatePickupAt(s.course.holes, s.round.currentHole, minutesOnCurrentHole(s.round, s.course, now), now, after);
   }
 
-  /** Sender bestillingen til kafé/proshop. Returnerer null hvis det ikke gikk. */
-  async placeOrder(lines: OrderLine[]): Promise<Order | null> {
+  /** Når runden ventes ferdig (etter siste hull) med gjeldende tempo. */
+  finishEstimate(): number {
+    const s = this.state;
+    const now = this.services.clock.now();
+    return estimatePickupAt(s.course.holes, s.round.currentHole, minutesOnCurrentHole(s.round, s.course, now), now, s.course.holes.length);
+  }
+
+  /**
+   * Betaler på skjermen og sender bestillingen til kafé/proshop (rekkefølgen står i lib/services/checkout.ts).
+   * `pickupAt` er hentetiden kunden valgte (ellers estimatet). `opts.signal` avbryter mens betalingen venter.
+   */
+  async checkout(lines: OrderLine[], method: PaymentMethod, pickupAt?: number, opts: PaymentOptions = {}): Promise<CheckoutResult> {
     const session = this.state.session;
-    if (!session || lines.length === 0) return null;
-    try {
-      const order = await this.services.orders.placeOrder(session, lines, this.pickupEstimate());
-      const t = getDictionary();
-      const summary = order.lines.map((l) => `${l.quantity} × ${l.name}`).join(", ");
-      const note: ClubMessage = {
-        id: `order-${order.id}`,
-        type: "info",
-        priority: "low",
-        text: fmt(t.order.historyLine, { items: summary, time: formatTime(order.pickupAt), sum: order.totalNok }),
-        createdAt: order.createdAt,
-        source: "system",
-      };
-      // Kvitteringen legges i meldingshistorikken (allerede lest – den skal ikke sprette opp).
-      this.set({ orders: [...this.state.orders, order], messages: [...this.state.messages, note], acknowledged: { ...this.state.acknowledged, [note.id]: true } });
-      return order;
-    } catch (e) {
-      console.error(e);
-      return null;
-    }
+    if (!session || lines.length === 0) return { ok: false, reason: "order" };
+    const menu = await this.services.orders.getMenu().catch(() => []);
+    const amountNok = basketTotal(Object.fromEntries(lines.map((l) => [l.itemId, l.quantity])), menu);
+    const res = await payAndPlaceOrder(this.services, { session, lines, amountNok, pickupAt: pickupAt ?? this.pickupEstimate(), method, ...opts });
+    if (!res.ok) return res;
+    const { order } = res;
+    const t = getDictionary();
+    const summary = order.lines.map((l) => `${l.quantity} × ${l.name}`).join(", ");
+    const note: ClubMessage = {
+      id: `order-${order.id}`,
+      type: "info",
+      priority: "low",
+      text: fmt(t.order.historyLine, { items: summary, time: formatTime(order.pickupAt), sum: order.totalNok, method: t.order.method[method] }),
+      createdAt: order.createdAt,
+      source: "system",
+    };
+    // Kvitteringen legges i meldingshistorikken (allerede lest – den skal ikke sprette opp).
+    this.set({ orders: [...this.state.orders, order], messages: [...this.state.messages, note], acknowledged: { ...this.state.acknowledged, [note.id]: true } });
+    return res;
   }
 
   async endSession() {

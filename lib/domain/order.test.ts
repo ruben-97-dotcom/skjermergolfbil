@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { basketCount, basketLines, basketSavings, basketTotal, changeQuantity, estimatePickupAt, suggestAddOn } from "./order";
+import { basketCount, basketLines, basketSavings, basketTotal, changeQuantity, checkoutOffers, clampPickup, estimatePickupAt, roundUpToMinutes, suggestAddOn } from "./order";
 import type { ShopItem } from "./types";
 
 const menu: ShopItem[] = [
@@ -62,5 +62,33 @@ describe("salg: tilbud og forslag", () => {
     expect(suggestAddOn({ baguett: 1, vann: 1 }, menu)).toBeNull();
     expect(suggestAddOn({ baller: 1 }, menu)).toBeNull();
     expect(suggestAddOn({ meny: 1 }, menu)).toBeNull();
+  });
+});
+
+describe("mersalg før bestilling", () => {
+  const withPitch: ShopItem[] = [...menu, { id: "prov1", shop: "proshop", category: "gear", name: "Pro V1", priceNok: 189, checkoutPitch: "Har du nok baller til siste 9?" }];
+  it("foreslår varen med klubbens spørsmål, og drikke til maten", () => {
+    const offers = checkoutOffers({ baguett: 1 }, withPitch);
+    expect(offers.map((o) => [o.item.id, o.pitch])).toEqual([["prov1", "Har du nok baller til siste 9?"], ["kaffe", null]]);
+  });
+  it("foreslår ikke det som alt ligger i kurven", () => {
+    expect(checkoutOffers({ baguett: 1, prov1: 1, vann: 1 }, withPitch)).toEqual([]);
+  });
+  it("gir høyst to forslag", () => {
+    const many: ShopItem[] = [...withPitch, { id: "hanske", shop: "proshop", category: "gear", name: "Hanske", priceNok: 249, checkoutPitch: "Trenger du ny hanske?" }];
+    expect(checkoutOffers({ baguett: 1 }, many)).toHaveLength(2);
+  });
+});
+
+describe("hentetid kunden velger selv", () => {
+  const T = Date.UTC(2026, 5, 1, 10, 53);
+  it("runder opp til hele fem minutter", () => {
+    expect(new Date(roundUpToMinutes(T)).getUTCMinutes()).toBe(55);
+    expect(roundUpToMinutes(Date.UTC(2026, 5, 1, 10, 55))).toBe(Date.UTC(2026, 5, 1, 10, 55));
+  });
+  it("tidligst om ti minutter, senest om fire timer", () => {
+    expect(clampPickup(T - 3_600_000, T)).toBe(Date.UTC(2026, 5, 1, 11, 5)); // 10:53 + 10 min → 11:05
+    expect(clampPickup(T + 10 * 3_600_000, T)).toBe(Date.UTC(2026, 5, 1, 14, 55));
+    expect(clampPickup(Date.UTC(2026, 5, 1, 11, 32), T)).toBe(Date.UTC(2026, 5, 1, 11, 35));
   });
 });

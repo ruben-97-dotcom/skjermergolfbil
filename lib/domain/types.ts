@@ -210,6 +210,11 @@ export interface ShopItem {
   compareAtNok?: number;
   /** Merke klubben setter på varen. */
   badge?: "popular" | "deal" | "new";
+  /**
+   * Mersalg: spørsmålet som stilles rett før bestilling («Har du nok baller til siste 9?»).
+   * Varer med dette foreslås i siste steg hvis de ikke alt ligger i kurven.
+   */
+  checkoutPitch?: string;
 }
 
 export interface OrderLine {
@@ -217,7 +222,22 @@ export interface OrderLine {
   quantity: number;
 }
 
-/** En bestilling som hentes ved klubbhuset. Betales ved henting. */
+/** Hvordan kunden betaler på skjermen i bilen. */
+export type PaymentMethod = "vipps" | "card";
+
+/**
+ * En betaling. Beløpet reserveres først (`reserved`) og trekkes (`captured`) når bestillingen er registrert,
+ * slik at kunden aldri belastes for en bestilling som ikke kom fram.
+ */
+export interface Payment {
+  id: string;
+  method: PaymentMethod;
+  amountNok: number;
+  status: "reserved" | "captured";
+  at: EpochMs;
+}
+
+/** En bestilling som hentes ved klubbhuset. Betales på skjermen i bilen (Vipps eller kort) før den sendes. */
 export interface Order {
   id: string;
   sessionId: string;
@@ -227,4 +247,6 @@ export interface Order {
   createdAt: EpochMs;
   /** Når spillerne ventes ved klubbhuset. */
   pickupAt: EpochMs;
+  /** Betalingen bestillingen er dekket av. */
+  payment?: Payment;
 }

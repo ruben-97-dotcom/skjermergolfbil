@@ -1,6 +1,6 @@
 /**
  * Bestilling til runding: ren logikk for handlekurv, sum og hentetid.
- * Ingen betaling her – bestillingen betales i kafeen/proshopen ved henting.
+ * Betalingen skjer på skjermen (Vipps eller kort) – se lib/services/checkout.ts og PaymentService.
  */
 import type { EpochMs, Hole, OrderLine, ShopItem } from "./types";
 
@@ -68,4 +68,41 @@ export function suggestAddOn(basket: Basket, menu: ShopItem[]): ShopItem | null 
   const candidates = menu.filter((m) => m.category === wanted && m.badge !== "deal");
   const pick = (list: ShopItem[]) => [...list].sort((a, b) => a.priceNok - b.priceNok)[0] ?? null;
   return pick(candidates.filter((m) => m.badge === "popular")) ?? pick(candidates);
+}
+
+/** Et forslag i siste steg før bestilling. `pitch` er klubbens spørsmål, eller null (da brukes en standardtekst). */
+export interface CheckoutOffer {
+  item: ShopItem;
+  pitch: string | null;
+}
+
+/**
+ * Mersalg rett før bestilling: først varene klubben har gitt et spørsmål (`checkoutPitch`) og som ikke
+ * ligger i kurven, deretter forslaget fra `suggestAddOn` (drikke til maten). Høyst `max` forslag.
+ */
+export function checkoutOffers(basket: Basket, menu: ShopItem[], max = 2): CheckoutOffer[] {
+  const offers: CheckoutOffer[] = menu.filter((m) => m.checkoutPitch && !(basket[m.id] ?? 0)).map((m) => ({ item: m, pitch: m.checkoutPitch! }));
+  const addOn = suggestAddOn(basket, menu);
+  if (addOn && !offers.some((o) => o.item.id === addOn.id)) offers.push({ item: addOn, pitch: null });
+  return offers.slice(0, max);
+}
+
+const MIN = 60_000;
+
+/** Runder et tidspunkt opp til nærmeste hele `step` minutter (10:53 → 10:55). */
+export function roundUpToMinutes(t: EpochMs, step = 5): EpochMs {
+  const ms = step * MIN;
+  return Math.ceil(t / ms) * ms;
+}
+
+export const PICKUP_DEFAULTS = { stepMinutes: 5, prepMinutes: 10, maxHoursAhead: 4 } as const;
+
+/**
+ * Holder en selvvalgt hentetid innenfor det som går an: tidligst om `prepMinutes` (kjøkkenet trenger tid),
+ * senest `maxHoursAhead` timer fram, alltid på hele `stepMinutes`.
+ */
+export function clampPickup(wanted: EpochMs, now: EpochMs, cfg = PICKUP_DEFAULTS): EpochMs {
+  const earliest = roundUpToMinutes(now + cfg.prepMinutes * MIN, cfg.stepMinutes);
+  const latest = roundUpToMinutes(now + cfg.maxHoursAhead * 60 * MIN, cfg.stepMinutes);
+  return Math.min(latest, Math.max(earliest, roundUpToMinutes(wanted, cfg.stepMinutes)));
 }

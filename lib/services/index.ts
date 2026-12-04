@@ -14,6 +14,7 @@ import { Esp32CartController } from "./real/esp32Cart";
 import { SupabaseBookingService } from "./real/supabaseBooking";
 import { SupabaseMessageService } from "./real/supabaseMessages";
 import { SupabaseOrderService } from "./real/supabaseOrders";
+import { BackendPaymentService } from "./real/payments";
 import { ApiCourseStatusService } from "./real/apiCourseStatus";
 import { systemClock } from "./real/systemClock";
 import { LocalScoreService } from "./mock/localScore";
@@ -22,6 +23,7 @@ import { MockCartController } from "./mock/mockCart";
 import { MockCourseStatusService } from "./mock/mockCourseStatus";
 import { MockMessageService } from "./mock/mockMessages";
 import { MockOrderService } from "./mock/mockOrders";
+import { MockPaymentService } from "./mock/mockPayments";
 import { SimClock } from "./mock/simClock";
 import { SimulatedLocationProvider } from "./mock/simulatedLocation";
 import { StaticCourseRepository } from "./mock/staticCourses";
@@ -56,6 +58,7 @@ function createServices(): Services {
       scores: new LocalScoreService(),
       scoreSubmission: new GolfBoxScoreAdapter(),
       orders: new SupabaseOrderService(),
+      payments: new BackendPaymentService(),
       courses,
       demo: null,
     };
@@ -73,6 +76,7 @@ function createServices(): Services {
     scores: new LocalScoreService(),
     scoreSubmission: new GolfBoxScoreAdapter(),
     orders: new MockOrderService(clock),
+    payments: new MockPaymentService(clock),
     courses,
   };
   let demoMessageTimer: ReturnType<typeof setTimeout> | null = null;

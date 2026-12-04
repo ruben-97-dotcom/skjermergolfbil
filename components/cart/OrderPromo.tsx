@@ -7,6 +7,7 @@
  */
 import { useEffect, useState } from "react";
 import { assetUrl } from "@/lib/config/env";
+import { roundUpToMinutes } from "@/lib/domain/order";
 import type { ShopItem } from "@/lib/domain/types";
 import { fmt, formatTime } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
@@ -30,7 +31,8 @@ export function OrderPromo({ bottom }: { bottom: number }) {
 
   if (!turn || ended || hole > turn.pickupAfterHole) return null;
   const last = orders[orders.length - 1];
-  const time = formatTime(last ? last.pickupAt : rt.pickupEstimate());
+  // Samme avrunding som i butikken (hele fem minutter), så tiden er lik begge steder.
+  const time = formatTime(last ? last.pickupAt : roundUpToMinutes(rt.pickupEstimate()));
 
   return (
     <button

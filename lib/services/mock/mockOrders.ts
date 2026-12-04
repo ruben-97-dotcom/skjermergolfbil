@@ -1,4 +1,4 @@
-import type { Order, OrderLine, RentalSession, ShopItem } from "@/lib/domain/types";
+import type { Order, OrderLine, Payment, RentalSession, ShopItem } from "@/lib/domain/types";
 import type { Clock, OrderService } from "../types";
 
 /**
@@ -12,7 +12,8 @@ const MENU: ShopItem[] = [
   { id: "kaffe", shop: "cafe", category: "drink", name: "Kaffe", description: "Varm kopp til siste ni", imageUrl: "/shop/kaffe.svg", priceNok: 35, badge: "popular" },
   { id: "mineralvann", shop: "cafe", category: "drink", name: "Mineralvann", description: "Kald flaske, 0,5 l", imageUrl: "/shop/mineralvann.svg", priceNok: 39 },
   { id: "sjokolade", shop: "cafe", category: "food", name: "Sjokolade", description: "Litt ekstra energi", imageUrl: "/shop/sjokolade.svg", priceNok: 29 },
-  { id: "baller", shop: "proshop", category: "gear", name: "Golfballer, 3 stk", description: "Mistet noen på første ni?", imageUrl: "/shop/baller.svg", priceNok: 149, badge: "popular" },
+  { id: "prov1", shop: "proshop", category: "gear", name: "Titleist Pro V1, 3 stk", description: "Premiumball, pakke med tre", imageUrl: "/shop/prov1.svg", priceNok: 189, badge: "popular", checkoutPitch: "Har du nok baller til siste 9?" },
+  { id: "baller", shop: "proshop", category: "gear", name: "Golfballer, 3 stk", description: "Gode allroundballer", imageUrl: "/shop/baller.svg", priceNok: 99 },
   { id: "pegger", shop: "proshop", category: "gear", name: "Pegger", description: "Pose med 20 stk", imageUrl: "/shop/pegger.svg", priceNok: 39 },
   { id: "hanske", shop: "proshop", category: "gear", name: "Golfhanske", description: "Bedre grep på siste ni", imageUrl: "/shop/hanske.svg", priceNok: 249 },
 ];
@@ -26,7 +27,7 @@ export class MockOrderService implements OrderService {
     return MENU;
   }
 
-  async placeOrder(session: RentalSession, lines: OrderLine[], pickupAt: number): Promise<Order> {
+  async placeOrder(session: RentalSession, lines: OrderLine[], pickupAt: number, payment?: Payment): Promise<Order> {
     await new Promise((r) => setTimeout(r, 400)); // føles som et nettverkskall
     const full = lines
       .map((l) => ({ ...l, item: MENU.find((m) => m.id === l.itemId) }))
@@ -40,6 +41,7 @@ export class MockOrderService implements OrderService {
       totalNok: full.reduce((s, l) => s + l.quantity * l.priceNok, 0),
       createdAt: this.clock.now(),
       pickupAt,
+      payment,
     };
     console.info("[MockOrders] bestilling", order);
     return order;
