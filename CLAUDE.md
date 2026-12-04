@@ -10,6 +10,9 @@ Produksjon: Galaxy Tab Active5 i kiosk. Demo: iPad. Fase 1 (demo) er ferdig, se 
 ## Kommandoer
 - Next.js 16 (se `AGENTS.md`, som genereres av `next dev`): middleware heter `proxy.ts`, og dokumentasjonen ligger i `node_modules/next/dist/docs/`.
 - `npm run dev` · `npm test` · `npm run typecheck` · `npm run build`
+- Miljø: `.env` er sjekket inn (ingen hemmeligheter) og gir demoen med nettbrett-ramme som standard, også på
+  Vercel (`skjermergolfbil.vercel.app` bygger fra denne grenen). Nettbrett/produksjon overstyrer med miljøvariabler.
+  I demoen slipper alle koder inn (`MockBookingService`); 9999 gir ansattmodus.
 - Kjør `npm test` og `npm run typecheck` før hver commit.
 
 ## Arkitektur: grensesnitt + mock

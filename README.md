@@ -27,10 +27,11 @@ npm run dev
 
 | Kode | Resultat |
 | --- | --- |
-| `1234` | Gyldig booking: Ola og Kari, bil 7 |
-| `0000` | Utløpt booking |
+| hvilken som helst (f.eks. `1234`) | Gyldig booking: Ola og Kari, bil 7 |
 | `9999` | Masterkode → ansattmodus |
-| alt annet | Feil kode (etter 5 feil: sperret i 60 s) |
+
+I demoen slipper alle koder inn. Feil kode, utløpt booking og sperre etter flere forsøk hører til den ekte
+valideringen i backend (`SupabaseBookingService`, reglene i `lib/domain/codeAttempts.ts`).
 
 Demoen viser **hull 8 på Nordvegen fra tee** (`NEXT_PUBLIC_DEMO_HOLE=8`): bilen står på hvit tee, og en firerball er
 simulert i fairway, som i SafeGolf-appens demo.
@@ -57,14 +58,19 @@ gå ut og flytter bilen til klubbhuset for å vise låsing.
 La `NEXT_PUBLIC_DEMO_HOLE` stå tom for å kjøre bilen simulert rundt hele banen (1×, 5×, 20×, hopp mellom hull).
 Da går klokken like fort som kjøringen.
 
-### Miljøvariabler (`.env.local`)
+### Miljøvariabler (`.env` og `.env.local`)
+
+Standardverdiene ligger i `.env`, som følger med koden (ingen hemmeligheter der). Uten noe annet oppsett bygges
+appen derfor som **demoen med nettbrett-ramme** – også når den hostes, f.eks. på Vercel. Overstyr i `.env.local`
+lokalt, eller med miljøvariabler hos den som hoster. På det ekte nettbrettet: `NEXT_PUBLIC_DEMO_FRAME=` (tom), og
+i produksjon `NEXT_PUBLIC_DEMO_MODE=false`.
 
 | Variabel | Standard | Betydning |
 | --- | --- | --- |
 | `NEXT_PUBLIC_DEMO_MODE` | `true` | Mock-tjenester, simulert klokke og demopanel. **`false` i produksjon** |
 | `NEXT_PUBLIC_LOCATION_SOURCE` | `simulated` | `simulated` (kjører rute over banen) eller `gps` (ekte posisjon) |
 | `NEXT_PUBLIC_DEMO_HOLE` | `8` | Tee-demo: bilen står på tee på dette hullet. Tom = simulert kjøring over hele banen |
-| `NEXT_PUBLIC_DEMO_FRAME` | – | `true` = vis appen på en nettbrettskjerm i en golfbil, i fast 16:10-format (demosiden) |
+| `NEXT_PUBLIC_DEMO_FRAME` | `true` | `true` = vis appen på en nettbrettskjerm i en golfbil, i fast 16:10-format. Tom = appen fyller hele skjermen (nettbrettet) |
 | `NEXT_PUBLIC_SIM_SPEED` | `5` | Starthastighet for simulert kjøring |
 | `NEXT_PUBLIC_COURSE_ID` | `nordvegen` | Bane i `config/courses/` (`nordvegen` eller `demo`) |
 | `NEXT_PUBLIC_MAPBOX_TOKEN` | – | Satellittkart. Uten token tegnes hullet skjematisk |
