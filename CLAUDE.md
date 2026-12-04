@@ -83,10 +83,15 @@ Ukjent avstand til gruppen foran regnes som ikke-kø (bevisst valg, så tempo fu
 - **Popup** (`components/cart/Popup.tsx`): midt på skjermen, dekker alt annet, lukkes bare med krysset (ikke ved
   trykk utenfor). Brukes for klubbmeldinger (`MessageOverlay`), leietid, bestilling og dialoger. I kjøremodus
   vises meldinger som banner i stedet. Rekkefølge når flere er åpne: bestilling < leietid < klubbmelding < avsluttet.
-- **Bestilling til runding** (`OfferOverlay`, `lib/domain/order.ts`, `OrderService`): banen setter
-  `turnOrder: { promptHole, pickupAfterHole }` (Nordvegen: tilbud på hull 8, hentes etter hull 9). Tilbudet kommer
-  én gang per økt når bilen står stille på hullet, og kan åpnes fra «Bestill» i dokken. Ingen betaling på skjermen:
-  betales ved henting. Kvitteringen legges i meldingshistorikken. Meny/priser i mock er DEMODATA.
+- **Butikken / bestilling til runding** (`OfferOverlay`, `OrderPromo`, `lib/domain/order.ts`, `OrderService`):
+  banen setter `turnOrder: { promptHole, pickupAfterHole, image }` (Nordvegen: tilbud på hull 8, hentes etter
+  hull 9, toppbilde av klubbhuset). Butikken åpner seg selv én gang per økt når bilen står stille på hullet, og
+  ellers fra kortet på hullskjermen (`OrderPromo`, med pulserende knapp) eller den grønne «Bestill» i dokken.
+  Lagt opp for å selge: bilde per vare (`ShopItem.imageUrl`), salgslinje (`description`), merker klubben setter
+  (`badge`: populær/tilbud/nyhet), tilbudspris (`compareAtNok` → «Spar X kr»), forslag i kurven
+  (`suggestAddOn`: mat uten drikke → foreslå drikke) og én tydelig «Bestill nå». Ingen betaling på skjermen:
+  betales ved henting. Kvitteringen legges i meldingshistorikken.
+  Meny, priser og tilbud i mock er DEMODATA, og bildene i `public/shop/` er illustrasjoner til klubben har egne foto.
 - **Avslutt runden** (`EndRound.tsx`, `rt.endRound()` / `rt.resumeRound()`): merker runden som ferdig
   (`round.finishedAt`). Bilen låses IKKE av knappen – låseregelen låser når bilen står parkert ved klubbhuset.
 - Demoen sender en klubbmelding av seg selv 40 s etter rundestart (`DemoControls.onRoundStart`).

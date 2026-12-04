@@ -76,7 +76,7 @@ export interface Course {
    * Bestilling til runding: på `promptHole` får spillerne tilbud om å bestille fra kafeen og proshopen,
    * slik at det ligger klart når de passerer klubbhuset etter `pickupAfterHole`.
    */
-  turnOrder?: { promptHole: number; pickupAfterHole: number };
+  turnOrder?: { promptHole: number; pickupAfterHole: number; image?: string | null };
   holes: Hole[];
 }
 
@@ -192,13 +192,24 @@ export interface CourseStatus {
 
 export type SafetyLevel = "clear" | "caution" | "danger";
 
-/** Vare i kafeen eller proshopen som kan bestilles fra bilen. Navn og pris kommer fra klubben. */
+/** Vare i kafeen eller proshopen som kan bestilles fra bilen. Navn, bilde og pris kommer fra klubben. */
 export interface ShopItem {
   id: string;
+  /** Hvem som gjør varen klar. */
   shop: "cafe" | "proshop";
+  /** Hva slags vare det er – brukes til forslag («legg til drikke?»). */
+  category: "food" | "drink" | "gear";
   name: string;
+  /** Én kort linje som selger varen. */
+  description?: string;
+  /** Bilde av varen (kvadratisk). Sti i /public eller URL. */
+  imageUrl?: string;
   /** Pris i hele kroner. */
   priceNok: number;
+  /** Ordinær pris når varen er på tilbud (vises overstrøket). */
+  compareAtNok?: number;
+  /** Merke klubben setter på varen. */
+  badge?: "popular" | "deal" | "new";
 }
 
 export interface OrderLine {

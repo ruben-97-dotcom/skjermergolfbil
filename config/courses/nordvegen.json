@@ -13,7 +13,8 @@
   "heroImage": "/courses/nordvegen/velkommen.jpg",
   "turnOrder": {
     "promptHole": 8,
-    "pickupAfterHole": 9
+    "pickupAfterHole": 9,
+    "image": "/courses/nordvegen/klubbhus.jpg"
   },
   "clubhouse": {
     "center": {

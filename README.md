@@ -35,8 +35,10 @@ npm run dev
 Demoen viser **hull 8 på Nordvegen fra tee** (`NEXT_PUBLIC_DEMO_HOLE=8`): bilen står på hvit tee, og en firerball er
 simulert i fairway, som i SafeGolf-appens demo.
 
-Noen sekunder etter «Start runden» kommer tilbudet om å **bestille fra kafeen og proshopen** (klart når man runder
-klubbhuset etter hull 9), og etter ca. 40 sekunder kommer en **melding fra klubben**. Begge er popuper midt på
+Noen sekunder etter «Start runden» åpner **butikken** seg: bestilling fra kafeen og proshopen med bilder, tilbud
+og forslag i kurven (klart når man runder klubbhuset etter hull 9). Den åpnes også fra kortet «Sulten? Bestill nå»
+på hullskjermen og fra «Bestill» i dokken. Varer, priser og bilder er eksempler (`lib/services/mock/mockOrders.ts`,
+`public/shop/`), og etter ca. 40 sekunder kommer en **melding fra klubben**. Begge er popuper midt på
 skjermen som bare kan lukkes med krysset. **Avslutt runden** står oppe til høyre; bilen låses først når den står
 parkert ved klubbhuset.
 

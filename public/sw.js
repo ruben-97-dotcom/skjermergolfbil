@@ -12,7 +12,7 @@ const STATIC = `safegolf-static-${VERSION}`;
 const PAGES = `safegolf-pages-${VERSION}`;
 
 /** Filer som ikke endrer seg mellom versjoner: hentes fra nettbrettet først. */
-const CACHE_FIRST = [/^\/courses\//, /^\/fonts\//, /^\/brand\//, /^\/icons\//, /^\/_next\/static\//];
+const CACHE_FIRST = [/^\/courses\//, /^\/shop\//, /^\/fonts\//, /^\/brand\//, /^\/icons\//, /^\/_next\/static\//];
 /** Film strømmes med delvise svar og lagres ikke. */
 const SKIP = /\.(mp4|webm|mov)$/i;
 

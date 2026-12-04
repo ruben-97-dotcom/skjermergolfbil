@@ -9,6 +9,7 @@ import { IconTarget } from "@/components/cart/icons";
 import { MediaOverlay } from "@/components/cart/MediaOverlay";
 import { MessageOverlay } from "@/components/cart/MessageOverlay";
 import { OfferOverlay } from "@/components/cart/OfferOverlay";
+import { OrderPromo } from "@/components/cart/OrderPromo";
 import { RentalNotice } from "@/components/cart/RentalNotice";
 import { RoundUiContext } from "@/components/cart/RoundUi";
 import { Scaled } from "@/components/cart/Scaled";
@@ -81,12 +82,13 @@ export default function RoundLayout({ children }: { children: ReactNode }) {
               setMapMoved(false);
             }}
             className="glass pointer-events-auto absolute left-4 z-10 flex h-12 items-center gap-2 rounded-full px-5 text-lg font-semibold text-ink active:bg-mist"
-            style={{ bottom: (driving ? EDGE : BOTTOM) + 4 }}
+            style={{ top: 68 }}
           >
             <IconTarget size={22} />
             {t.hole.recenter}
           </button>
         )}
+        {onHolePage && !driving && <OrderPromo bottom={BOTTOM} />}
         <aside
           className={`glass pointer-events-auto absolute flex flex-col overflow-hidden rounded-[28px] transition-[width] duration-300 ${onHolePage && !driving ? "" : "h-full"}`}
           style={{ right: EDGE, top: TOP, width: panelW, maxHeight: canvas.height - TOP - (driving ? EDGE : BOTTOM) }}

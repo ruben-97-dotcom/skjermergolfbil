@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { basketCount, basketLines, basketTotal, changeQuantity, estimatePickupAt } from "./order";
+import { basketCount, basketLines, basketSavings, basketTotal, changeQuantity, estimatePickupAt, suggestAddOn } from "./order";
 import type { ShopItem } from "./types";
 
 const menu: ShopItem[] = [
-  { id: "kaffe", shop: "cafe", name: "Kaffe", priceNok: 35 },
-  { id: "baguett", shop: "cafe", name: "Baguett", priceNok: 89 },
-  { id: "baller", shop: "proshop", name: "Baller", priceNok: 149 },
+  { id: "kaffe", shop: "cafe", category: "drink", name: "Kaffe", priceNok: 35, badge: "popular" },
+  { id: "vann", shop: "cafe", category: "drink", name: "Vann", priceNok: 29 },
+  { id: "baguett", shop: "cafe", category: "food", name: "Baguett", priceNok: 89 },
+  { id: "polse", shop: "cafe", category: "food", name: "Pølse", priceNok: 45 },
+  { id: "meny", shop: "cafe", category: "food", name: "Meny", priceNok: 109, compareAtNok: 124, badge: "deal" },
+  { id: "baller", shop: "proshop", category: "gear", name: "Baller", priceNok: 149 },
 ];
 
 describe("handlekurv", () => {
@@ -40,5 +43,24 @@ describe("hentetid ved klubbhuset", () => {
   });
   it("er nå når man alt har passert klubbhuset", () => {
     expect(estimatePickupAt(holes, 10, 0, NOW, 9)).toBe(NOW);
+  });
+});
+
+describe("salg: tilbud og forslag", () => {
+  it("regner ut hva kunden sparer på tilbudsvarer", () => {
+    expect(basketSavings({ meny: 2, kaffe: 1 }, menu)).toBe(30);
+    expect(basketSavings({ kaffe: 3 }, menu)).toBe(0);
+  });
+  it("foreslår klubbens populære drikke når kurven har mat uten drikke", () => {
+    expect(suggestAddOn({ baguett: 1 }, menu)?.id).toBe("kaffe");
+  });
+  it("foreslår den rimeligste maten når kurven bare har drikke", () => {
+    expect(suggestAddOn({ kaffe: 2 }, menu)?.id).toBe("polse");
+  });
+  it("foreslår ingenting når kurven er tom, har begge deler, bare har utstyr eller har tilbudsmenyen", () => {
+    expect(suggestAddOn({}, menu)).toBeNull();
+    expect(suggestAddOn({ baguett: 1, vann: 1 }, menu)).toBeNull();
+    expect(suggestAddOn({ baller: 1 }, menu)).toBeNull();
+    expect(suggestAddOn({ meny: 1 }, menu)).toBeNull();
   });
 });

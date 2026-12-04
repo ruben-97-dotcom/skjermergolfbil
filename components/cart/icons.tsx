@@ -102,3 +102,6 @@ export const IconExit = ({ size, ...p }: P) => (
 export const IconTarget = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><circle cx="12" cy="12" r="7" /><circle cx="12" cy="12" r="2" fill="currentColor" /><path d="M12 2v3M12 19v3M2 12h3M19 12h3" /></svg>
 );
+export const IconPlus = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p} strokeWidth={2.6}><path d="M12 5v14M5 12h14" /></svg>
+);

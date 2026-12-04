@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<defs>
+<radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#e9f7ee"/><stop offset="1" stop-color="#c9ead6"/></radialGradient>
+<radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="cup" x1="0" x2="1"><stop offset="0" stop-color="#f4ede3"/><stop offset=".55" stop-color="#ffffff"/><stop offset="1" stop-color="#e2d6c6"/></linearGradient>
+<linearGradient id="sleeve" x1="0" x2="1"><stop offset="0" stop-color="#8a5a34"/><stop offset=".5" stop-color="#a9744a"/><stop offset="1" stop-color="#75492a"/></linearGradient>
+<linearGradient id="lid" x1="0" x2="1"><stop offset="0" stop-color="#2f2019"/><stop offset=".5" stop-color="#4a342a"/><stop offset="1" stop-color="#261a14"/></linearGradient><linearGradient id="bread" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f0bd6c"/><stop offset=".6" stop-color="#d9953f"/><stop offset="1" stop-color="#b9742a"/></linearGradient>
+<linearGradient id="bread2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9b05c"/><stop offset="1" stop-color="#c58234"/></linearGradient>
+</defs>
+<rect width="240" height="240" fill="url(#bg)"/>
+<ellipse cx="120" cy="204" rx="92" ry="11" fill="url(#sh)"/>
+<g transform="translate(64 -6) scale(.78)"><path d="M84 88h72l-9 104a8 8 0 0 1-8 7H101a8 8 0 0 1-8-7z" fill="url(#cup)"/>
+<path d="M87 118h66l-4.5 46H91.5z" fill="url(#sleeve)"/>
+<circle cx="120" cy="141" r="11" fill="#f4ede3" opacity=".92"/><path d="M114 141c2-7 10-7 12 0-2 7-10 7-12 0z" fill="#8a5a34"/>
+<rect x="78" y="76" width="84" height="14" rx="6" fill="url(#lid)"/><rect x="88" y="66" width="64" height="13" rx="6" fill="url(#lid)"/>
+<rect x="110" y="64" width="20" height="5" rx="2.5" fill="#1b120e"/><g fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".85"><path d="M104 54c-7-9 7-13 0-23"/><path d="M122 50c-7-9 7-14 0-24"/><path d="M140 54c-7-9 7-13 0-23"/></g></g>
+<g transform="translate(-18 58) scale(.82)"><g transform="rotate(-16 120 128)">
+<rect x="34" y="132" width="172" height="34" rx="17" fill="url(#bread2)"/>
+<path d="M40 134c10-12 20 6 30-4s20 8 30-2 20 8 30-2 20 8 30-2 22 6 34 2v10H40z" fill="#7fbf4a"/>
+<path d="M44 132c12-8 22 4 32-2s22 6 32-2 22 6 32-2 24 4 54 0v8H44z" fill="#a4d968"/>
+<rect x="46" y="120" width="150" height="11" rx="5" fill="#f3a7a0"/><rect x="46" y="120" width="150" height="4" rx="2" fill="#f8c4be"/>
+<path d="M52 122h140l-10 9H62z" fill="#f7d04a"/>
+<circle cx="78" cy="127" r="7" fill="#e5533c"/><circle cx="126" cy="127" r="7" fill="#e5533c"/><circle cx="170" cy="127" r="7" fill="#e5533c"/>
+<path d="M34 118c0-18 14-30 32-30h108c18 0 32 12 32 30z" fill="url(#bread)"/>
+<g fill="none" stroke="#fbe3b0" stroke-width="5" stroke-linecap="round" opacity=".9"><path d="M70 97l14 12"/><path d="M104 95l14 13"/><path d="M138 95l14 13"/><path d="M172 98l10 10"/></g>
+</g></g>
+</svg>

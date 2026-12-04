@@ -47,3 +47,25 @@ export function estimatePickupAt(
   }
   return now + minutes * 60_000;
 }
+
+/** Hvor mye kunden sparer på tilbudsvarene i kurven (ordinær pris minus tilbudspris). */
+export function basketSavings(basket: Basket, menu: ShopItem[]): number {
+  return menu.reduce((sum, m) => sum + (basket[m.id] ?? 0) * Math.max(0, (m.compareAtNok ?? m.priceNok) - m.priceNok), 0);
+}
+
+/**
+ * Forslag i kurven: har kunden mat, men ingen drikke, foreslås en drikke – og omvendt.
+ * Klubbens «populær»-vare foreslås først, ellers den rimeligste. Ingen forslag når begge deler er med
+ * (en tilbudsmeny teller som begge), eller når kurven er tom eller bare har utstyr.
+ */
+export function suggestAddOn(basket: Basket, menu: ShopItem[]): ShopItem | null {
+  const inBasket = menu.filter((m) => (basket[m.id] ?? 0) > 0);
+  if (inBasket.some((m) => m.badge === "deal")) return null;
+  const hasFood = inBasket.some((m) => m.category === "food");
+  const hasDrink = inBasket.some((m) => m.category === "drink");
+  if (hasFood === hasDrink) return null;
+  const wanted = hasFood ? "drink" : "food";
+  const candidates = menu.filter((m) => m.category === wanted && m.badge !== "deal");
+  const pick = (list: ShopItem[]) => [...list].sort((a, b) => a.priceNok - b.priceNok)[0] ?? null;
+  return pick(candidates.filter((m) => m.badge === "popular")) ?? pick(candidates);
+}

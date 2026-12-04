@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<defs>
+<radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#fbf1e2"/><stop offset="1" stop-color="#ecd9bf"/></radialGradient>
+<radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="cup" x1="0" x2="1"><stop offset="0" stop-color="#f4ede3"/><stop offset=".55" stop-color="#ffffff"/><stop offset="1" stop-color="#e2d6c6"/></linearGradient>
+<linearGradient id="sleeve" x1="0" x2="1"><stop offset="0" stop-color="#8a5a34"/><stop offset=".5" stop-color="#a9744a"/><stop offset="1" stop-color="#75492a"/></linearGradient>
+<linearGradient id="lid" x1="0" x2="1"><stop offset="0" stop-color="#2f2019"/><stop offset=".5" stop-color="#4a342a"/><stop offset="1" stop-color="#261a14"/></linearGradient>
+</defs>
+<rect width="240" height="240" fill="url(#bg)"/>
+<ellipse cx="120" cy="202" rx="52" ry="10" fill="url(#sh)"/>
+<path d="M84 88h72l-9 104a8 8 0 0 1-8 7H101a8 8 0 0 1-8-7z" fill="url(#cup)"/>
+<path d="M87 118h66l-4.5 46H91.5z" fill="url(#sleeve)"/>
+<circle cx="120" cy="141" r="11" fill="#f4ede3" opacity=".92"/><path d="M114 141c2-7 10-7 12 0-2 7-10 7-12 0z" fill="#8a5a34"/>
+<rect x="78" y="76" width="84" height="14" rx="6" fill="url(#lid)"/><rect x="88" y="66" width="64" height="13" rx="6" fill="url(#lid)"/>
+<rect x="110" y="64" width="20" height="5" rx="2.5" fill="#1b120e"/><g fill="none" stroke="#ffffff" stroke-width="5" stroke-linecap="round" opacity=".85"><path d="M104 54c-7-9 7-13 0-23"/><path d="M122 50c-7-9 7-14 0-24"/><path d="M140 54c-7-9 7-13 0-23"/></g>
+</svg>

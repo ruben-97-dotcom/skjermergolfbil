@@ -5,7 +5,7 @@
 import { build } from "esbuild";
 import postcss from "postcss";
 import tailwind from "@tailwindcss/postcss";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { extname, join } from "node:path";
 
 const ROOT = new URL("..", import.meta.url).pathname;
@@ -26,6 +26,8 @@ css = css.replace(/url\("(\/fonts\/[^"]+)"\)/g, (_, p) => `url("${dataUri(p)}")`
 const course = JSON.parse(readFileSync(join(ROOT, "config/courses/nordvegen.json"), "utf8"));
 const paths = new Set(["/brand/safegolf-farge.svg", "/brand/safegolf-negativ.svg"]);
 if (course.heroImage) paths.add(course.heroImage);
+if (course.turnOrder?.image) paths.add(course.turnOrder.image);
+for (const f of readdirSync(pub("/shop"))) paths.add(`/shop/${f}`); // produktbildene i butikken
 for (const h of course.holes) for (const v of Object.values(h.media ?? {})) if (v) paths.add(v);
 const assets = Object.fromEntries([...paths].map((p) => [p, dataUri(p)]));
 

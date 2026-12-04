@@ -8,6 +8,7 @@ import type { Course } from "@/lib/domain/types";
 export function courseAssets(course: Course): string[] {
   const urls = new Set<string>();
   if (course.heroImage) urls.add(course.heroImage);
+  if (course.turnOrder?.image) urls.add(course.turnOrder.image);
   for (const h of course.holes) {
     if (h.model3d) urls.add(h.model3d.url);
     if (h.media?.cameraStill) urls.add(h.media.cameraStill);

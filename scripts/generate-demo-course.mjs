@@ -22,7 +22,7 @@ const COURSES = [
     // Hull med SafeGolf-kamera ved blindsone, og klubbens dronefilm.
     blind: [8],
     // På hull 8 tilbys bestilling fra kafé og proshop, klart når man runder klubbhuset etter hull 9.
-    turnOrder: { promptHole: 8, pickupAfterHole: 9 },
+    turnOrder: { promptHole: 8, pickupAfterHole: 9, image: "/courses/nordvegen/klubbhus.jpg" },
     // Hull 8 er målt opp (Kartverkets flyfoto, samme tall som SafeGolf-appen): hvit tee og flagg.
     // Resten av banen legges i en sløyfe rundt det, så simuleringen henger sammen.
     anchor: {

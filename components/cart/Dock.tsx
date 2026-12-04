@@ -45,7 +45,12 @@ export function Dock({ onCamera, onNext, onOrder, hasCamera, canNext }: {
 
       <span className="flex-1" />
 
-      {onOrder && <DockButton onClick={onOrder} icon={<IconBag size={26} />}>{t.order.button}</DockButton>}
+      {onOrder && (
+        <button type="button" onClick={onOrder} className="flex h-14 items-center gap-2.5 whitespace-nowrap rounded-[18px] bg-brand px-5 text-xl font-semibold text-white active:bg-forest-2">
+          <IconBag size={26} />
+          {t.order.button}
+        </button>
+      )}
       <DockButton onClick={onCamera} disabled={!hasCamera} icon={<IconCamera size={26} />}>{t.dock.camera}</DockButton>
       {onNext && (
         <button type="button" onClick={onNext} disabled={!canNext} className="flex h-14 items-center gap-2.5 whitespace-nowrap rounded-[18px] bg-brand px-6 text-xl font-semibold text-white active:bg-forest-2 disabled:opacity-40">

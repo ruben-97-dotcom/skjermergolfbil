@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+<defs>
+<radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#edf2f1"/><stop offset="1" stop-color="#d5e0dd"/></radialGradient>
+<radialGradient id="sh" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#000" stop-opacity=".28"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="glove" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#dfe5e2"/></linearGradient>
+</defs>
+<rect width="240" height="240" fill="url(#bg)"/>
+<ellipse cx="120" cy="208" rx="60" ry="9" fill="url(#sh)"/>
+<g transform="rotate(-8 120 124)">
+<rect x="78" y="48" width="21" height="84" rx="10.5" fill="url(#glove)"/>
+<rect x="102" y="34" width="21" height="98" rx="10.5" fill="url(#glove)"/>
+<rect x="126" y="40" width="21" height="92" rx="10.5" fill="url(#glove)"/>
+<rect x="150" y="58" width="20" height="76" rx="10" fill="url(#glove)"/>
+<path d="M56 118c6-14 20-10 22 4l6 22H70c-10 0-18-14-14-26z" fill="url(#glove)"/>
+<path d="M74 112h98v62a26 26 0 0 1-26 26h-44a28 28 0 0 1-28-28z" fill="url(#glove)"/>
+<path d="M82 176h82v14a14 14 0 0 1-14 14h-54a14 14 0 0 1-14-14z" fill="#0e3b2c"/>
+<rect x="118" y="150" width="46" height="26" rx="8" fill="#17955a"/><circle cx="141" cy="163" r="6" fill="#ffffff"/>
+<g fill="#c3ccc7"><circle cx="89" cy="62" r="2"/><circle cx="89" cy="74" r="2"/><circle cx="112" cy="50" r="2"/><circle cx="112" cy="62" r="2"/><circle cx="136" cy="56" r="2"/><circle cx="136" cy="68" r="2"/><circle cx="160" cy="74" r="2"/></g>
+<path d="M99 132v-20M123 132v-22M147 132v-20" stroke="#cfd7d2" stroke-width="2" stroke-linecap="round"/>
+</g>
+</svg>

@@ -1,16 +1,20 @@
 import type { Order, OrderLine, RentalSession, ShopItem } from "@/lib/domain/types";
 import type { Clock, OrderService } from "../types";
 
-/** DEMODATA: varer og priser er eksempler, ikke klubbens ekte prisliste. */
+/**
+ * DEMODATA: varer, tekster, priser og tilbud er eksempler – ikke klubbens ekte prisliste.
+ * Bildene er illustrasjoner (public/shop/). Klubbens egne foto byttes inn ved å peke `imageUrl` på dem.
+ */
 const MENU: ShopItem[] = [
-  { id: "baguett", shop: "cafe", name: "Baguett med skinke og ost", priceNok: 89 },
-  { id: "polse", shop: "cafe", name: "Pølse i brød", priceNok: 45 },
-  { id: "kaffe", shop: "cafe", name: "Kaffe", priceNok: 35 },
-  { id: "mineralvann", shop: "cafe", name: "Mineralvann", priceNok: 39 },
-  { id: "sjokolade", shop: "cafe", name: "Sjokolade", priceNok: 29 },
-  { id: "baller", shop: "proshop", name: "Golfballer, 3 stk", priceNok: 149 },
-  { id: "pegger", shop: "proshop", name: "Pegger, pose", priceNok: 39 },
-  { id: "hanske", shop: "proshop", name: "Golfhanske", priceNok: 249 },
+  { id: "meny", shop: "cafe", category: "food", name: "Rundingsmeny", description: "Baguett og valgfri kaffe eller mineralvann", imageUrl: "/shop/meny.svg", priceNok: 109, compareAtNok: 124, badge: "deal" },
+  { id: "baguett", shop: "cafe", category: "food", name: "Baguett med skinke og ost", description: "Med salat og dressing", imageUrl: "/shop/baguett.svg", priceNok: 89 },
+  { id: "polse", shop: "cafe", category: "food", name: "Pølse i brød", description: "Med sprøstekt løk og sennep", imageUrl: "/shop/polse.svg", priceNok: 45 },
+  { id: "kaffe", shop: "cafe", category: "drink", name: "Kaffe", description: "Varm kopp til siste ni", imageUrl: "/shop/kaffe.svg", priceNok: 35, badge: "popular" },
+  { id: "mineralvann", shop: "cafe", category: "drink", name: "Mineralvann", description: "Kald flaske, 0,5 l", imageUrl: "/shop/mineralvann.svg", priceNok: 39 },
+  { id: "sjokolade", shop: "cafe", category: "food", name: "Sjokolade", description: "Litt ekstra energi", imageUrl: "/shop/sjokolade.svg", priceNok: 29 },
+  { id: "baller", shop: "proshop", category: "gear", name: "Golfballer, 3 stk", description: "Mistet noen på første ni?", imageUrl: "/shop/baller.svg", priceNok: 149, badge: "popular" },
+  { id: "pegger", shop: "proshop", category: "gear", name: "Pegger", description: "Pose med 20 stk", imageUrl: "/shop/pegger.svg", priceNok: 39 },
+  { id: "hanske", shop: "proshop", category: "gear", name: "Golfhanske", description: "Bedre grep på siste ni", imageUrl: "/shop/hanske.svg", priceNok: 249 },
 ];
 
 /** Mock av bestilling til kafé og proshop. Logger til konsollen i stedet for å sende til kassa. */
