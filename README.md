@@ -129,6 +129,10 @@ npm run build:demo-page
 Lager `out-demo/index.html`: hele demoen i én fil (app, fonter, bilder, dronefilm og 3D-modellen av hull 8).
 Demosiden viser appen på en nettbrettskjerm i en golfbil, alltid i liggende 16:10-format, uansett om den åpnes
 på telefon, nettbrett eller PC (`NEXT_PUBLIC_DEMO_FRAME=true`). På det ekte nettbrettet er rammen av.
+
+**Vise appen i fullskjerm (f.eks. på en iPad):** trykk «Fullskjerm» nede til høyre. Da forsvinner golfbilen rundt,
+og appen fyller skjermen slik den gjør på nettbrettet i bilen. Den smale hanken i kanten til høyre tar deg tilbake.
+Helt uten Safari-linjer: åpne adressen i Safari → Del → «Legg til på Hjem-skjerm», og start appen fra ikonet.
 Den kan publiseres som en side eller åpnes fra en hvilken som helst webserver.
 
 ## Skript

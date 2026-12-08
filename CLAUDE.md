@@ -166,7 +166,10 @@ kamerabilder når kameraet åpnes. Film lagres ikke. Oppdatert modell eller ny v
 `npm run build:demo-page` → `out-demo/index.html` (én fil, ~6 MB, alt innebygd) for deling uten server.
 Demosiden bygges med `NEXT_PUBLIC_DEMO_FRAME=true`: appen vises på en nettbrettskjerm montert i en golfbil
 (`components/demo/DeviceFrame.tsx`), alltid i 16:10 liggende, og skaleres som en helhet på telefon og PC.
-På det ekte nettbrettet er rammen av, og appen fyller hele vinduet. `ScreenRoot` måler flaten appen tegner på,
+**Fullskjerm-knappen** nede til høyre i rammen (`lib/hooks/useDemoFullscreen.ts`) tar bort golfbilen så appen fyller
+hele vinduet, og ber nettleseren skjule adresselinjen der det er lov. En smal hank i kanten til høyre (eller Esc) går
+tilbake; den ligger i margen utenfor panelene og dekker ingen knapper. Valget huskes på enheten, og en app lagt til på
+Hjem-skjermen starter rett i fullskjerm. På det ekte nettbrettet er rammen av, og appen fyller hele vinduet. `ScreenRoot` måler flaten appen tegner på,
 og `useCanvas()` skalerer etter den (ikke etter vinduet).
 Bruker de samme komponentene; `standalone/` erstatter `next/navigation`, `next/link` og `next/dynamic` med en
 ruter i minnet. 3D-modellen legges i en srcdoc-ramme, og byggeskriptet lapper modellens opprinnelsessjekk der.

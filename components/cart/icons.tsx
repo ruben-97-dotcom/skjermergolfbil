@@ -117,3 +117,9 @@ export const IconPhone = ({ size, ...p }: P) => (
 export const IconFly = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><path d="M21 3 3 10.5l7 2.5 2.5 7L21 3z" /><path d="m10 13 4.5-4.5" /></svg>
 );
+export const IconExpand = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5" /></svg>
+);
+export const IconShrink = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5" /></svg>
+);

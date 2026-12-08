@@ -288,6 +288,9 @@ export const nb = {
     status: "Status",
     frameAlt: "SafeGolf-skjermen i golfbilen",
     rotateHint: "Snu telefonen for større skjerm",
+    fullscreen: "Fullskjerm",
+    fullscreenHint: "Vis appen slik den ser ut på nettbrettet",
+    exitFullscreen: "Tilbake til golfbilen",
   },
   errors: { gps: "GPS-feil: {msg}" },
 } as const;
