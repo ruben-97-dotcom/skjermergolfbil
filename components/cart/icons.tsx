@@ -123,3 +123,9 @@ export const IconExpand = ({ size, ...p }: P) => (
 export const IconShrink = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5" /></svg>
 );
+export const IconWrench = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M14.7 6.3a4 4 0 0 0-5.3 5.2L3.5 17.4a2.1 2.1 0 0 0 3 3l6-5.9a4 4 0 0 0 5.1-5.3L15 11.8l-2.8-2.8 2.5-2.7z" /></svg>
+);
+export const IconWarning = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M12 3.5 2.5 20h19L12 3.5z" /><path d="M12 10v4.5M12 17.4v.1" /></svg>
+);

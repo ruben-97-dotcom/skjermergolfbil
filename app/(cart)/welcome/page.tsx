@@ -5,7 +5,9 @@ import { useState, type ReactNode } from "react";
 import { Battery } from "@/components/cart/Battery";
 import { Clock } from "@/components/cart/Clock";
 import { CourseHero } from "@/components/cart/CourseHero";
-import { IconArrowRight, IconCart, IconClock, IconGroup } from "@/components/cart/icons";
+import { IconArrowRight, IconCart, IconClock, IconGroup, IconWrench } from "@/components/cart/icons";
+import { MessageOverlay } from "@/components/cart/MessageOverlay";
+import { ReportProblemDialog } from "@/components/cart/ReportProblem";
 import { Logo } from "@/components/cart/Logo";
 import { Scaled } from "@/components/cart/Scaled";
 import { fmt, formatTime, joinNames } from "@/lib/i18n";
@@ -19,6 +21,8 @@ export default function WelcomePage() {
   const session = useRuntime((s) => s.session);
   const courseName = useRuntime((s) => s.course.name);
   const [busy, setBusy] = useState(false);
+  const cartNumber = useRuntime((s) => s.clubLink?.cart ?? s.session?.cart.number);
+  const [problem, setProblem] = useState(false);
   const [error, setError] = useState<string | null>(null);
   if (!session) return null;
   const names = joinNames(session.players.map((p) => p.firstName), t.welcome.and);
@@ -36,11 +40,14 @@ export default function WelcomePage() {
           <p className="text-2xl font-medium text-white/85">{courseName}</p>
           <h1 className="display mt-2 text-[88px] font-semibold leading-[1.02]">{fmt(t.welcome.greeting, { names })}</h1>
         </div>
-        <span />
+        <button type="button" onClick={() => setProblem(true)} className="flex h-14 items-center gap-3 self-start rounded-full bg-white/90 px-6 text-xl font-semibold text-ink active:bg-white">
+          <IconWrench size={24} />
+          {t.problem.button}
+        </button>
       </section>
 
       <section className="glass absolute bottom-6 right-6 top-6 flex w-[460px] flex-col gap-1 rounded-[32px] p-7">
-        <Row icon={<IconCart size={30} />} label={fmt(t.welcome.cart, { n: session.cart.number })} />
+        <Row icon={<IconCart size={30} />} label={fmt(t.welcome.cart, { n: cartNumber ?? "" })} />
         <Row icon={<IconClock size={30} />} label={fmt(t.welcome.validUntil, { time: formatTime(session.validTo) })} />
         <Row icon={<IconGroup size={30} />} label={names} />
         <div className="flex items-center justify-between border-b border-line py-4">
@@ -64,6 +71,8 @@ export default function WelcomePage() {
           {!busy && <IconArrowRight size={36} />}
         </button>
       </section>
+      {problem && <ReportProblemDialog onClose={() => setProblem(false)} />}
+      <MessageOverlay />
       </Scaled>
     </main>
   );

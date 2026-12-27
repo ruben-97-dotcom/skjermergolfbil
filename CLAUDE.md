@@ -28,10 +28,10 @@ lib/domain/        Rene typer og forretningslogikk. INGEN React, INGEN tjenester
 lib/services/
   types.ts         Grensesnittene: BookingService, CartController, LocationProvider, SimulationControls,
                    MessageService, CourseStatusService, ScoreService, ScoreSubmissionAdapter, OrderService, PaymentService,
-                   CourseRepository, Clock
+                   ClubLinkService, CourseRepository, Clock
   index.ts         ETT sted der implementasjon velges (NEXT_PUBLIC_DEMO_MODE / NEXT_PUBLIC_LOCATION_SOURCE)
   mock/            Demo-implementasjoner (SimClock, SimRoute, SimulatedLocationProvider, Mock*)
-  real/            Ekte: BrowserGeolocationProvider (fungerer), resten er stubber med TODO (Supabase, ESP32, GolfBox)
+  real/            Ekte: BrowserGeolocationProvider og PortalClubLink (fungerer), resten er stubber med TODO (Supabase, ESP32, GolfBox)
   guardedCartController.ts  Vakt rundt CartController: lock() avvises når bilen ikke står stille
   checkout.ts      Betaling + bestilling i riktig rekkefølge (reserver → bestill → trekk)
 lib/state/
@@ -112,6 +112,17 @@ Ukjent avstand til gruppen foran regnes som ikke-kø (bevisst valg, så tempo fu
 - **Avslutt runden** (`EndRound.tsx`, `rt.endRound()` / `rt.resumeRound()`): merker runden som ferdig
   (`round.finishedAt`). Bilen låses IKKE av knappen – låseregelen låser når bilen står parkert ved klubbhuset.
 - Demoen sender en klubbmelding av seg selv 40 s etter rundestart (`DemoControls.onRoundStart`).
+
+## Meld problem og koblingen til klubben (Syntriq-portalen)
+- «Meld problem» ligger i dokken og på velkomstskjermen, aldri mens bilen kjører: hva som er galt → om bilen kan kjøres → beskjed til klubben
+  (`components/cart/ReportProblem.tsx`, `lib/domain/cartProblem.ts`). Bare faste valg, aldri fri tekst, og klubben ser bare hvilken bil det er.
+  Feil på bremser eller styring betyr alltid at bilen må stå. Det påvirker aldri låsingen.
+- `ClubLinkService` (`real/portalClubLink.ts`): skjermen kobles til bilen med en engangskode fra portalen (Golfbiler → bilen → «Koble til skjerm»),
+  som tastes i ansattmodus (`PairScreen.tsx`). Nøkkelen ligger på nettbrettet. Uten kobling gjøres det ingen kall.
+  Hvert tiende sekund sier skjermen fra at den er på nett, og får meldinger fra klubben i svaret. **Posisjonen sendes bare fra ekte GPS**, aldri den simulerte, og
+  portalen beholder bare den siste. Meldinger eldre enn en time vises ikke for de neste som får bilen.
+- I demoen (`mock/demoClubLink.ts`) vises flyten uten at noe sendes, til skjermen er koblet til en testklubb. Da er det på ekte.
+- Kategoriene må være de samme som i portalen (`golf_bil_kategori_navn`, portal-syntriq `db/golf-bil-problemer-2026-12-27.sql`).
 
 ## Tee-demo (standard i demoen)
 `NEXT_PUBLIC_DEMO_HOLE=8`: bilen står på hvit tee på hull 8 og kjører ikke rundt banen. Folk simuleres ute på

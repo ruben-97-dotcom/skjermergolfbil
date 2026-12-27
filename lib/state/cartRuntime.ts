@@ -18,7 +18,8 @@ import type { ClubMessage, Course, CourseStatus, LocationFix, Order, OrderLine, 
 import { fmt, formatTime, getDictionary } from "@/lib/i18n";
 import { payAndPlaceOrder, type CheckoutResult } from "@/lib/services/checkout";
 import { GuardedCartController, UnsafeLockError } from "@/lib/services/guardedCartController";
-import type { CodeValidation, DemoPlace, DemoScenario, PaymentOptions, Services } from "@/lib/services/types";
+import type { CartProblem } from "@/lib/domain/cartProblem";
+import type { ClubLink, CodeValidation, DemoPlace, DemoScenario, PaymentOptions, Services } from "@/lib/services/types";
 
 export type Phase = "locked" | "welcome" | "round" | "staff";
 
@@ -62,6 +63,8 @@ export interface RuntimeState {
   offerOpen: boolean;
   offerShown: boolean;
   orders: Order[];
+  /** Bilen skjermen er koblet til i portalen (null = ikke koblet til). */
+  clubLink: ClubLink | null;
 }
 
 type Listener = () => void;
@@ -105,6 +108,7 @@ export class CartRuntime {
       offerOpen: false,
       offerShown: false,
       orders: [],
+      clubLink: services.clubLink.getLink(),
     };
     // ALL låsing går gjennom vakten – se lib/domain/lockPolicy.ts.
     this.cart = new GuardedCartController(services.cart, () => this.lockContext());
@@ -119,8 +123,11 @@ export class CartRuntime {
     this.unsubs.push(
       s.location.subscribe((fix) => this.onFix(fix)),
       s.messages.subscribe((m) => this.onMessage(m)),
+      s.clubLink.subscribe((clubLink) => this.set({ clubLink })),
+      s.clubLink.onMessage((m) => this.onMessage(m)),
       s.courseStatus.subscribe((cs) => this.onCourseStatus(cs)),
     );
+    s.clubLink.start();
     if (s.location.onError) this.unsubs.push(s.location.onError((msg) => this.set({ gpsError: msg })));
     this.timers.push(setInterval(() => this.tick(), 1000));
     this.timers.push(setInterval(() => this.refreshBattery(), 10_000));
@@ -139,6 +146,7 @@ export class CartRuntime {
     this.timers = [];
     this.unsubs = [];
     this.services.location.stop();
+    this.services.clubLink.stop();
   }
 
   // ---------- store-API ----------
@@ -215,7 +223,15 @@ export class CartRuntime {
   acknowledgeMessage(id: string) {
     this.set({ acknowledged: { ...this.state.acknowledged, [id]: true } });
     void this.services.messages.acknowledge(id);
+    this.services.clubLink.acknowledge(id);
   }
+
+  // ---------- klubben (portalen) ----------
+
+  pairScreen = (code: string) => this.services.clubLink.pair(code);
+  unpairScreen = () => this.services.clubLink.unpair();
+  /** Sier fra til klubben at noe er galt med bilen. Påvirker aldri låsing eller kjøring. */
+  reportProblem = (problem: CartProblem, cannotDrive: boolean) => this.services.clubLink.report(problem, cannotDrive);
 
   dismissRentalNotice() {
     this.set({ rentalNotice: null });
@@ -408,6 +424,7 @@ export class CartRuntime {
 
   private onMessage(m: ClubMessage) {
     if (!this.state.session) return; // ingen i bilen – ingenting å vise
+    if (this.state.messages.some((x) => x.id === m.id)) return; // uleste meldinger fra portalen kommer flere ganger
     this.set({ messages: [...this.state.messages, m] });
   }
 

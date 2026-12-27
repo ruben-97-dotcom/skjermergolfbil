@@ -14,9 +14,11 @@ import { Esp32CartController } from "./real/esp32Cart";
 import { SupabaseBookingService } from "./real/supabaseBooking";
 import { SupabaseMessageService } from "./real/supabaseMessages";
 import { SupabaseOrderService } from "./real/supabaseOrders";
+import { PortalClubLink } from "./real/portalClubLink";
 import { BackendPaymentService } from "./real/payments";
 import { ApiCourseStatusService } from "./real/apiCourseStatus";
 import { systemClock } from "./real/systemClock";
+import { DemoClubLink } from "./mock/demoClubLink";
 import { LocalScoreService } from "./mock/localScore";
 import { MockBookingService } from "./mock/mockBooking";
 import { MockCartController } from "./mock/mockCart";
@@ -46,12 +48,13 @@ function createServices(): Services {
   const course = courses.getCourseSync(env.courseId);
 
   if (!env.demoMode) {
+    const location = new BrowserGeolocationProvider();
     return {
       mode: "production",
       clock: systemClock,
       booking: new SupabaseBookingService(),
       cart: new Esp32CartController(),
-      location: new BrowserGeolocationProvider(),
+      location,
       simulation: null,
       messages: new SupabaseMessageService(),
       courseStatus: new ApiCourseStatusService(),
@@ -59,6 +62,7 @@ function createServices(): Services {
       scoreSubmission: new GolfBoxScoreAdapter(),
       orders: new SupabaseOrderService(),
       payments: new BackendPaymentService(),
+      clubLink: new PortalClubLink(systemClock, location),
       courses,
       demo: null,
     };
@@ -99,6 +103,7 @@ function createServices(): Services {
     return {
       ...shared,
       location,
+      clubLink: new DemoClubLink(systemClock, location),
       simulation: null,
       courseStatus,
       demo: {
@@ -123,9 +128,11 @@ function createServices(): Services {
   // Simulert kjøring over hele banen (eller ekte GPS i demomodus).
   const sim = env.locationSource === "simulated" ? new SimulatedLocationProvider(course, clock, env.simSpeed) : null;
   const courseStatus = new MockCourseStatusService(course, clock, sim);
+  const location = sim ?? new BrowserGeolocationProvider();
   return {
     ...shared,
-    location: sim ?? new BrowserGeolocationProvider(),
+    location,
+    clubLink: new DemoClubLink(systemClock, location),
     simulation: sim,
     courseStatus,
     demo: {

@@ -2,6 +2,7 @@
  * Tjenestegrensesnitt. UI-koden snakker KUN med disse – aldri direkte med
  * mock-, Supabase- eller ESP32-kode. Implementasjon velges i ./index.ts.
  */
+import type { CartProblem } from "@/lib/domain/cartProblem";
 import type { ClubMessage, Course, CourseStatus, EpochMs, LocationFix, Order, OrderLine, Payment, PaymentMethod, RentalSession, Score, ShopItem } from "@/lib/domain/types";
 
 export type Unsubscribe = () => void;
@@ -104,6 +105,36 @@ export interface PaymentService {
   cancel(payment: Payment): Promise<void>;
 }
 
+/** Hvilken bil skjermen er koblet til i portalen. */
+export interface ClubLink {
+  club: string;
+  cart: number;
+}
+
+export type PairResult = { ok: true } | { ok: false; reason: "invalid" | "network" };
+/** `sent: false` = demo uten kobling: flyten vises, men ingenting er sendt. */
+export type ReportResult = { ok: true; stop: boolean; sent: boolean } | { ok: false; reason: "notPaired" | "network" | "tooMany" };
+
+/**
+ * Koblingen til klubben i portalen: melde problemer og få svar tilbake. Skjermen får aldri vite hvem som leier, og
+ * portalen får aldri vite hvem som melder – bare hvilken bil det gjelder.
+ */
+export interface ClubLinkService {
+  /** Stabil referanse til neste endring. null = ikke koblet til. */
+  getLink(): ClubLink | null;
+  subscribe(cb: (link: ClubLink | null) => void): Unsubscribe;
+  /** Meldinger klubben sender til bilen. En ulest melding kan komme flere ganger. */
+  onMessage(cb: (msg: ClubMessage) => void): Unsubscribe;
+  start(): void;
+  stop(): void;
+  /** Koden får klubben under Golfbiler → bilen → «Koble til skjerm». */
+  pair(code: string): Promise<PairResult>;
+  /** Glemmer nøkkelen på nettbrettet. */
+  unpair(): void;
+  acknowledge(messageId: string): void;
+  report(problem: CartProblem, cannotDrive: boolean): Promise<ReportResult>;
+}
+
 export interface CourseRepository {
   getCourse(id: string): Promise<Course>;
 }
@@ -121,6 +152,7 @@ export interface Services {
   scoreSubmission: ScoreSubmissionAdapter;
   orders: OrderService;
   payments: PaymentService;
+  clubLink: ClubLinkService;
   courses: CourseRepository;
   /** Kun i demo: kontroller for demopanelet. */
   demo: DemoControls | null;

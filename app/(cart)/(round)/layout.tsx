@@ -12,6 +12,7 @@ import { OfferOverlay } from "@/components/cart/OfferOverlay";
 import { OrderPromo } from "@/components/cart/OrderPromo";
 import { RentalNotice } from "@/components/cart/RentalNotice";
 import { RoundUiContext } from "@/components/cart/RoundUi";
+import { ReportProblemDialog } from "@/components/cart/ReportProblem";
 import { Scaled } from "@/components/cart/Scaled";
 import { Stage } from "@/components/cart/Stage";
 import { TopStatus } from "@/components/cart/TopStatus";
@@ -44,6 +45,7 @@ export default function RoundLayout({ children }: { children: ReactNode }) {
   const ended = useRuntime((s) => s.round.finishedAt != null);
   const [camera, setCamera] = useState(false);
   const [endConfirm, setEndConfirm] = useState(false);
+  const [problem, setProblem] = useState(false);
   // Dagens pinne (fra klubben). Uten den står pinnen i det innmålte flagget.
   const pin = useRuntime((s) => s.courseStatus?.pins?.[s.round.currentHole] ?? null);
   // Kartet: visning (oversikt, flyover, green ovenfra), «Sentrer» og måling til et punkt.
@@ -106,6 +108,7 @@ export default function RoundLayout({ children }: { children: ReactNode }) {
         {!driving && (
           <Dock
             onCamera={() => setCamera(true)}
+            onProblem={() => setProblem(true)}
             onNext={fixedHole ? null : () => rt.setHole(hole.number + 1)}
             onOrder={course.turnOrder ? () => rt.openOffer() : null}
             hasCamera={hasCamera}
@@ -113,9 +116,10 @@ export default function RoundLayout({ children }: { children: ReactNode }) {
           />
         )}
         {camera && <MediaOverlay hole={hole} cameraOnline={cameraOnline} onClose={() => setCamera(false)} />}
-        {/* Popuper, viktigst øverst: bestilling < leietid < klubbmelding < runden avsluttet */}
+        {/* Popuper, viktigst øverst: bestilling < leietid < meld problem < klubbmelding < runden avsluttet */}
         <OfferOverlay />
         <RentalNotice />
+        {problem && !driving && <ReportProblemDialog onClose={() => setProblem(false)} />}
         <MessageOverlay />
         <RoundEndedNotice />
         {endConfirm && <EndRoundDialog onClose={() => setEndConfirm(false)} />}

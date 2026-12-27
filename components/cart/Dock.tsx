@@ -5,11 +5,12 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { useT } from "@/lib/i18n/useT";
 import { useRuntime } from "@/lib/state/RuntimeProvider";
-import { IconArrowRight, IconBag, IconCamera, IconCard, IconChat, IconClock, IconFlag } from "./icons";
+import { IconArrowRight, IconBag, IconCamera, IconCard, IconChat, IconClock, IconFlag, IconWrench } from "./icons";
 
 /** Dokken nederst: fanene til venstre; bestilling og handlinger for hullet til høyre. `onNext = null` skjuler «Neste hull». */
-export function Dock({ onCamera, onNext, onOrder, hasCamera, canNext }: {
+export function Dock({ onCamera, onProblem, onNext, onOrder, hasCamera, canNext }: {
   onCamera: () => void;
+  onProblem: () => void;
   onNext: (() => void) | null;
   /** Åpner bestilling til kafé/proshop. null = banen har ikke bestilling. */
   onOrder: (() => void) | null;
@@ -26,7 +27,7 @@ export function Dock({ onCamera, onNext, onOrder, hasCamera, canNext }: {
     { href: "/messages", label: t.tabs.messages, Icon: IconChat, badge: unread },
   ];
   return (
-    <nav className="glass pointer-events-auto absolute inset-x-4 bottom-3 z-20 flex h-[76px] items-center gap-1.5 rounded-[26px] px-2.5">
+    <nav className={`glass pointer-events-auto absolute inset-x-4 bottom-3 z-20 flex h-[76px] items-center gap-1.5 rounded-[26px] px-2.5 ${onNext ? "[&>:is(a,button)]:px-4" : ""}`}>
       {tabs.map(({ href, label, Icon, badge }) => {
         const active = path === href;
         return (
@@ -44,6 +45,8 @@ export function Dock({ onCamera, onNext, onOrder, hasCamera, canNext }: {
       })}
 
       <span className="flex-1" />
+
+      <DockButton onClick={onProblem} icon={<IconWrench size={26} />}>{t.problem.button}</DockButton>
 
       {onOrder && (
         <button type="button" onClick={onOrder} className="flex h-14 items-center gap-2.5 whitespace-nowrap rounded-[18px] bg-brand px-5 text-xl font-semibold text-white active:bg-forest-2">
