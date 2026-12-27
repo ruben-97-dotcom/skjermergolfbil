@@ -33,6 +33,9 @@ tempo, scorekort, leietid, kjøremodus, automatisk låsing med sikkerhetsregel, 
   `CourseStatus.pins`. Greenkant (`hole.green.outline`) må måles inn for hvert hull.
 - SafeGolf-kameraer: koble `CourseStatusService` til ekte deteksjon (blindhull, turgåere, greenkeeper) og vis kamerabilde i `CameraTile`.
 
+- Koble «Spill igjennom», alarmen til klubben og turneringen til de samme serverfunksjonene som SafeGolf-appen, med en tilfeldig nøkkel per runde
+  som aldri knyttes til bookingen. Ekte flagg fra Flaggplassering, og ekte møtepunkt og hjertestartere fra klubben.
+
 ## Fase 4 – Pace of play-dashboard
 - Sanntidsvisning av alle grupper mot måltid, kø-deteksjon, varsling av marshal.
 - Historikk og rapporter per dag/hull for å justere måltider.

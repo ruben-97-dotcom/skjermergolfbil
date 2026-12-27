@@ -3,6 +3,8 @@
  * mock-, Supabase- eller ESP32-kode. Implementasjon velges i ./index.ts.
  */
 import type { Weather } from "@/lib/domain/weather";
+import type { AlarmState, EmergencyAlarm } from "@/lib/domain/emergency";
+import type { PlayThrough, PlayThroughAnswer, PlayThroughKind } from "@/lib/domain/playThrough";
 import type { CartProblem } from "@/lib/domain/cartProblem";
 import type { ClubMessage, Course, CourseStatus, EpochMs, LatLng, LocationFix, Order, OrderLine, Payment, PaymentMethod, RentalSession, Score, ShopItem } from "@/lib/domain/types";
 
@@ -146,6 +148,45 @@ export interface WeatherService {
   subscribe(cb: () => void): Unsubscribe;
 }
 
+/** «Spill igjennom»: faste spørsmål og svar mellom gruppene, uten navn. */
+export interface PlayThroughService {
+  /** false når banen ikke har koblet det til. Da vises ikke knappen. */
+  readonly available: boolean;
+  start(kind: PlayThroughKind): void;
+  answer(answer: PlayThroughAnswer): void;
+  clear(): void;
+  subscribe(cb: (p: PlayThrough | null) => void): Unsubscribe;
+}
+
+/** Alarm til klubben. Varsler aldri 113. Sender bare hull og sted, og klubben får ikke vite hvem som sendte den. */
+export interface EmergencyService {
+  /** false når klubben ikke tar imot alarmer fra skjermen. Da vises bare hva man skal gjøre. */
+  readonly available: boolean;
+  /** Demo: ingen blir varslet, og stedet er ikke ekte. */
+  readonly demo: boolean;
+  send(alarm: EmergencyAlarm): Promise<void>;
+  cancel(): Promise<void>;
+  /** Ny runde: glem alarmen fra den forrige. */
+  reset(): void;
+  subscribe(cb: (s: AlarmState) => void): Unsubscribe;
+}
+
+export interface TournamentEntry {
+  name: string;
+  /** Slag i forhold til par, brutto. */
+  toPar: number;
+  thru: number;
+}
+export interface Tournament {
+  name: string;
+  entries: TournamentEntry[];
+}
+/** Klubbens turneringer. Koden får man av klubben. */
+export interface TournamentService {
+  readonly available: boolean;
+  join(code: string): Promise<Tournament | null>;
+}
+
 export interface Services {
   mode: "demo" | "production";
   clock: Clock;
@@ -161,6 +202,9 @@ export interface Services {
   payments: PaymentService;
   clubLink: ClubLinkService;
   weather: WeatherService;
+  playThrough: PlayThroughService;
+  emergency: EmergencyService;
+  tournaments: TournamentService;
   courses: CourseRepository;
   /** Kun i demo: kontroller for demopanelet. */
   demo: DemoControls | null;
@@ -174,6 +218,8 @@ export interface DemoControls {
   fixedHole: number | null;
   /** Kalles når runden starter: demoen sender da en melding fra klubben etter en liten stund. */
   onRoundStart(): void;
+  /** Gruppa bak spør om å få spille igjennom. */
+  askFromBehind(): void;
   /** Tee-demo: hvem som er ute på hullet. */
   setScenario(s: DemoScenario): void;
   /** Tee-demo: flytt bilen til klubbhuset (for å vise innlevering og låsing) eller tilbake til tee. */

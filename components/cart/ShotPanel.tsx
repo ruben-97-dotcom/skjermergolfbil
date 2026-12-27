@@ -45,7 +45,8 @@ export function ShotPanel({ world, hole, start, pin, insets, aimRef, onLeft, onC
   const [editing, setEditing] = useState(false);
 
   // Står ikke bilen på hullet, slår man fra tee.
-  const [home] = useState<Point>(() => (start && canHitFrom(course, hole, pin, start) ? start : (hole.tee[1] ?? hole.line[0]!)));
+  const tee = useRuntime((r) => r.tee ?? r.course.model3d?.tee ?? 0);
+  const [home] = useState<Point>(() => (start && canHitFrom(course, hole, pin, start) ? start : (hole.tee[tee] ?? hole.line[0]!)));
   const fromTee = home !== start;
   const [ball, setBall] = useState(home);
   const best = useCallback((p: Point) => suggest(course, hole, p, pin, clubs, conditions), [course, hole, pin, clubs, conditions]);

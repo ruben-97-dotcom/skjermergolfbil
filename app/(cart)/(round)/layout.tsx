@@ -5,6 +5,7 @@ import { useMemo, useRef, useState, type ReactNode } from "react";
 import type { World } from "@/components/game3d/useWorld";
 import { Dock } from "@/components/cart/Dock";
 import { DrivingView } from "@/components/cart/DrivingView";
+import { EmergencyDialog } from "@/components/cart/EmergencyDialog";
 import { EndRoundDialog, RoundEndedNotice } from "@/components/cart/EndRound";
 import { LengthsDialog } from "@/components/cart/LengthsDialog";
 import { MAP_CONTROLS_WIDTH, MapControls } from "@/components/cart/MapControls";
@@ -12,6 +13,7 @@ import { MediaOverlay } from "@/components/cart/MediaOverlay";
 import { MessageOverlay } from "@/components/cart/MessageOverlay";
 import { OfferOverlay } from "@/components/cart/OfferOverlay";
 import { OrderPromo } from "@/components/cart/OrderPromo";
+import { PlayThroughDialog } from "@/components/cart/PlayThroughDialog";
 import { RentalNotice } from "@/components/cart/RentalNotice";
 import { RoundUiContext } from "@/components/cart/RoundUi";
 import { ReportProblemDialog } from "@/components/cart/ReportProblem";
@@ -61,6 +63,9 @@ export default function RoundLayout({ children }: { children: ReactNode }) {
   const [popupRoot, setPopupRoot] = useState<HTMLElement | null>(null);
   const roundUi = useMemo(() => ({ openCamera: () => setCamera(true), popupRoot }), [popupRoot]);
   const [settings, setSettings] = useState<"open" | "lengths" | null>(null);
+  const [emergency, setEmergency] = useState(false);
+  const [passing, setPassing] = useState(false);
+  const canAsk = rt.services.playThrough.available;
   const [slope, setSlope] = useState(true);
 
   const onHolePage = path === "/hole";
@@ -122,7 +127,7 @@ export default function RoundLayout({ children }: { children: ReactNode }) {
       />
 
       <Scaled passThrough>
-        <TopStatus onEndRound={driving || ended ? undefined : () => setEndConfirm(true)} />
+        <TopStatus onEmergency={() => setEmergency(true)} onEndRound={driving || ended ? undefined : () => setEndConfirm(true)} />
         {(!!model || !!hole.model3d) && onHolePage && !driving && !shooting && (
           <MapControls
             hole={hole}
@@ -137,6 +142,7 @@ export default function RoundLayout({ children }: { children: ReactNode }) {
             slope={model && !tournament ? slope : null}
             onSlope={() => setSlope((v) => !v)}
             onShot={hole3d && !tournament && !ended ? () => setShotHole(hole.number) : null}
+            onPlayThrough={canAsk && !ended ? () => setPassing(true) : null}
             onSettings={model ? () => setSettings("open") : null}
             onView={(v) => {
               if (model && v !== "overview") map.clearMeasure();
@@ -167,15 +173,17 @@ export default function RoundLayout({ children }: { children: ReactNode }) {
         {/* Popuper som åpnes fra panelet, tegnes her. */}
         <div ref={setPopupRoot} />
         {camera && <MediaOverlay hole={hole} cameraOnline={cameraOnline} onClose={() => setCamera(false)} />}
-        {/* Popuper, viktigst øverst: bestilling < leietid < meld problem < klubbmelding < runden avsluttet */}
+        {/* Popuper, viktigst øverst: bestilling < leietid < meld problem < spill igjennom < klubbmelding < runden avsluttet < nød */}
         <OfferOverlay />
         <RentalNotice />
         {problem && !driving && <ReportProblemDialog onClose={() => setProblem(false)} />}
         {settings === "open" && !driving && <SettingsDialog onLengths={() => setSettings("lengths")} onClose={() => setSettings(null)} />}
         <RoundUiContext.Provider value={roundUi}>{settings === "lengths" && !driving && <LengthsDialog playerId={players?.[0]?.id ?? ""} onClose={() => setSettings(null)} />}</RoundUiContext.Provider>
+        {canAsk && !ended && <PlayThroughDialog open={passing} onClose={() => setPassing(false)} />}
         <MessageOverlay />
         <RoundEndedNotice />
         {endConfirm && <EndRoundDialog onClose={() => setEndConfirm(false)} />}
+        {emergency && <EmergencyDialog onClose={() => setEmergency(false)} />}
       </Scaled>
     </div>
   );

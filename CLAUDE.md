@@ -89,7 +89,8 @@ Ukjent avstand til gruppen foran regnes som ikke-kø (bevisst valg, så tempo fu
 ## Popuper, bestilling og avslutning
 - **Popup** (`components/cart/Popup.tsx`): midt på skjermen, dekker alt annet, lukkes bare med krysset (ikke ved
   trykk utenfor). Brukes for klubbmeldinger (`MessageOverlay`), leietid, bestilling og dialoger. I kjøremodus
-  vises meldinger som banner i stedet. Rekkefølge når flere er åpne: bestilling < leietid < klubbmelding < avsluttet.
+  vises meldinger som banner i stedet. Rekkefølge når flere er åpne: bestilling < leietid < meld problem < spill igjennom <
+  klubbmelding < avsluttet < nød.
 - **Butikken / bestilling til runding** (`OfferOverlay`, `ShopCheckout`, `ShopPayment`, `OrderPromo`,
   `lib/domain/order.ts`, `OrderService`): banen setter `turnOrder: { promptHole, pickupAfterHole, image }`
   (Nordvegen: tilbud på hull 8, hentes etter hull 9, toppbilde av klubbhuset). Butikken åpner seg selv én gang
@@ -137,7 +138,16 @@ Ukjent avstand til gruppen foran regnes som ikke-kø (bevisst valg, så tempo fu
   panelet. Av når bilen kjører.
 - **Lengdene mine** (`lib/domain/lengths.ts`) ligger bare på nettbrettet og slettes når turen er ferdig. De kan gjøre avstanden det må være fritt i,
   lengre enn 250 meter, aldri kortere (test).
-- **Turneringsmodus** (Innstillinger): bare lengder målt på kartet. Slagsimulatoren og helningen er av.
+- **Turneringsmodus** (Innstillinger): bare lengder målt på kartet. Slagsimulatoren og helningen er av. Der velges også utslaget.
+- **Spill** (Score → Spill, `lib/domain/game.ts`): stableford, slagspill, matchspill, skins, bestball og scramble over 9 eller 18 hull. Stillingen regnes
+  alltid ut fra scorekortet, og lagres aldri for seg. Handicap uten slope, så den er veiledende. Ekstra spillere heter «Spiller 3» og «Spiller 4».
+- **Turnering** (Score → Turnering, `TournamentService`): kode fra klubben, stilling og markør. En endret score må bekreftes på nytt.
+- **Spill igjennom** (`playThrough.ts`, `PlayThroughService`): faste spørsmål og svar, aldri fri tekst, og ingen får vite hvem de andre er.
+- **Nød** (`EmergencyDialog`, `emergency.ts`, `EmergencyService`): «Ring 113» fra telefonen, hull, koordinater, møtepunkt og hjertestarter, og alarm til klubben når
+  knappen holdes inne i to sekunder. Skjermen varsler ALDRI 113. Alarmen har bare hull og sted: aldri navn, bil, hva som har skjedd eller fri tekst, og ingenting
+  lagres på nettbrettet.
+- **Turnering, spill igjennom og alarmen er bare demo.** Med ekte tjenester er de skjult (`real/notConnected.ts`, `available: false`), så ingen tror at en beskjed er
+  sendt. Møtepunkt og hjertestarter i `haugaland.json` er eksempler. Valgene nullstilles når turen er ferdig (`NEW_ROUND`).
 - Pinnene og folkene er fortsatt demodata. Ny bane: legg filene fra `scripts/build-course.py` i portal-golf-total i `bane3d/`, utvid `ORIGIN` i `place.ts` og `SPEC` i skriptet.
 
 ## Tee-demo (standard i demoen)

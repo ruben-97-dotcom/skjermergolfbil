@@ -12,6 +12,8 @@ export function SettingsDialog({ onLengths, onClose }: { onLengths: () => void; 
   const s = t.settings;
   const rt = useCartRuntime();
   const tournament = useRuntime((r) => r.tournament);
+  const model = useRuntime((r) => r.course.model3d);
+  const tee = useRuntime((r) => r.tee) ?? model?.tee;
   const reach = useRuntime((r) => r.reach);
   return (
     <Popup onClose={onClose} width={720} label={s.title}>
@@ -26,6 +28,16 @@ export function SettingsDialog({ onLengths, onClose }: { onLengths: () => void; 
             <span className={`size-8 rounded-full bg-white transition-transform ${tournament ? "translate-x-8" : ""}`} />
           </span>
         </button>
+        {model && (
+          <div className="rounded-[22px] bg-mist px-6 py-5">
+            <b className="text-[22px] font-semibold text-ink">{s.tee}</b>
+            <div className="mt-3 flex gap-2.5" role="group" aria-label={s.tee}>
+              {model.tees.map((name, i) => (
+                <button key={name} type="button" aria-pressed={i === tee} onClick={() => rt.setTee(i)} className={`h-14 flex-1 rounded-2xl text-xl font-semibold ${i === tee ? "bg-forest text-white" : "bg-white text-ink active:bg-mist-2"}`}>{name}</button>
+              ))}
+            </div>
+          </div>
+        )}
         <button type="button" onClick={onLengths} className="flex items-center gap-5 rounded-[22px] bg-mist px-6 py-5 text-left text-ink active:bg-mist-2">
           <span className="min-w-0 flex-1">
             <b className="block text-[22px] font-semibold">{t.shot.lengths}</b>

@@ -19,6 +19,7 @@ export function useScores() {
       const score = { sessionId, playerId, holeNumber, strokes };
       setScores((prev) => [...prev.filter((s) => !(s.playerId === playerId && s.holeNumber === holeNumber)), score]);
       void rt.services.scores.save(score);
+      rt.confirmScore(playerId, false);
     },
     [rt, sessionId],
   );

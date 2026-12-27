@@ -20,7 +20,8 @@ export default function HolePage() {
   const cameraOnline = useRuntime((s) => s.courseStatus?.cameraOnline ?? false);
   const elapsed = useRoundElapsed();
   const { openCamera } = useRoundUi();
-  const tee = course.model3d?.teeName ?? hole.model3d?.tees[0]?.name;
+  const chosen = useRuntime((s) => s.tee) ?? course.model3d?.tee ?? 0;
+  const tee = course.model3d?.tees[chosen] ?? hole.model3d?.tees[0]?.name;
   return (
     <div className="flex min-h-0 flex-col gap-3 p-5">
       <div className="flex items-center gap-3.5">
@@ -28,7 +29,7 @@ export default function HolePage() {
         <div className="min-w-0">
           <p className="display text-[23px] font-semibold leading-tight text-ink">{fmt(t.top.hole, { n: hole.number })}</p>
           <p className="whitespace-nowrap text-lg font-medium text-ink-2">
-            {fmt(t.top.par, { n: hole.par })} · {hole.lengthMeters} m · {fmt(t.hole.hcp, { n: hole.hcpIndex })}
+            {fmt(t.top.par, { n: hole.par })} · {hole.teeLengths?.[chosen] ?? hole.lengthMeters} m · {fmt(t.hole.hcp, { n: hole.hcpIndex })}
           </p>
         </div>
         {tee && <span className="ml-auto whitespace-nowrap rounded-full bg-mist px-3.5 py-1.5 text-base font-semibold text-ink-2">{fmt(t.dock.fromTee, { tee })}</span>}

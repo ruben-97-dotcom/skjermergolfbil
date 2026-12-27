@@ -13,7 +13,7 @@ import { toHoleFrame } from "@/lib/domain/holeFrame";
 import type { Hole, LatLng } from "@/lib/domain/types";
 import { fmt, formatTime } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
-import { IconFlag, IconFly, IconSettings, IconShot, IconSlope, IconTarget, IconX } from "./icons";
+import { IconFlag, IconFly, IconGroup, IconSettings, IconShot, IconSlope, IconTarget, IconX } from "./icons";
 import type { MapMeasurement, MapView } from "./mapTypes";
 
 /** Bredden på kortene til venstre i designpiksler (green rammes inn ved siden av dem). */
@@ -21,7 +21,7 @@ export const MAP_CONTROLS_WIDTH = 196;
 /** Der knapperaden starter: rett til høyre for logoen i topplinjen. */
 const VIEWS_LEFT = 176;
 
-export function MapControls({ hole, cart, pin, view, moved, measure, showHint, top, pinsAt, slope, onSlope, onShot, onSettings, onView, onClearMeasure }: {
+export function MapControls({ hole, cart, pin, view, moved, measure, showHint, top, pinsAt, slope, onSlope, onShot, onPlayThrough, onSettings, onView, onClearMeasure }: {
   hole: Hole;
   cart: LatLng | null;
   /** Dagens pinne (null = det innmålte flagget). */
@@ -38,6 +38,7 @@ export function MapControls({ hole, cart, pin, view, moved, measure, showHint, t
   onSlope: () => void;
   /** Slagsimulatoren. null = ikke tilgjengelig. */
   onShot: (() => void) | null;
+  onPlayThrough: (() => void) | null;
   onSettings: (() => void) | null;
   onView: (view: MapView) => void;
   onClearMeasure: () => void;
@@ -101,6 +102,7 @@ export function MapControls({ hole, cart, pin, view, moved, measure, showHint, t
           showHint && <p className="glass rounded-[20px] px-4 py-2.5 text-[15px] font-semibold leading-snug text-ink-2">{t.hole.measureHint}</p>
         )}
         {onShot && view !== "green" && <ToolButton onClick={onShot} icon={<IconShot size={24} />}>{t.shot.title}</ToolButton>}
+        {onPlayThrough && view !== "green" && <ToolButton onClick={onPlayThrough} icon={<IconGroup size={24} />}>{t.playThrough.button}</ToolButton>}
         {onSettings && view !== "green" && <ToolButton onClick={onSettings} icon={<IconSettings size={24} />}>{t.settings.title}</ToolButton>}
       </div>
     </>

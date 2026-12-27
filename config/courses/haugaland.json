@@ -4,7 +4,13 @@
  "name": "Haugaland Golfklubb Test",
  "model3d": {
   "id": "haugaland",
-  "teeName": "56",
+  "tees": [
+   "61",
+   "56",
+   "51",
+   "47"
+  ],
+  "tee": 1,
   "credit": "Kart © OpenStreetMap-bidragsytere · Terreng © Kartverket · NIBIO · EOX"
  },
  "center": {
@@ -15,6 +21,25 @@
  "turnOrder": {
   "promptHole": 9,
   "pickupAfterHole": 9
+ },
+ "emergency": {
+  "example": true,
+  "meetingPoint": {
+   "name": "Parkeringen ved klubbhuset",
+   "position": {
+    "lat": 59.5531538,
+    "lng": 5.365584
+   }
+  },
+  "defibrillators": [
+   {
+    "name": "Klubbhuset",
+    "position": {
+     "lat": 59.5531538,
+     "lng": 5.365584
+    }
+   }
+  ]
  },
  "clubhouse": {
   "center": {
@@ -30,6 +55,12 @@
    "par": 4,
    "hcpIndex": 15,
    "lengthMeters": 244,
+   "teeLengths": [
+    279,
+    244,
+    186,
+    186
+   ],
    "targetMinutes": 13,
    "tee": {
     "lat": 59.5533101,
@@ -441,6 +472,12 @@
    "par": 3,
    "hcpIndex": 17,
    "lengthMeters": 119,
+   "teeLengths": [
+    126,
+    119,
+    119,
+    73
+   ],
    "targetMinutes": 10,
    "tee": {
     "lat": 59.5524405,
@@ -896,6 +933,12 @@
    "par": 5,
    "hcpIndex": 3,
    "lengthMeters": 460,
+   "teeLengths": [
+    532,
+    460,
+    397,
+    397
+   ],
    "targetMinutes": 16,
    "tee": {
     "lat": 59.5541248,
@@ -1231,6 +1274,12 @@
    "par": 4,
    "hcpIndex": 1,
    "lengthMeters": 356,
+   "teeLengths": [
+    414,
+    356,
+    305,
+    305
+   ],
    "targetMinutes": 13,
    "tee": {
     "lat": 59.5591895,
@@ -1582,6 +1631,12 @@
    "par": 4,
    "hcpIndex": 13,
    "lengthMeters": 281,
+   "teeLengths": [
+    316,
+    281,
+    281,
+    212
+   ],
    "targetMinutes": 13,
    "tee": {
     "lat": 59.562745,
@@ -1929,6 +1984,12 @@
    "par": 5,
    "hcpIndex": 9,
    "lengthMeters": 442,
+   "teeLengths": [
+    471,
+    442,
+    442,
+    385
+   ],
    "targetMinutes": 16,
    "tee": {
     "lat": 59.5646441,
@@ -2248,6 +2309,12 @@
    "par": 4,
    "hcpIndex": 7,
    "lengthMeters": 328,
+   "teeLengths": [
+    357,
+    328,
+    270,
+    270
+   ],
    "targetMinutes": 13,
    "tee": {
     "lat": 59.5622734,
@@ -2611,6 +2678,12 @@
    "par": 3,
    "hcpIndex": 5,
    "lengthMeters": 170,
+   "teeLengths": [
+    196,
+    170,
+    141,
+    141
+   ],
    "targetMinutes": 10,
    "tee": {
     "lat": 59.5582355,
@@ -2938,6 +3011,12 @@
    "par": 4,
    "hcpIndex": 11,
    "lengthMeters": 337,
+   "teeLengths": [
+    366,
+    337,
+    277,
+    277
+   ],
    "targetMinutes": 13,
    "tee": {
     "lat": 59.556297,
@@ -3269,6 +3348,12 @@
    "par": 4,
    "hcpIndex": 2,
    "lengthMeters": 372,
+   "teeLengths": [
+    407,
+    372,
+    319,
+    319
+   ],
    "targetMinutes": 13,
    "tee": {
     "lat": 59.553929,
@@ -3604,6 +3689,12 @@
    "par": 3,
    "hcpIndex": 8,
    "lengthMeters": 162,
+   "teeLengths": [
+    195,
+    162,
+    162,
+    112
+   ],
    "targetMinutes": 10,
    "tee": {
     "lat": 59.5578537,
@@ -3931,6 +4022,12 @@
    "par": 4,
    "hcpIndex": 6,
    "lengthMeters": 334,
+   "teeLengths": [
+    334,
+    334,
+    334,
+    302
+   ],
    "targetMinutes": 13,
    "tee": {
     "lat": 59.5586685,
@@ -4298,6 +4395,12 @@
    "par": 5,
    "hcpIndex": 12,
    "lengthMeters": 441,
+   "teeLengths": [
+    483,
+    441,
+    398,
+    398
+   ],
    "targetMinutes": 16,
    "tee": {
     "lat": 59.5618234,
@@ -4633,6 +4736,12 @@
    "par": 4,
    "hcpIndex": 18,
    "lengthMeters": 282,
+   "teeLengths": [
+    314,
+    282,
+    282,
+    244
+   ],
    "targetMinutes": 13,
    "tee": {
     "lat": 59.5651624,
@@ -4980,6 +5089,12 @@
    "par": 4,
    "hcpIndex": 16,
    "lengthMeters": 293,
+   "teeLengths": [
+    312,
+    293,
+    268,
+    268
+   ],
    "targetMinutes": 13,
    "tee": {
     "lat": 59.5660014,
@@ -5359,6 +5474,12 @@
    "par": 3,
    "hcpIndex": 10,
    "lengthMeters": 158,
+   "teeLengths": [
+    175,
+    158,
+    133,
+    133
+   ],
    "targetMinutes": 10,
    "tee": {
     "lat": 59.5632894,
@@ -5702,6 +5823,12 @@
    "par": 4,
    "hcpIndex": 14,
    "lengthMeters": 303,
+   "teeLengths": [
+    332,
+    303,
+    303,
+    264
+   ],
    "targetMinutes": 13,
    "tee": {
     "lat": 59.5618539,
@@ -6145,6 +6272,12 @@
    "par": 5,
    "hcpIndex": 4,
    "lengthMeters": 482,
+   "teeLengths": [
+    513,
+    482,
+    455,
+    455
+   ],
    "targetMinutes": 16,
    "tee": {
     "lat": 59.5581295,

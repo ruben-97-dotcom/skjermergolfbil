@@ -18,6 +18,8 @@ import { PortalClubLink } from "./real/portalClubLink";
 import { BackendPaymentService } from "./real/payments";
 import { ApiCourseStatusService } from "./real/apiCourseStatus";
 import { YrWeatherService } from "./real/yrWeather";
+import { noEmergency, noPlayThrough, noTournaments } from "./real/notConnected";
+import { DemoEmergency, DemoPlayThrough, DemoTournaments } from "./mock/roundTools";
 import { systemClock } from "./real/systemClock";
 import { DemoClubLink } from "./mock/demoClubLink";
 import { LocalScoreService } from "./mock/localScore";
@@ -68,6 +70,9 @@ function createServices(): Services {
       payments: new BackendPaymentService(),
       clubLink: new PortalClubLink(systemClock, location),
       weather,
+      playThrough: noPlayThrough,
+      emergency: noEmergency,
+      tournaments: noTournaments,
       courses,
       demo: null,
     };
@@ -76,6 +81,7 @@ function createServices(): Services {
   const clock = new SimClock();
   const cart = new MockCartController();
   const messages = new MockMessageService(clock);
+  const playThrough = new DemoPlayThrough(clock);
   const shared = {
     mode: "demo" as const,
     clock,
@@ -87,10 +93,14 @@ function createServices(): Services {
     orders: new MockOrderService(clock),
     payments: new MockPaymentService(clock),
     weather,
+    playThrough,
+    emergency: new DemoEmergency(clock),
+    tournaments: new DemoTournaments(),
     courses,
   };
   let demoMessageTimer: ReturnType<typeof setTimeout> | null = null;
   const baseDemo = {
+    askFromBehind: () => playThrough.askFromBehind(),
     sendMessage: (type: "info" | "pace" | "weather", text?: string) => messages.send(type, text ?? DEMO_TEXT[type]),
     setBattery: (level: number) => {
       cart.battery = level;
