@@ -23,7 +23,7 @@ export function assessSafety(
   hole: Pick<Hole, "number" | "blindSpot">,
   cartPosition: LatLng | null,
   entities: CourseEntity[],
-  cfg = SAFETY_DEFAULTS,
+  cfg: { maxReachMeters: number } = SAFETY_DEFAULTS,
 ): SafetyAssessment {
   const onHole = entities
     .filter((e) => e.holeNumber === hole.number)

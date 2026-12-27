@@ -13,7 +13,7 @@ const OUT = join(ROOT, "out-demo");
 const pub = (p) => join(ROOT, "public", p);
 mkdirSync(OUT, { recursive: true });
 
-const MIME = { ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".mp4": "video/mp4", ".woff2": "font/woff2" };
+const MIME = { ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".mp4": "video/mp4", ".woff2": "font/woff2", ".bin": "application/octet-stream" };
 const dataUri = (path) => `data:${MIME[extname(path)]};base64,${readFileSync(pub(path)).toString("base64")}`;
 const noCloseScript = (s) => s.replace(/<\/script/gi, "<\\/script");
 
@@ -23,10 +23,11 @@ let css = (await postcss([tailwind({ base: ROOT })]).process(cssIn, { from: join
 css = css.replace(/url\("(\/fonts\/[^"]+)"\)/g, (_, p) => `url("${dataUri(p)}")`);
 
 // 2) Ressurser banen bruker
-const course = JSON.parse(readFileSync(join(ROOT, "config/courses/nordvegen.json"), "utf8"));
+const course = JSON.parse(readFileSync(join(ROOT, "config/courses/haugaland.json"), "utf8"));
 const paths = new Set(["/brand/safegolf-farge.svg", "/brand/safegolf-negativ.svg"]);
 if (course.heroImage) paths.add(course.heroImage);
 if (course.turnOrder?.image) paths.add(course.turnOrder.image);
+if (course.model3d) for (const f of readdirSync(pub(`/courses/${course.model3d.id}/bane3d`))) paths.add(`/courses/${course.model3d.id}/bane3d/${f}`);
 for (const f of readdirSync(pub("/shop"))) paths.add(`/shop/${f}`); // produktbildene i butikken
 for (const h of course.holes) for (const v of Object.values(h.media ?? {})) if (v) paths.add(v);
 const assets = Object.fromEntries([...paths].map((p) => [p, dataUri(p)]));
@@ -81,8 +82,8 @@ const result = await build({
     "process.env.NEXT_PUBLIC_DEMO_MODE": '"true"',
     "process.env.NEXT_PUBLIC_LOCATION_SOURCE": '"simulated"',
     "process.env.NEXT_PUBLIC_SIM_SPEED": '"5"',
-    "process.env.NEXT_PUBLIC_COURSE_ID": '"nordvegen"',
-    "process.env.NEXT_PUBLIC_DEMO_HOLE": '"8"',
+    "process.env.NEXT_PUBLIC_COURSE_ID": '"haugaland"',
+    "process.env.NEXT_PUBLIC_DEMO_HOLE": '"9"',
     "process.env.NEXT_PUBLIC_DEMO_FRAME": '"true"',
     "process.env.NEXT_PUBLIC_MAPBOX_TOKEN": '""',
     "process.env.NEXT_PUBLIC_ASSET_BASE": '"."',

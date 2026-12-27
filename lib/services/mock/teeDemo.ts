@@ -5,7 +5,8 @@
  */
 import { getHole } from "@/lib/domain/course";
 import { distanceMeters, lerp } from "@/lib/domain/geo";
-import { fromHoleFrame, type HolePoint } from "@/lib/domain/holeFrame";
+import { pinPlacement } from "@/lib/domain/green";
+import { fromHoleFrame, fromHoleLine, toHoleFrame, type HolePoint } from "@/lib/domain/holeFrame";
 import type { Course, CourseEntity, CourseStatus, LatLng, LocationFix } from "@/lib/domain/types";
 import type { Clock, CourseStatusService, LocationProvider, Unsubscribe } from "../types";
 
@@ -26,8 +27,20 @@ const GREEN: { part: number; side: number }[] = [
   { part: 1.0, side: -2 },
   { part: 1.012, side: 3 },
 ];
-/** DEMODATA: dagens pinne – meter forbi det innmålte flagget og til høyre (bak til høyre på green på hull 8). */
-const PIN_TODAY = { langs: 6, side: 4.5 };
+/** DEMODATA: dagens pinner – meter forbi midten av green og til høyre for den. Faller den utenfor greenen, står den i midten. */
+const PINS_TODAY: HolePoint[] = [{ langs: 6, side: 4.5 }, { langs: -5, side: -4 }, { langs: 4, side: -5 }, { langs: -4, side: 4 }];
+export function demoPins(course: Course): Record<number, LatLng> {
+  return Object.fromEntries(
+    course.holes.map((h) => {
+      const from = h.line?.at(-2) ?? h.tee;
+      const flag = h.green.middle;
+      const p = PINS_TODAY[h.number % 4]!;
+      const pin = fromHoleFrame(from, flag, { langs: distanceMeters(from, flag) + p.langs, side: p.side });
+      const frame = (q: LatLng) => toHoleFrame(from, flag, q);
+      return [h.number, h.green.outline && !pinPlacement(h.green.outline.map(frame), frame(pin)) ? flag : pin];
+    }),
+  );
+}
 const STAFF = { greenkeeper: { part: 0.6, side: -11 }, walker: { part: 0.93, side: 30 } };
 
 /** Bilen står stille – på tee (eller ved klubbhuset, for å vise innlevering og låsing). */
@@ -72,11 +85,11 @@ export class TeeDemoCourseStatus implements CourseStatusService {
   private timer: ReturnType<typeof setInterval> | null = null;
   /** Samme objekt hver gang, så skjermen ikke tegner på nytt hvert sekund. */
   private pins: Record<number, LatLng>;
+  private pinsAt: number;
 
   constructor(private course: Course, private hole: number, private clock: Clock) {
-    const h = getHole(course, hole);
-    const flag = h.green.middle;
-    this.pins = { [hole]: fromHoleFrame(h.tee, flag, { langs: distanceMeters(h.tee, flag) + PIN_TODAY.langs, side: PIN_TODAY.side }) };
+    this.pins = demoPins(course);
+    this.pinsAt = clock.now() - 47 * 60_000;
   }
 
   subscribe(cb: (s: CourseStatus) => void): Unsubscribe {
@@ -110,8 +123,9 @@ export class TeeDemoCourseStatus implements CourseStatusService {
   compute(now: number): CourseStatus {
     const h = getHole(this.course, this.hole);
     const flag = h.green.middle;
-    const length = distanceMeters(h.tee, flag);
-    const at = (p: HolePoint) => fromHoleFrame(h.tee, flag, p);
+    const line = h.line ?? [h.tee, flag];
+    const length = line.slice(1).reduce((s, p, i) => s + distanceMeters(line[i]!, p), 0);
+    const at = (p: HolePoint) => fromHoleLine(line, p);
     const t = now / 1000;
     const entities: CourseEntity[] = [];
     let groupAhead: CourseEntity | null = null;
@@ -138,6 +152,6 @@ export class TeeDemoCourseStatus implements CourseStatusService {
       const s = STAFF.walker;
       entities.push({ id: "walker", kind: "walker", position: lerp(at({ langs: s.part * length, side: s.side }), at({ langs: s.part * length, side: s.side - 6 }), (Math.sin(t / 11) + 1) / 2), holeNumber: h.number, inBlindSpot: false });
     }
-    return { groupAhead, entities, cameraOnline: true, pins: this.pins, updatedAt: now };
+    return { groupAhead, entities, cameraOnline: true, pins: this.pins, pinsAt: this.pinsAt, updatedAt: now };
   }
 }

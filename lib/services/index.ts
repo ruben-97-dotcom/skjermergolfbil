@@ -3,7 +3,7 @@
  *
  *   NEXT_PUBLIC_DEMO_MODE=true        → mock-tjenester + demopanel
  *   NEXT_PUBLIC_LOCATION_SOURCE=gps   → ekte GPS (også i demo)
- *   NEXT_PUBLIC_DEMO_HOLE=8           → tee-demo: bilen står på tee på hull 8 med folk i fairway
+ *   NEXT_PUBLIC_DEMO_HOLE=9           → tee-demo: bilen står på tee på hull 9 med folk i fairway
  *
  * TODO(fase 2): bytt Mock* med Supabase*-klassene når DEMO_MODE=false.
  */
@@ -17,6 +17,7 @@ import { SupabaseOrderService } from "./real/supabaseOrders";
 import { PortalClubLink } from "./real/portalClubLink";
 import { BackendPaymentService } from "./real/payments";
 import { ApiCourseStatusService } from "./real/apiCourseStatus";
+import { YrWeatherService } from "./real/yrWeather";
 import { systemClock } from "./real/systemClock";
 import { DemoClubLink } from "./mock/demoClubLink";
 import { LocalScoreService } from "./mock/localScore";
@@ -30,7 +31,7 @@ import { SimClock } from "./mock/simClock";
 import { SimulatedLocationProvider } from "./mock/simulatedLocation";
 import { StaticCourseRepository } from "./mock/staticCourses";
 import { FixedLocationProvider, TeeDemoCourseStatus } from "./mock/teeDemo";
-import type { Services } from "./types";
+import type { Services, WeatherService } from "./types";
 
 export type { Services } from "./types";
 
@@ -46,6 +47,9 @@ const DEMO_TEXT = {
 function createServices(): Services {
   const courses = new StaticCourseRepository();
   const course = courses.getCourseSync(env.courseId);
+
+  // Den statiske demosiden har ingen server å hente været fra.
+  const weather: WeatherService = env.assetBase ? { snapshot: () => null, subscribe: () => () => {} } : new YrWeatherService(systemClock);
 
   if (!env.demoMode) {
     const location = new BrowserGeolocationProvider();
@@ -63,6 +67,7 @@ function createServices(): Services {
       orders: new SupabaseOrderService(),
       payments: new BackendPaymentService(),
       clubLink: new PortalClubLink(systemClock, location),
+      weather,
       courses,
       demo: null,
     };
@@ -81,6 +86,7 @@ function createServices(): Services {
     scoreSubmission: new GolfBoxScoreAdapter(),
     orders: new MockOrderService(clock),
     payments: new MockPaymentService(clock),
+    weather,
     courses,
   };
   let demoMessageTimer: ReturnType<typeof setTimeout> | null = null;

@@ -42,7 +42,9 @@ lib/i18n/nb.ts     ALLE UI-tekster. Ingen hardkodet tekst i komponenter. Bruk us
 components/cart/   UI-komponenter. components/demo/ er demopanelet.
 app/(cart)/        Skjermer: / (låst), /welcome, /staff, (round)/hole|score|pace|messages
 app/(demo)/demo-panel  Demopanel. Blokkert i produksjon av proxy.ts (404)
-config/courses/    Banedata (JSON, samme format som ekte baner). nordvegen.json = standard (scorekort ekte, koordinater plassholder)
+config/courses/    Banedata (JSON, samme format som ekte baner). haugaland.json = standard (Haugaland Golfklubb Test, lages av
+                   scripts/generate-model-course.mjs fra 3D-modellen). nordvegen.json (scorekort ekte, koordinater plassholder)
+lib/domain/course3d/, components/game3d/   Hele banen i 3D og slagmotoren, samme som i Clubkey-appen (se under)
 public/courses/    Medier per bane (flyover-film, stillbilder)
 ```
 Regler:
@@ -124,14 +126,28 @@ Ukjent avstand til gruppen foran regnes som ikke-kø (bevisst valg, så tempo fu
 - I demoen (`mock/demoClubLink.ts`) vises flyten uten at noe sendes, til skjermen er koblet til en testklubb. Da er det på ekte.
 - Kategoriene må være de samme som i portalen (`golf_bil_kategori_navn`, portal-syntriq `db/golf-bil-problemer-2026-12-27.sql`).
 
+## Hele banen i 3D (standard)
+- `course.model3d` i banefila: alle hull vises i den samme 3D-modellen som i Clubkey-appen, aldri i 2D (`Stage` → `Course3D`). Filene ligger i
+  `public/courses/<bane>/bane3d/` (1,4 MB) og lagres på nettbrettet sammen med sidene i appen (`useOfflineCache`, `sw.js`), så kartet virker uten dekning.
+- Motoren (`components/game3d/`, `lib/domain/course3d/`) er kopiert fra det offentlige repoet ruben-97-dotcom/portal-golf-total (`components/game`,
+  `lib/domain/course`). Det som er lagt til her, er merket «Skjermen:» (kameraet man styrer med fingrene, `fitOrbit`, `pick`, og at bildet tegnes
+  sjeldnere når det står stille). Rett feil begge steder.
+- Oversikt, Flyover, Green med helningen som rutenett, måling ved trykk og dagens flagg med «Sist oppdatert». **Simuler slag** (`ShotPanel`): spiller,
+  kølle, sikt ved å dra i kartet, med spillernes egne lengder og været nå (`/api/vaer`, uten vind når det ikke er kjent). Svaret fra SafeGolf vises alltid øverst i
+  panelet. Av når bilen kjører.
+- **Lengdene mine** (`lib/domain/lengths.ts`) ligger bare på nettbrettet og slettes når turen er ferdig. De kan gjøre avstanden det må være fritt i,
+  lengre enn 250 meter, aldri kortere (test).
+- **Turneringsmodus** (Innstillinger): bare lengder målt på kartet. Slagsimulatoren og helningen er av.
+- Pinnene og folkene er fortsatt demodata. Ny bane: legg filene fra `scripts/build-course.py` i portal-golf-total i `bane3d/`, utvid `ORIGIN` i `place.ts` og `SPEC` i skriptet.
+
 ## Tee-demo (standard i demoen)
-`NEXT_PUBLIC_DEMO_HOLE=8`: bilen står på hvit tee på hull 8 og kjører ikke rundt banen. Folk simuleres ute på
+`NEXT_PUBLIC_DEMO_HOLE=9`: bilen står på tee på hull 9 og kjører ikke rundt banen. Folk simuleres ute på
 hullet som i SafeGolf-appens demo (`lib/services/mock/teeDemo.ts`): firerball i landingsområdet som rører litt på
 seg. Demopanelet bytter scene (Folk i fairway / På green / Fritt / Veksle automatisk), greenkeeper/turgåer, og kan
 flytte bilen til klubbhuset for å vise innlevering og låsing (en ny runde starter alltid på tee igjen – `startRound`). Runden holdes i rute (`roundOnSchedule`), og «Neste
 hull» er skjult. La variabelen stå tom for simulert kjøring over hele banen (`SimulatedLocationProvider`).
 
-## 3D-modellen av hullet
+## 3D-modellen av hull 8 på Nordvegen (`NEXT_PUBLIC_COURSE_ID=nordvegen`)
 - Samme modell som SafeGolf-appen (repo ruben-97-dotcom/fairview, `public/hull8/`): en selvstendig three.js-side
   bygget på Kartverkets flyfoto og høydeplott. Kopiert til `public/courses/nordvegen/hull-8-3d/` og tilpasset med
   `scripts/patch-hole-model.mjs` (endringene er merket «SG:» i fila; skriptet kan kjøres flere ganger).

@@ -14,13 +14,13 @@ import { useRuntime } from "@/lib/state/RuntimeProvider";
 /** Infopanelet for hullet: SafeGolf-svaret, kameraet, hvem som er på hullet, avstand til green og tempo. Kartet ligger bak. */
 export default function HolePage() {
   const t = useT();
-  const { hole, distances } = useHoleData();
+  const { course, hole, distances } = useHoleData();
   const safety = useRuntime((s) => s.safety);
   const pace = useRuntime((s) => s.pace);
   const cameraOnline = useRuntime((s) => s.courseStatus?.cameraOnline ?? false);
   const elapsed = useRoundElapsed();
   const { openCamera } = useRoundUi();
-  const tee = hole.model3d?.tees[0];
+  const tee = course.model3d?.teeName ?? hole.model3d?.tees[0]?.name;
   return (
     <div className="flex min-h-0 flex-col gap-3 p-5">
       <div className="flex items-center gap-3.5">
@@ -31,7 +31,7 @@ export default function HolePage() {
             {fmt(t.top.par, { n: hole.par })} · {hole.lengthMeters} m · {fmt(t.hole.hcp, { n: hole.hcpIndex })}
           </p>
         </div>
-        {tee && <span className="ml-auto whitespace-nowrap rounded-full bg-mist px-3.5 py-1.5 text-base font-semibold text-ink-2">{fmt(t.dock.fromTee, { tee: tee.name })}</span>}
+        {tee && <span className="ml-auto whitespace-nowrap rounded-full bg-mist px-3.5 py-1.5 text-base font-semibold text-ink-2">{fmt(t.dock.fromTee, { tee })}</span>}
       </div>
 
       <SafetyCard safety={safety} />

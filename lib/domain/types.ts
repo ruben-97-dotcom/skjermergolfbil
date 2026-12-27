@@ -32,6 +32,8 @@ export interface Hole {
   /** Måltid for hullet i minutter (inkl. kjøring til neste tee). */
   targetMinutes: number;
   tee: LatLng;
+  /** Spillelinja fra utslaget til midten av green, for hull som svinger. */
+  line?: LatLng[];
   /**
    * `middle` er det innmålte flagget hullet er målt opp mot. `outline` er greenkanten (rundt hele),
    * og brukes til å si hvor på green dagens pinne står. Dagens pinne kommer fra `CourseStatus.pins`.
@@ -66,6 +68,11 @@ export interface Course {
   id: string;
   clubId: string;
   name: string;
+  /**
+   * Hele banen i 3D, den samme modellen som i Clubkey-appen (public/courses/<id>/bane3d). Da vises alle hull i den.
+   * Uten den brukes `hole.model3d` på hullene som har en egen modell.
+   */
+  model3d?: { id: string; /** Utslaget tallene regnes fra. */ teeName: string; credit: string };
   center: LatLng;
   clubhouse: Geofence;
   /** Radius rundt tee 1 som definerer når runden starter (bilen forlater den). */
@@ -196,6 +203,8 @@ export interface CourseStatus {
    * pinnen som å stå i `hole.green.middle`.
    */
   pins?: Record<number, LatLng>;
+  /** Når pinneplasseringene sist ble oppdatert. */
+  pinsAt?: EpochMs;
   updatedAt: EpochMs;
 }
 

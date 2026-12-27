@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
 import demo from "@/config/courses/demo.json";
+import { existsSync } from "node:fs";
+import { MODEL_FILES } from "@/components/game3d/load";
+import haugaland from "@/config/courses/haugaland.json";
 import nordvegen from "@/config/courses/nordvegen.json";
 import { registerFailure, initialAttempts, isLockedOut, remainingAttempts } from "./codeAttempts";
 import { parseCourse } from "./course";
@@ -150,6 +153,16 @@ describe("tee-demo: runde i rute på et hull", () => {
 import { courseAssets } from "@/lib/hooks/useOfflineCache";
 
 describe("lagring på nettbrettet", () => {
+  it("banen i 3D lagres på nettbrettet, alle filene, og alle hull vises i den", () => {
+    const course = parseCourse(haugaland);
+    const urls = courseAssets(course);
+    for (const f of MODEL_FILES) {
+      const url = `/courses/haugaland/bane3d/${f}`;
+      expect(urls).toContain(url);
+      expect(existsSync(`public${url}`), url).toBe(true);
+    }
+    expect(course.holes).toHaveLength(18);
+  });
   it("tar med 3D-modellen og bildene for banen, men ikke film", () => {
     const urls = courseAssets(parseCourse(nordvegen));
     expect(urls).toContain("/courses/nordvegen/hull-8-3d/3d.html");

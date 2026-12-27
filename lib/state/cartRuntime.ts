@@ -12,9 +12,11 @@ import { distanceMeters as distance, isInside, kmh } from "@/lib/domain/geo";
 import { nextStationarySince, shouldAutoLock, type LockContext } from "@/lib/domain/lockPolicy";
 import { evaluatePace } from "@/lib/domain/pace";
 import { initialRound, jumpToHole, minutesOnCurrentHole, roundOnSchedule, updateRound, type RoundState } from "@/lib/domain/roundTracker";
-import { assessSafety, type SafetyAssessment } from "@/lib/domain/safety";
+import { reachFor, type Lengths } from "@/lib/domain/lengths";
+import { assessSafety, SAFETY_DEFAULTS, type SafetyAssessment } from "@/lib/domain/safety";
 import { basketTotal, estimatePickupAt } from "@/lib/domain/order";
 import type { ClubMessage, Course, CourseStatus, LocationFix, Order, OrderLine, PaceStatus, PaymentMethod, RentalSession } from "@/lib/domain/types";
+import type { Weather } from "@/lib/domain/weather";
 import { fmt, formatTime, getDictionary } from "@/lib/i18n";
 import { payAndPlaceOrder, type CheckoutResult } from "@/lib/services/checkout";
 import { GuardedCartController, UnsafeLockError } from "@/lib/services/guardedCartController";
@@ -63,6 +65,14 @@ export interface RuntimeState {
   offerOpen: boolean;
   offerShown: boolean;
   orders: Order[];
+  /** Været på banen nå (null = ikke tilgjengelig). */
+  weather: Weather | null;
+  /** Lengdene spillerne har lagt inn, per spiller. Slettes når turen er ferdig. */
+  lengths: Record<string, Lengths>;
+  /** Så langt må det være fritt, i meter. */
+  reach: number;
+  /** Turneringsmodus: bare lengder målt på kartet. Slagsimulatoren og helningen på greenen er av. */
+  tournament: boolean;
   /** Bilen skjermen er koblet til i portalen (null = ikke koblet til). */
   clubLink: ClubLink | null;
 }
@@ -108,6 +118,10 @@ export class CartRuntime {
       offerOpen: false,
       offerShown: false,
       orders: [],
+      weather: null,
+      lengths: {},
+      reach: SAFETY_DEFAULTS.maxReachMeters,
+      tournament: false,
       clubLink: services.clubLink.getLink(),
     };
     // ALL låsing går gjennom vakten – se lib/domain/lockPolicy.ts.
@@ -126,6 +140,7 @@ export class CartRuntime {
       s.clubLink.subscribe((clubLink) => this.set({ clubLink })),
       s.clubLink.onMessage((m) => this.onMessage(m)),
       s.courseStatus.subscribe((cs) => this.onCourseStatus(cs)),
+      s.weather.subscribe(() => this.readWeather()),
     );
     s.clubLink.start();
     if (s.location.onError) this.unsubs.push(s.location.onError((msg) => this.set({ gpsError: msg })));
@@ -194,6 +209,9 @@ export class CartRuntime {
       offerOpen: false,
       offerShown: false,
       orders: [],
+      lengths: {},
+      reach: SAFETY_DEFAULTS.maxReachMeters,
+      tournament: false,
       round: initialRound(),
       demo: { ...this.state.demo, extraPaceMinutes: 0 },
     });
@@ -232,6 +250,17 @@ export class CartRuntime {
   unpairScreen = () => this.services.clubLink.unpair();
   /** Sier fra til klubben at noe er galt med bilen. Påvirker aldri låsing eller kjøring. */
   reportProblem = (problem: CartProblem, cannotDrive: boolean) => this.services.clubLink.report(problem, cannotDrive);
+
+  /** Lengdene til én spiller. Kan gjøre avstanden det varsles innenfor lengre, aldri kortere. */
+  setLengths(playerId: string, lengths: Lengths) {
+    const all = { ...this.state.lengths, [playerId]: lengths };
+    this.set({ lengths: all, reach: reachFor(Object.values(all)) });
+    this.recompute();
+  }
+
+  setTournament(tournament: boolean) {
+    this.set({ tournament });
+  }
 
   dismissRentalNotice() {
     this.set({ rentalNotice: null });
@@ -334,7 +363,7 @@ export class CartRuntime {
   async endSession() {
     const id = this.state.session?.id;
     this.services.simulation?.pause();
-    this.set({ phase: "locked", session: null, rentalNotice: null, driving: false, round: initialRound(), offerOpen: false });
+    this.set({ phase: "locked", session: null, rentalNotice: null, driving: false, round: initialRound(), offerOpen: false, lengths: {}, reach: SAFETY_DEFAULTS.maxReachMeters, tournament: false });
     this.syncSim();
     if (id) await this.services.booking.endSession(id).catch(() => {});
   }
@@ -433,6 +462,11 @@ export class CartRuntime {
     this.recompute();
   }
 
+  private readWeather() {
+    const weather = this.services.weather.snapshot(this.state.course.center) ?? null;
+    if (weather !== this.state.weather) this.set({ weather });
+  }
+
   private async refreshBattery() {
     const battery = await this.services.cart.getBattery().catch(() => null);
     if (battery !== this.state.battery) this.set({ battery });
@@ -446,6 +480,7 @@ export class CartRuntime {
   private tick() {
     this.set({ now: this.services.clock.now() });
     this.keepDemoOnSchedule();
+    this.readWeather();
     this.recompute();
     this.checkRental();
     this.checkOffer();
@@ -483,7 +518,7 @@ export class CartRuntime {
     const s = this.state;
     const hole = getHole(s.course, s.round.currentHole);
     const entities = s.courseStatus?.entities ?? [];
-    const safety = assessSafety(hole, s.fix?.position ?? null, entities);
+    const safety = assessSafety(hole, s.fix?.position ?? null, entities, { maxReachMeters: s.reach });
     const groupAhead = s.courseStatus?.groupAhead ?? null;
     const groupAheadDistanceMeters =
       groupAhead && s.fix ? Math.round(distance(s.fix.position, groupAhead.position)) : null;
@@ -563,10 +598,10 @@ export class CartRuntime {
   // ---------- lagring (overlever omstart i kiosk) ----------
 
   private persist() {
-    const { phase, session, round, attempts, acknowledged, messages, rentalWarned, rentalExpiredShown, offerShown, orders } = this.state;
+    const { phase, session, round, attempts, acknowledged, messages, rentalWarned, rentalExpiredShown, offerShown, orders, lengths, reach, tournament } = this.state;
     try {
       if (typeof localStorage === "undefined") return;
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({ phase, session, round, attempts, acknowledged, messages, rentalWarned, rentalExpiredShown, offerShown, orders }));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ phase, session, round, attempts, acknowledged, messages, rentalWarned, rentalExpiredShown, offerShown, orders, lengths, reach, tournament }));
     } catch {
       /* ignorer */
     }

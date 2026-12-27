@@ -2,8 +2,9 @@
  * Tjenestegrensesnitt. UI-koden snakker KUN med disse – aldri direkte med
  * mock-, Supabase- eller ESP32-kode. Implementasjon velges i ./index.ts.
  */
+import type { Weather } from "@/lib/domain/weather";
 import type { CartProblem } from "@/lib/domain/cartProblem";
-import type { ClubMessage, Course, CourseStatus, EpochMs, LocationFix, Order, OrderLine, Payment, PaymentMethod, RentalSession, Score, ShopItem } from "@/lib/domain/types";
+import type { ClubMessage, Course, CourseStatus, EpochMs, LatLng, LocationFix, Order, OrderLine, Payment, PaymentMethod, RentalSession, Score, ShopItem } from "@/lib/domain/types";
 
 export type Unsubscribe = () => void;
 
@@ -139,6 +140,12 @@ export interface CourseRepository {
   getCourse(id: string): Promise<Course>;
 }
 
+/** Været på banen nå. undefined = henter, null = ikke tilgjengelig. Snapshotet er en stabil referanse. */
+export interface WeatherService {
+  snapshot(location: LatLng): Weather | null | undefined;
+  subscribe(cb: () => void): Unsubscribe;
+}
+
 export interface Services {
   mode: "demo" | "production";
   clock: Clock;
@@ -153,6 +160,7 @@ export interface Services {
   orders: OrderService;
   payments: PaymentService;
   clubLink: ClubLinkService;
+  weather: WeatherService;
   courses: CourseRepository;
   /** Kun i demo: kontroller for demopanelet. */
   demo: DemoControls | null;
