@@ -9,9 +9,10 @@ import { IconExit } from "./icons";
 import { Logo } from "./Logo";
 
 /** Tynn statuslinje som flyter over kartet: logo til venstre; «Avslutt runden» og bilens status til høyre. */
-export function TopStatus({ onEndRound }: { onEndRound?: () => void }) {
+export function TopStatus({ onEndRound, onEmergency }: { onEndRound?: () => void; onEmergency: () => void }) {
   const t = useT();
-  const cart = useRuntime((s) => s.session?.cart.number);
+  // Er skjermen koblet til portalen, er det nummeret klubben kjenner bilen som.
+  const cart = useRuntime((s) => s.clubLink?.cart ?? s.session?.cart.number);
   const camera = useRuntime((s) => s.courseStatus?.cameraOnline ?? false);
   const pill = "glass pointer-events-auto flex h-11 items-center rounded-full px-5";
   return (
@@ -20,6 +21,9 @@ export function TopStatus({ onEndRound }: { onEndRound?: () => void }) {
         <Logo height={21} />
       </div>
       <div className="flex items-center gap-2.5">
+      <button type="button" onClick={onEmergency} className={`${pill} text-lg font-bold text-stop active:bg-mist`}>
+        {t.emergency.button}
+      </button>
       {onEndRound && (
         <button type="button" onClick={onEndRound} className={`${pill} gap-2 text-lg font-semibold text-ink active:bg-mist`}>
           <IconExit size={22} />

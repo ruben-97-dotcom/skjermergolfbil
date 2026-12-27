@@ -11,9 +11,9 @@ import { distanceMeters } from "@/lib/domain/geo";
 import { pinPlacement } from "@/lib/domain/green";
 import { toHoleFrame } from "@/lib/domain/holeFrame";
 import type { Hole, LatLng } from "@/lib/domain/types";
-import { fmt } from "@/lib/i18n";
+import { fmt, formatTime } from "@/lib/i18n";
 import { useT } from "@/lib/i18n/useT";
-import { IconFlag, IconFly, IconTarget, IconX } from "./icons";
+import { IconFlag, IconFly, IconGroup, IconSettings, IconShot, IconSlope, IconTarget, IconX } from "./icons";
 import type { MapMeasurement, MapView } from "./mapTypes";
 
 /** Bredden på kortene til venstre i designpiksler (green rammes inn ved siden av dem). */
@@ -21,7 +21,7 @@ export const MAP_CONTROLS_WIDTH = 196;
 /** Der knapperaden starter: rett til høyre for logoen i topplinjen. */
 const VIEWS_LEFT = 176;
 
-export function MapControls({ hole, cart, pin, view, moved, measure, showHint, top, onView, onClearMeasure }: {
+export function MapControls({ hole, cart, pin, view, moved, measure, showHint, top, pinsAt, slope, onSlope, onShot, onPlayThrough, onSettings, onView, onClearMeasure }: {
   hole: Hole;
   cart: LatLng | null;
   /** Dagens pinne (null = det innmålte flagget). */
@@ -31,13 +31,22 @@ export function MapControls({ hole, cart, pin, view, moved, measure, showHint, t
   measure: MapMeasurement | null;
   showHint: boolean;
   top: number;
+  /** Når pinnene sist ble oppdatert. */
+  pinsAt: number | null;
+  /** Helningen på greenen: på, av, eller null når den ikke kan vises (turneringsmodus, eller hull uten banemodellen). */
+  slope: boolean | null;
+  onSlope: () => void;
+  /** Slagsimulatoren. null = ikke tilgjengelig. */
+  onShot: (() => void) | null;
+  onPlayThrough: (() => void) | null;
+  onSettings: (() => void) | null;
   onView: (view: MapView) => void;
   onClearMeasure: () => void;
 }) {
   const t = useT();
   const pinAt = pin ?? hole.green.middle;
   const placement = useMemo(() => {
-    const frame = (p: LatLng) => toHoleFrame(hole.tee, hole.green.middle, p);
+    const frame = (p: LatLng) => toHoleFrame(hole.line?.at(-2) ?? hole.tee, hole.green.middle, p);
     return hole.green.outline ? pinPlacement(hole.green.outline.map(frame), frame(pinAt)) : null;
   }, [hole, pinAt]);
   const toPin = cart ? Math.round(distanceMeters(cart, pinAt)) : null;
@@ -69,7 +78,11 @@ export function MapControls({ hole, cart, pin, view, moved, measure, showHint, t
                 <li className="font-medium text-ink-2">{fmt(t.hole.greenDepth, { m: m(placement.depth) })}</li>
               </ul>
             )}
+            {pinsAt != null && <p className="mt-1.5 text-[14px] font-medium text-ink-3">{fmt(t.hole.pinUpdated, { time: formatTime(pinsAt) })}</p>}
           </section>
+        )}
+        {view === "green" && slope !== null && (
+          <ToolButton pressed={slope} onClick={onSlope} icon={<IconSlope size={24} />}>{t.hole.slope}</ToolButton>
         )}
 
         {measure ? (
@@ -88,6 +101,9 @@ export function MapControls({ hole, cart, pin, view, moved, measure, showHint, t
         ) : (
           showHint && <p className="glass rounded-[20px] px-4 py-2.5 text-[15px] font-semibold leading-snug text-ink-2">{t.hole.measureHint}</p>
         )}
+        {onShot && view !== "green" && <ToolButton onClick={onShot} icon={<IconShot size={24} />}>{t.shot.title}</ToolButton>}
+        {onPlayThrough && view !== "green" && <ToolButton onClick={onPlayThrough} icon={<IconGroup size={24} />}>{t.playThrough.button}</ToolButton>}
+        {onSettings && view !== "green" && <ToolButton onClick={onSettings} icon={<IconSettings size={24} />}>{t.settings.title}</ToolButton>}
       </div>
     </>
   );
@@ -100,6 +116,20 @@ function ViewButton({ active, onClick, icon, children }: { active: boolean; onCl
       aria-pressed={active}
       onClick={onClick}
       className={`flex h-10 items-center gap-2 whitespace-nowrap rounded-full pl-3 pr-4 text-lg font-semibold ${active ? "bg-forest text-white" : "text-ink active:bg-mist"}`}
+    >
+      {icon}
+      {children}
+    </button>
+  );
+}
+
+function ToolButton({ pressed, onClick, icon, children }: { pressed?: boolean; onClick: () => void; icon: React.ReactNode; children: string }) {
+  return (
+    <button
+      type="button"
+      aria-pressed={pressed}
+      onClick={onClick}
+      className={`pointer-events-auto flex h-14 items-center gap-3 whitespace-nowrap rounded-[20px] px-4 text-lg font-semibold ${pressed ? "bg-forest text-white shadow-[var(--shadow-float)]" : "glass text-ink active:bg-mist"}`}
     >
       {icon}
       {children}

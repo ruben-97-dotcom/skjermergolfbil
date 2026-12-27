@@ -80,13 +80,24 @@ async function precache(path) {
   }
 }
 
+/** Henter en side og filene den trenger, så appen kan bytte side og starte på nytt uten dekning. */
+async function precachePage(path) {
+  const url = new URL(path, self.location.origin);
+  if (url.origin !== self.location.origin) return;
+  const response = await fetch(url.href);
+  if (!response.ok) return;
+  await (await caches.open(PAGES)).put(url.href, response.clone());
+  const files = new Set([...(await response.text()).matchAll(/\/_next\/static\/[^"'\\ )]+/g)].map((m) => m[0]));
+  await Promise.all([...files].map((f) => precache(f).catch(() => {})));
+}
+
 // Appen sender listen over banens filer (3D-modeller, bilder) når den starter.
 self.addEventListener("message", (event) => {
   const data = event.data;
   if (!data || data.type !== "safegolf:precache" || !Array.isArray(data.urls)) return;
   event.waitUntil(
     (async () => {
-      const results = await Promise.allSettled(data.urls.map((u) => precache(u)));
+      const results = await Promise.allSettled([...data.urls.map((u) => precache(u)), ...(Array.isArray(data.pages) ? data.pages : []).map((p) => precachePage(p))]);
       const failed = results.filter((r) => r.status === "rejected").length;
       event.source?.postMessage({ type: "safegolf:precached", total: data.urls.length, failed });
     })(),

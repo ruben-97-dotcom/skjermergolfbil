@@ -28,10 +28,10 @@ lib/domain/        Rene typer og forretningslogikk. INGEN React, INGEN tjenester
 lib/services/
   types.ts         Grensesnittene: BookingService, CartController, LocationProvider, SimulationControls,
                    MessageService, CourseStatusService, ScoreService, ScoreSubmissionAdapter, OrderService, PaymentService,
-                   CourseRepository, Clock
+                   ClubLinkService, CourseRepository, Clock
   index.ts         ETT sted der implementasjon velges (NEXT_PUBLIC_DEMO_MODE / NEXT_PUBLIC_LOCATION_SOURCE)
   mock/            Demo-implementasjoner (SimClock, SimRoute, SimulatedLocationProvider, Mock*)
-  real/            Ekte: BrowserGeolocationProvider (fungerer), resten er stubber med TODO (Supabase, ESP32, GolfBox)
+  real/            Ekte: BrowserGeolocationProvider og PortalClubLink (fungerer), resten er stubber med TODO (Supabase, ESP32, GolfBox)
   guardedCartController.ts  Vakt rundt CartController: lock() avvises når bilen ikke står stille
   checkout.ts      Betaling + bestilling i riktig rekkefølge (reserver → bestill → trekk)
 lib/state/
@@ -42,7 +42,9 @@ lib/i18n/nb.ts     ALLE UI-tekster. Ingen hardkodet tekst i komponenter. Bruk us
 components/cart/   UI-komponenter. components/demo/ er demopanelet.
 app/(cart)/        Skjermer: / (låst), /welcome, /staff, (round)/hole|score|pace|messages
 app/(demo)/demo-panel  Demopanel. Blokkert i produksjon av proxy.ts (404)
-config/courses/    Banedata (JSON, samme format som ekte baner). nordvegen.json = standard (scorekort ekte, koordinater plassholder)
+config/courses/    Banedata (JSON, samme format som ekte baner). haugaland.json = standard (Haugaland Golfklubb Test, lages av
+                   scripts/generate-model-course.mjs fra 3D-modellen). nordvegen.json (scorekort ekte, koordinater plassholder)
+lib/domain/course3d/, components/game3d/   Hele banen i 3D og slagmotoren, samme som i Clubkey-appen (se under)
 public/courses/    Medier per bane (flyover-film, stillbilder)
 ```
 Regler:
@@ -87,7 +89,8 @@ Ukjent avstand til gruppen foran regnes som ikke-kø (bevisst valg, så tempo fu
 ## Popuper, bestilling og avslutning
 - **Popup** (`components/cart/Popup.tsx`): midt på skjermen, dekker alt annet, lukkes bare med krysset (ikke ved
   trykk utenfor). Brukes for klubbmeldinger (`MessageOverlay`), leietid, bestilling og dialoger. I kjøremodus
-  vises meldinger som banner i stedet. Rekkefølge når flere er åpne: bestilling < leietid < klubbmelding < avsluttet.
+  vises meldinger som banner i stedet. Rekkefølge når flere er åpne: bestilling < leietid < meld problem < spill igjennom <
+  klubbmelding < avsluttet < nød.
 - **Butikken / bestilling til runding** (`OfferOverlay`, `ShopCheckout`, `ShopPayment`, `OrderPromo`,
   `lib/domain/order.ts`, `OrderService`): banen setter `turnOrder: { promptHole, pickupAfterHole, image }`
   (Nordvegen: tilbud på hull 8, hentes etter hull 9, toppbilde av klubbhuset). Butikken åpner seg selv én gang
@@ -113,14 +116,48 @@ Ukjent avstand til gruppen foran regnes som ikke-kø (bevisst valg, så tempo fu
   (`round.finishedAt`). Bilen låses IKKE av knappen – låseregelen låser når bilen står parkert ved klubbhuset.
 - Demoen sender en klubbmelding av seg selv 40 s etter rundestart (`DemoControls.onRoundStart`).
 
+## Meld problem og koblingen til klubben (Syntriq-portalen)
+- «Meld problem» ligger i dokken og på velkomstskjermen, aldri mens bilen kjører: hva som er galt → om bilen kan kjøres → beskjed til klubben
+  (`components/cart/ReportProblem.tsx`, `lib/domain/cartProblem.ts`). Bare faste valg, aldri fri tekst, og klubben ser bare hvilken bil det er.
+  Feil på bremser eller styring betyr alltid at bilen må stå. Det påvirker aldri låsingen.
+- `ClubLinkService` (`real/portalClubLink.ts`): skjermen kobles til bilen med en engangskode fra portalen (Golfbiler → bilen → «Koble til skjerm»),
+  som tastes i ansattmodus (`PairScreen.tsx`). Nøkkelen ligger på nettbrettet. Uten kobling gjøres det ingen kall.
+  Hvert tiende sekund sier skjermen fra at den er på nett, og får meldinger fra klubben i svaret. **Posisjonen sendes bare fra ekte GPS**, aldri den simulerte, og
+  portalen beholder bare den siste. Meldinger eldre enn en time vises ikke for de neste som får bilen.
+- I demoen (`mock/demoClubLink.ts`) vises flyten uten at noe sendes, til skjermen er koblet til en testklubb. Da er det på ekte.
+- Kategoriene må være de samme som i portalen (`golf_bil_kategori_navn`, portal-syntriq `db/golf-bil-problemer-2026-12-27.sql`).
+
+## Hele banen i 3D (standard)
+- `course.model3d` i banefila: alle hull vises i den samme 3D-modellen som i Clubkey-appen, aldri i 2D (`Stage` → `Course3D`). Filene ligger i
+  `public/courses/<bane>/bane3d/` (1,4 MB) og lagres på nettbrettet sammen med sidene i appen (`useOfflineCache`, `sw.js`), så kartet virker uten dekning.
+- Motoren (`components/game3d/`, `lib/domain/course3d/`) er kopiert fra det offentlige repoet ruben-97-dotcom/portal-golf-total (`components/game`,
+  `lib/domain/course`). Det som er lagt til her, er merket «Skjermen:» (kameraet man styrer med fingrene, `fitOrbit`, `pick`, og at bildet tegnes
+  sjeldnere når det står stille). Rett feil begge steder.
+- Oversikt, Flyover, Green med helningen som rutenett, måling ved trykk og dagens flagg med «Sist oppdatert». **Simuler slag** (`ShotPanel`): spiller,
+  kølle, sikt ved å dra i kartet, med spillernes egne lengder og været nå (`/api/vaer`, uten vind når det ikke er kjent). Svaret fra SafeGolf vises alltid øverst i
+  panelet. Av når bilen kjører.
+- **Lengdene mine** (`lib/domain/lengths.ts`) ligger bare på nettbrettet og slettes når turen er ferdig. De kan gjøre avstanden det må være fritt i,
+  lengre enn 250 meter, aldri kortere (test).
+- **Turneringsmodus** (Innstillinger): bare lengder målt på kartet. Slagsimulatoren og helningen er av. Der velges også utslaget.
+- **Spill** (Score → Spill, `lib/domain/game.ts`): stableford, slagspill, matchspill, skins, bestball og scramble over 9 eller 18 hull. Stillingen regnes
+  alltid ut fra scorekortet, og lagres aldri for seg. Handicap uten slope, så den er veiledende. Ekstra spillere heter «Spiller 3» og «Spiller 4».
+- **Turnering** (Score → Turnering, `TournamentService`): kode fra klubben, stilling og markør. En endret score må bekreftes på nytt.
+- **Spill igjennom** (`playThrough.ts`, `PlayThroughService`): faste spørsmål og svar, aldri fri tekst, og ingen får vite hvem de andre er.
+- **Nød** (`EmergencyDialog`, `emergency.ts`, `EmergencyService`): «Ring 113» fra telefonen, hull, koordinater, møtepunkt og hjertestarter, og alarm til klubben når
+  knappen holdes inne i to sekunder. Skjermen varsler ALDRI 113. Alarmen har bare hull og sted: aldri navn, bil, hva som har skjedd eller fri tekst, og ingenting
+  lagres på nettbrettet.
+- **Turnering, spill igjennom og alarmen er bare demo.** Med ekte tjenester er de skjult (`real/notConnected.ts`, `available: false`), så ingen tror at en beskjed er
+  sendt. Møtepunkt og hjertestarter i `haugaland.json` er eksempler. Valgene nullstilles når turen er ferdig (`NEW_ROUND`).
+- Pinnene og folkene er fortsatt demodata. Ny bane: legg filene fra `scripts/build-course.py` i portal-golf-total i `bane3d/`, utvid `ORIGIN` i `place.ts` og `SPEC` i skriptet.
+
 ## Tee-demo (standard i demoen)
-`NEXT_PUBLIC_DEMO_HOLE=8`: bilen står på hvit tee på hull 8 og kjører ikke rundt banen. Folk simuleres ute på
+`NEXT_PUBLIC_DEMO_HOLE=9`: bilen står på tee på hull 9 og kjører ikke rundt banen. Folk simuleres ute på
 hullet som i SafeGolf-appens demo (`lib/services/mock/teeDemo.ts`): firerball i landingsområdet som rører litt på
 seg. Demopanelet bytter scene (Folk i fairway / På green / Fritt / Veksle automatisk), greenkeeper/turgåer, og kan
 flytte bilen til klubbhuset for å vise innlevering og låsing (en ny runde starter alltid på tee igjen – `startRound`). Runden holdes i rute (`roundOnSchedule`), og «Neste
 hull» er skjult. La variabelen stå tom for simulert kjøring over hele banen (`SimulatedLocationProvider`).
 
-## 3D-modellen av hullet
+## 3D-modellen av hull 8 på Nordvegen (`NEXT_PUBLIC_COURSE_ID=nordvegen`)
 - Samme modell som SafeGolf-appen (repo ruben-97-dotcom/fairview, `public/hull8/`): en selvstendig three.js-side
   bygget på Kartverkets flyfoto og høydeplott. Kopiert til `public/courses/nordvegen/hull-8-3d/` og tilpasset med
   `scripts/patch-hole-model.mjs` (endringene er merket «SG:» i fila; skriptet kan kjøres flere ganger).

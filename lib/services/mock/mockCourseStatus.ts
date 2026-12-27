@@ -5,9 +5,10 @@
  */
 import { getHole } from "@/lib/domain/course";
 import { bearingDeg, distanceMeters, lerp, offset } from "@/lib/domain/geo";
-import type { Course, CourseEntity, CourseStatus } from "@/lib/domain/types";
+import type { Course, CourseEntity, CourseStatus, LatLng } from "@/lib/domain/types";
 import type { Clock, CourseStatusService, Unsubscribe } from "../types";
 import type { SimulatedLocationProvider } from "./simulatedLocation";
+import { demoPins } from "./teeDemo";
 import type { RoutePoint } from "./simRoute";
 
 const MIN = 60_000;
@@ -16,9 +17,14 @@ export class MockCourseStatusService implements CourseStatusService {
   private listeners = new Set<(s: CourseStatus) => void>();
   private timer: ReturnType<typeof setInterval> | null = null;
   queued = false;
+  private readonly pins: Record<number, LatLng>;
+  private readonly pinsAt: number;
   hazards = { walker: false, greenkeeper: false };
 
-  constructor(private course: Course, private clock: Clock, private sim: SimulatedLocationProvider | null) {}
+  constructor(private course: Course, private clock: Clock, private sim: SimulatedLocationProvider | null) {
+    this.pins = demoPins(course);
+    this.pinsAt = clock.now() - 47 * 60_000;
+  }
 
   subscribe(cb: (s: CourseStatus) => void): Unsubscribe {
     this.listeners.add(cb);
@@ -76,7 +82,7 @@ export class MockCourseStatusService implements CourseStatusService {
         }
       }
     }
-    return { groupAhead, entities, cameraOnline: true, updatedAt: this.clock.now() };
+    return { groupAhead, entities, cameraOnline: true, pins: this.pins, pinsAt: this.pinsAt, updatedAt: this.clock.now() };
   }
 
   /** «Står i kø»: gruppen foran står ~70 m foran bilen i spilleretningen. */

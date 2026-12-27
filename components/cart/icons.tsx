@@ -75,6 +75,19 @@ export const IconArrowRight = ({ size, ...p }: P) => (
 export const IconArrowLeft = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><path d="M19 12H5M11 6l-6 6 6 6" /></svg>
 );
+export const IconArrowUp = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M12 19V5M6 11l6-6 6 6" /></svg>
+);
+export const IconSettings = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M4 7h9M19 7h1M4 17h1M11 17h9" /><circle cx="16" cy="7" r="3" /><circle cx="8" cy="17" r="3" /></svg>
+);
+/** Slaget: en bane fra ballen opp og ned. */
+export const IconShot = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M5 18C7 8 13 4 20 9" strokeDasharray="0.1 3.6" /><circle cx="4.5" cy="19" r="2" fill="currentColor" stroke="none" /><path d="M20 20v-9" /></svg>
+);
+export const IconSlope = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M3 8c4-3 6 3 9 0s6 3 9 0M3 13c4-3 6 3 9 0s6 3 9 0M3 18c4-3 6 3 9 0s6 3 9 0" /></svg>
+);
 export const IconBackspace = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><path d="M21 5H9l-6 7 6 7h12z" /><path d="m12 9 6 6M18 9l-6 6" /></svg>
 );
@@ -122,4 +135,10 @@ export const IconExpand = ({ size, ...p }: P) => (
 );
 export const IconShrink = ({ size, ...p }: P) => (
   <svg {...base(size)} {...p}><path d="M4 9h5V4M20 9h-5V4M4 15h5v5M20 15h-5v5" /></svg>
+);
+export const IconWrench = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M14.7 6.3a4 4 0 0 0-5.3 5.2L3.5 17.4a2.1 2.1 0 0 0 3 3l6-5.9a4 4 0 0 0 5.1-5.3L15 11.8l-2.8-2.8 2.5-2.7z" /></svg>
+);
+export const IconWarning = ({ size, ...p }: P) => (
+  <svg {...base(size)} {...p}><path d="M12 3.5 2.5 20h19L12 3.5z" /><path d="M12 10v4.5M12 17.4v.1" /></svg>
 );

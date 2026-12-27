@@ -38,3 +38,16 @@ export function fromHoleFrame(tee: LatLng, flag: LatLng, h: HolePoint): LatLng {
   const uy = m.y / len;
   return pr.toP({ x: h.langs * ux + h.side * uy, y: h.langs * uy - h.side * ux });
 }
+
+/** Et punkt `langs` meter ut på spillelinja og `side` meter til høyre for den, for hull som svinger. */
+export function fromHoleLine(line: LatLng[], h: HolePoint): LatLng {
+  let left = h.langs;
+  for (let i = 0; i < line.length - 1; i++) {
+    const [a, b] = [line[i]!, line[i + 1]!];
+    const m = project(a).toM(b);
+    const len = Math.hypot(m.x, m.y);
+    if (left <= len || i === line.length - 2) return fromHoleFrame(a, b, { langs: left, side: h.side });
+    left -= len;
+  }
+  return line[0]!;
+}

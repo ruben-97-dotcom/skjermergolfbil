@@ -124,6 +124,12 @@ export function DemoPanel() {
             </Row>
           </Card>
 
+          <Card title={t.demo.playThrough}>
+            <Row>
+              <button type="button" disabled={!session} className={btn} onClick={() => rt.demo.askFromBehind()}>{t.demo.askFromBehind}</button>
+            </Row>
+          </Card>
+
           <Card title={t.demo.pace} hint={fixedHole ? t.demo.paceHint : undefined}>
             <Row>
               <button type="button" className={`${btn} ${demo.extraPaceMinutes === 7 ? on : ""}`} onClick={() => rt.demo.setExtraPace(demo.extraPaceMinutes === 7 ? 0 : 7)}>

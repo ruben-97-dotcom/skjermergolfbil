@@ -2,7 +2,11 @@
  * Tjenestegrensesnitt. UI-koden snakker KUN med disse – aldri direkte med
  * mock-, Supabase- eller ESP32-kode. Implementasjon velges i ./index.ts.
  */
-import type { ClubMessage, Course, CourseStatus, EpochMs, LocationFix, Order, OrderLine, Payment, PaymentMethod, RentalSession, Score, ShopItem } from "@/lib/domain/types";
+import type { Weather } from "@/lib/domain/weather";
+import type { AlarmState, EmergencyAlarm } from "@/lib/domain/emergency";
+import type { PlayThrough, PlayThroughAnswer, PlayThroughKind } from "@/lib/domain/playThrough";
+import type { CartProblem } from "@/lib/domain/cartProblem";
+import type { ClubMessage, Course, CourseStatus, EpochMs, LatLng, LocationFix, Order, OrderLine, Payment, PaymentMethod, RentalSession, Score, ShopItem } from "@/lib/domain/types";
 
 export type Unsubscribe = () => void;
 
@@ -104,8 +108,83 @@ export interface PaymentService {
   cancel(payment: Payment): Promise<void>;
 }
 
+/** Hvilken bil skjermen er koblet til i portalen. */
+export interface ClubLink {
+  club: string;
+  cart: number;
+}
+
+export type PairResult = { ok: true } | { ok: false; reason: "invalid" | "network" };
+/** `sent: false` = demo uten kobling: flyten vises, men ingenting er sendt. */
+export type ReportResult = { ok: true; stop: boolean; sent: boolean } | { ok: false; reason: "notPaired" | "network" | "tooMany" };
+
+/**
+ * Koblingen til klubben i portalen: melde problemer og få svar tilbake. Skjermen får aldri vite hvem som leier, og
+ * portalen får aldri vite hvem som melder – bare hvilken bil det gjelder.
+ */
+export interface ClubLinkService {
+  /** Stabil referanse til neste endring. null = ikke koblet til. */
+  getLink(): ClubLink | null;
+  subscribe(cb: (link: ClubLink | null) => void): Unsubscribe;
+  /** Meldinger klubben sender til bilen. En ulest melding kan komme flere ganger. */
+  onMessage(cb: (msg: ClubMessage) => void): Unsubscribe;
+  start(): void;
+  stop(): void;
+  /** Koden får klubben under Golfbiler → bilen → «Koble til skjerm». */
+  pair(code: string): Promise<PairResult>;
+  /** Glemmer nøkkelen på nettbrettet. */
+  unpair(): void;
+  acknowledge(messageId: string): void;
+  report(problem: CartProblem, cannotDrive: boolean): Promise<ReportResult>;
+}
+
 export interface CourseRepository {
   getCourse(id: string): Promise<Course>;
+}
+
+/** Været på banen nå. undefined = henter, null = ikke tilgjengelig. Snapshotet er en stabil referanse. */
+export interface WeatherService {
+  snapshot(location: LatLng): Weather | null | undefined;
+  subscribe(cb: () => void): Unsubscribe;
+}
+
+/** «Spill igjennom»: faste spørsmål og svar mellom gruppene, uten navn. */
+export interface PlayThroughService {
+  /** false når banen ikke har koblet det til. Da vises ikke knappen. */
+  readonly available: boolean;
+  start(kind: PlayThroughKind): void;
+  answer(answer: PlayThroughAnswer): void;
+  clear(): void;
+  subscribe(cb: (p: PlayThrough | null) => void): Unsubscribe;
+}
+
+/** Alarm til klubben. Varsler aldri 113. Sender bare hull og sted, og klubben får ikke vite hvem som sendte den. */
+export interface EmergencyService {
+  /** false når klubben ikke tar imot alarmer fra skjermen. Da vises bare hva man skal gjøre. */
+  readonly available: boolean;
+  /** Demo: ingen blir varslet, og stedet er ikke ekte. */
+  readonly demo: boolean;
+  send(alarm: EmergencyAlarm): Promise<void>;
+  cancel(): Promise<void>;
+  /** Ny runde: glem alarmen fra den forrige. */
+  reset(): void;
+  subscribe(cb: (s: AlarmState) => void): Unsubscribe;
+}
+
+export interface TournamentEntry {
+  name: string;
+  /** Slag i forhold til par, brutto. */
+  toPar: number;
+  thru: number;
+}
+export interface Tournament {
+  name: string;
+  entries: TournamentEntry[];
+}
+/** Klubbens turneringer. Koden får man av klubben. */
+export interface TournamentService {
+  readonly available: boolean;
+  join(code: string): Promise<Tournament | null>;
 }
 
 export interface Services {
@@ -121,6 +200,11 @@ export interface Services {
   scoreSubmission: ScoreSubmissionAdapter;
   orders: OrderService;
   payments: PaymentService;
+  clubLink: ClubLinkService;
+  weather: WeatherService;
+  playThrough: PlayThroughService;
+  emergency: EmergencyService;
+  tournaments: TournamentService;
   courses: CourseRepository;
   /** Kun i demo: kontroller for demopanelet. */
   demo: DemoControls | null;
@@ -134,6 +218,8 @@ export interface DemoControls {
   fixedHole: number | null;
   /** Kalles når runden starter: demoen sender da en melding fra klubben etter en liten stund. */
   onRoundStart(): void;
+  /** Gruppa bak spør om å få spille igjennom. */
+  askFromBehind(): void;
   /** Tee-demo: hvem som er ute på hullet. */
   setScenario(s: DemoScenario): void;
   /** Tee-demo: flytt bilen til klubbhuset (for å vise innlevering og låsing) eller tilbake til tee. */

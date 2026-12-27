@@ -3,7 +3,7 @@
  *
  *   NEXT_PUBLIC_DEMO_MODE=true        → mock-tjenester + demopanel
  *   NEXT_PUBLIC_LOCATION_SOURCE=gps   → ekte GPS (også i demo)
- *   NEXT_PUBLIC_DEMO_HOLE=8           → tee-demo: bilen står på tee på hull 8 med folk i fairway
+ *   NEXT_PUBLIC_DEMO_HOLE=9           → tee-demo: bilen står på tee på hull 9 med folk i fairway
  *
  * TODO(fase 2): bytt Mock* med Supabase*-klassene når DEMO_MODE=false.
  */
@@ -14,9 +14,14 @@ import { Esp32CartController } from "./real/esp32Cart";
 import { SupabaseBookingService } from "./real/supabaseBooking";
 import { SupabaseMessageService } from "./real/supabaseMessages";
 import { SupabaseOrderService } from "./real/supabaseOrders";
+import { PortalClubLink } from "./real/portalClubLink";
 import { BackendPaymentService } from "./real/payments";
 import { ApiCourseStatusService } from "./real/apiCourseStatus";
+import { YrWeatherService } from "./real/yrWeather";
+import { noEmergency, noPlayThrough, noTournaments } from "./real/notConnected";
+import { DemoEmergency, DemoPlayThrough, DemoTournaments } from "./mock/roundTools";
 import { systemClock } from "./real/systemClock";
+import { DemoClubLink } from "./mock/demoClubLink";
 import { LocalScoreService } from "./mock/localScore";
 import { MockBookingService } from "./mock/mockBooking";
 import { MockCartController } from "./mock/mockCart";
@@ -28,7 +33,7 @@ import { SimClock } from "./mock/simClock";
 import { SimulatedLocationProvider } from "./mock/simulatedLocation";
 import { StaticCourseRepository } from "./mock/staticCourses";
 import { FixedLocationProvider, TeeDemoCourseStatus } from "./mock/teeDemo";
-import type { Services } from "./types";
+import type { Services, WeatherService } from "./types";
 
 export type { Services } from "./types";
 
@@ -45,13 +50,17 @@ function createServices(): Services {
   const courses = new StaticCourseRepository();
   const course = courses.getCourseSync(env.courseId);
 
+  // Den statiske demosiden har ingen server å hente været fra.
+  const weather: WeatherService = env.assetBase ? { snapshot: () => null, subscribe: () => () => {} } : new YrWeatherService(systemClock);
+
   if (!env.demoMode) {
+    const location = new BrowserGeolocationProvider();
     return {
       mode: "production",
       clock: systemClock,
       booking: new SupabaseBookingService(),
       cart: new Esp32CartController(),
-      location: new BrowserGeolocationProvider(),
+      location,
       simulation: null,
       messages: new SupabaseMessageService(),
       courseStatus: new ApiCourseStatusService(),
@@ -59,6 +68,11 @@ function createServices(): Services {
       scoreSubmission: new GolfBoxScoreAdapter(),
       orders: new SupabaseOrderService(),
       payments: new BackendPaymentService(),
+      clubLink: new PortalClubLink(systemClock, location),
+      weather,
+      playThrough: noPlayThrough,
+      emergency: noEmergency,
+      tournaments: noTournaments,
       courses,
       demo: null,
     };
@@ -67,6 +81,7 @@ function createServices(): Services {
   const clock = new SimClock();
   const cart = new MockCartController();
   const messages = new MockMessageService(clock);
+  const playThrough = new DemoPlayThrough(clock);
   const shared = {
     mode: "demo" as const,
     clock,
@@ -77,10 +92,15 @@ function createServices(): Services {
     scoreSubmission: new GolfBoxScoreAdapter(),
     orders: new MockOrderService(clock),
     payments: new MockPaymentService(clock),
+    weather,
+    playThrough,
+    emergency: new DemoEmergency(clock),
+    tournaments: new DemoTournaments(),
     courses,
   };
   let demoMessageTimer: ReturnType<typeof setTimeout> | null = null;
   const baseDemo = {
+    askFromBehind: () => playThrough.askFromBehind(),
     sendMessage: (type: "info" | "pace" | "weather", text?: string) => messages.send(type, text ?? DEMO_TEXT[type]),
     setBattery: (level: number) => {
       cart.battery = level;
@@ -99,6 +119,7 @@ function createServices(): Services {
     return {
       ...shared,
       location,
+      clubLink: new DemoClubLink(systemClock, location),
       simulation: null,
       courseStatus,
       demo: {
@@ -123,9 +144,11 @@ function createServices(): Services {
   // Simulert kjøring over hele banen (eller ekte GPS i demomodus).
   const sim = env.locationSource === "simulated" ? new SimulatedLocationProvider(course, clock, env.simSpeed) : null;
   const courseStatus = new MockCourseStatusService(course, clock, sim);
+  const location = sim ?? new BrowserGeolocationProvider();
   return {
     ...shared,
-    location: sim ?? new BrowserGeolocationProvider(),
+    location,
+    clubLink: new DemoClubLink(systemClock, location),
     simulation: sim,
     courseStatus,
     demo: {

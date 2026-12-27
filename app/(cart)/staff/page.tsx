@@ -6,6 +6,7 @@ import { Battery } from "@/components/cart/Battery";
 import { Clock } from "@/components/cart/Clock";
 import { IconLock, IconUnlock } from "@/components/cart/icons";
 import { Logo } from "@/components/cart/Logo";
+import { ClubLinkRow, PairScreenDialog } from "@/components/cart/PairScreen";
 import { Scaled } from "@/components/cart/Scaled";
 import { env } from "@/lib/config/env";
 import { useT } from "@/lib/i18n/useT";
@@ -17,6 +18,7 @@ export default function StaffPage() {
   const rt = useCartRuntime();
   const locked = useRuntime((s) => s.cartLocked);
   const speed = useRuntime((s) => s.speedKmh);
+  const [pairing, setPairing] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const big = "flex h-32 items-center justify-center gap-4 rounded-3xl text-[36px] font-extrabold active:scale-[0.98]";
@@ -41,6 +43,7 @@ export default function StaffPage() {
           <IconLock size={48} /> {t.staff.lock}
         </button>
       </div>
+      <ClubLinkRow onConnect={() => setPairing(true)} />
       <p className="min-h-10 text-3xl font-bold text-stop" role="alert">{error}</p>
       <div className="mt-auto flex justify-between">
         {env.demoMode ? <Link href="/demo-panel" className="rounded-2xl border border-line bg-surface px-8 py-5 text-2xl font-bold">{t.staff.demoPanel}</Link> : <span />}
@@ -49,6 +52,7 @@ export default function StaffPage() {
         </button>
       </div>
     </main>
+    {pairing && <PairScreenDialog onClose={() => setPairing(false)} />}
     </Scaled>
   );
 }
